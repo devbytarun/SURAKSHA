@@ -1,32 +1,28 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ShieldCheck, PhoneCall, AlertTriangle, Radio } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext.tsx';
 import { LanguageSwitcher } from '../common/LanguageSwitcher.tsx';
 
 export const Footer: React.FC = () => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   return (
-    <footer className="mt-auto bg-[#f6f7f5] text-[#3f453f] border-t border-[#e4e6e2] py-14 w-full overflow-x-clip">
+    <footer className="mt-auto bg-[#f0efe8] text-[#363c34] border-t border-[#dadcd2] py-14 w-full overflow-x-clip">
       <div className="container-suraksha">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
-          {/* Brand & Mission */}
+          {/* Brand & Mission (single crisp wordmark, no duplicate Suraksha label) */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2" translate="no">
-              <span className="w-6 h-6 rounded-md bg-[#2d3f18] flex items-center justify-center shrink-0">
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M12 3l7 3v5.5c0 4.2-2.9 7.9-7 9.5-4.1-1.6-7-5.3-7-9.5V6l7-3z" />
-                </svg>
+            <div className="flex items-center gap-2.5" translate="no">
+              <img src="/suraksha-hand.png" alt="" width="24" height="24" className="w-6 h-6 shrink-0 object-contain" />
+              <span className="font-brand text-lg font-semibold text-[#141812]">
+                {language === 'hi' ? 'सुरक्षा' : 'Suraksha'}
               </span>
-              <span className="font-brand text-lg font-semibold text-[#141814]">
-                Suraksha
-              </span>
-              <span className="text-xs text-[#646a63]">सुरक्षा</span>
             </div>
-            <p className="text-sm leading-relaxed text-[#3f453f]">
+            <p className="text-[14px] leading-relaxed text-[#363c34]">
               {t('footer_tagline')}
             </p>
-            <div className="flex items-start gap-2 text-xs pt-1 text-[#2d3f18]">
+            <div className="flex items-start gap-2 text-[13px] pt-1 text-[#1d3310]">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{t('footer_disclaimer')}</span>
             </div>
@@ -63,16 +59,28 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs text-[#3f453f]">
               <li>
-                <strong className="text-[#141814] font-medium">Families:</strong> Guided Hindi and English missing person reporting.
+                <Link to="/disasters" className="font-medium text-[#141814] hover:text-[#2d3f18] hover:underline">
+                  Disasters & Relief Needs:
+                </Link>{' '}
+                Active sectors, camps, and resource requirements.
               </li>
               <li>
-                <strong className="text-[#141814] font-medium">Field Rescue:</strong> Offline-first shelter intake with VHF radio parser.
+                <Link to="/volunteer" className="font-medium text-[#141814] hover:text-[#2d3f18] hover:underline">
+                  Volunteer Network:
+                </Link>{' '}
+                Field relief teams and city-based remote desks.
               </li>
               <li>
-                <strong className="text-[#141814] font-medium">Hospitals:</strong> Clinical triage logs and referral tracking.
+                <Link to="/ngo" className="font-medium text-[#141814] hover:text-[#2d3f18] hover:underline">
+                  NGO & Hospital Intake:
+                </Link>{' '}
+                Verified skills, triage tracking, and supply confirmation.
               </li>
               <li>
-                <strong className="text-[#141814] font-medium">Coordinators:</strong> Evidence verification and child protection checkpoints.
+                <Link to="/command" className="font-medium text-[#141814] hover:text-[#2d3f18] hover:underline">
+                  Command & CSR Ledger:
+                </Link>{' '}
+                Reunification audits and <Link to="/csr" className="underline hover:text-[#2d3f18]">CSR impact provenance</Link>.
               </li>
             </ul>
           </div>

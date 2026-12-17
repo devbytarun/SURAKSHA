@@ -4,6 +4,7 @@ import { useAuth, DEMO_USERS } from '../../context/AuthContext.tsx';
 import { useI18n } from '../../context/I18nContext.tsx';
 import type { UserRole } from '../../types/index.ts';
 import { hasPermission } from '../../lib/permissions.ts';
+import { getCommandCenterSummary } from '../../services/csrService.ts';
 import {
   FilePlus,
   CheckCircle2,
@@ -12,11 +13,10 @@ import {
   X,
   ChevronDown,
   Building2,
-  Search,
   Radio,
   FileText,
   PlusCircle,
-  ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '../ui/Button.tsx';
 import { LanguageSwitcher } from '../common/LanguageSwitcher.tsx';
@@ -34,8 +34,7 @@ export const Navbar: React.FC = () => {
   const intakeMenuRef = useRef<HTMLDivElement>(null);
 
   const role = profile?.role;
-  const isFamily = role === 'FAMILY';
-  const canViewCases = hasPermission(role, 'VIEW_PUBLIC_CASE');
+  const canViewCases = hasPermission(role, 'VIEW_PUBLIC_CASE') && role !== 'CSR';
   const canReportMissing = hasPermission(role, 'CREATE_MISSING_REPORT');
   const canReportFound = hasPermission(role, 'CREATE_FOUND_REPORT');
   const canReportHospital = hasPermission(role, 'CREATE_HOSPITAL_REPORT');
@@ -43,10 +42,11 @@ export const Navbar: React.FC = () => {
   const canVoice = hasPermission(role, 'USE_VOICE_AI');
   const canDossier = hasPermission(role, 'VIEW_FORENSIC_DOSSIER');
 
+  // Read live verified service hours ledger dynamically across route changes
+  const verifiedHours = getCommandCenterSummary().verifiedServiceHours;
+
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 8);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -84,258 +84,198 @@ export const Navbar: React.FC = () => {
   const handleRoleChange = (nextRole: UserRole) => {
     switchDemoRole(nextRole);
     setRoleSwitcherOpen(false);
-    navigate('/dashboard');
+    if (nextRole === 'VOLUNTEER') navigate('/volunteer');
+    else if (nextRole === 'NGO') navigate('/ngo');
+    else if (nextRole === 'CSR') navigate('/csr');
+    else if (nextRole === 'ADMIN') navigate('/command');
+    else navigate('/dashboard');
   };
 
   const isActive = (path: string) => location.pathname === path;
-  const roleLabelText = t('nav_role_label').replace(/:$/, '');
-  const isLanding = location.pathname === '/';
+  const brandWordmark = language === 'hi' ? 'सुरक्षा' : 'Suraksha';
+
+  const navLinkClass = (path: string) =>
+    `whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
+      isActive(path)
+        ? 'bg-[#1d3310] text-white'
+        : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f0efe8]'
+    }`;
 
   return (
     <header
-      className={`sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-[#e4e6e2] w-full transition-shadow duration-200 ${
+      className={`sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-[#dadcd2] w-full transition-shadow duration-200 ${
         scrolled ? 'shadow-card' : ''
       }`}
     >
       <div className="container-suraksha h-full">
-        <div className="relative flex items-center justify-between h-full gap-4">
-          {/* Brand Logo: left on app/auth screens, centered on guest landing */}
-          <div
-            className={`flex items-center shrink-0 z-10 ${
-              isLanding && !profile
-                ? 'lg:absolute lg:left-1/2 lg:-translate-x-1/2'
-                : 'lg:order-1'
-            }`}
+        <div className="flex items-center justify-between h-full gap-3">
+          {/* Single crisp brand lockup (fixes duplicate Suraksha text) */}
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1"
+            aria-label="Suraksha Home"
+            translate="no"
           >
-            <Link
-              to="/"
-              className="flex items-center gap-2 group select-none whitespace-nowrap py-1"
-              aria-label="Suraksha Home"
-              translate="no"
-            >
-              <span className="w-6 h-6 rounded-md bg-[#2d3f18] flex items-center justify-center shrink-0">
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M12 3l7 3v5.5c0 4.2-2.9 7.9-7 9.5-4.1-1.6-7-5.3-7-9.5V6l7-3z" />
-                </svg>
-              </span>
-              <span className="font-brand text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#141814]">
-                Suraksha
-              </span>
-              <span className="hidden sm:inline text-xs font-medium text-[#646a63]">
-                सुरक्षा
-              </span>
+            <img
+              src="/suraksha-hand.png"
+              alt=""
+              width="28"
+              height="28"
+              className="w-7 h-7 shrink-0 object-contain"
+            />
+            <span className="font-brand text-[19px] font-semibold tracking-[-0.025em] text-[#141812]">
+              {brandWordmark}
+            </span>
+          </Link>
+
+          {/* Direct EN2-52 + MILAN Primary Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1 min-w-0" aria-label="Main Navigation">
+            <Link to="/disasters" className={navLinkClass('/disasters')}>
+              Disasters
             </Link>
-          </div>
+            <Link to="/volunteer" className={navLinkClass('/volunteer')}>
+              Volunteers
+            </Link>
+            <Link to="/ngo" className={navLinkClass('/ngo')}>
+              NGO Ops
+            </Link>
+            <Link to="/csr" className={navLinkClass('/csr')}>
+              CSR Impact
+            </Link>
+            <Link to="/command" className={navLinkClass('/command')}>
+              Command
+            </Link>
+            {(!profile || canViewCases) && (
+              <Link to="/cases" className={navLinkClass('/cases')}>
+                Cases
+              </Link>
+            )}
 
-          {/* Left/Center Navigation (Desktop) */}
-          <nav
-            className={`hidden lg:flex items-center gap-1 min-w-0 ${
-              isLanding && !profile ? '' : 'lg:order-2 flex-1 justify-center'
-            }`}
-            aria-label="Main Navigation"
-          >
-            {isLanding && !profile ? (
-              <>
-                <a
-                  href="#platform"
-                  className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
+            {/* Case Intake & Verification Audit Dropdown when logged into operational/family roles */}
+            {profile && (canReportMissing || canReportFound || canReportHospital || canVoice || canReview || canDossier) && (
+              <div className="relative" ref={intakeMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIntakeMenuOpen(!intakeMenuOpen)}
+                  className={`whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
+                    location.pathname.startsWith('/report') ||
+                    isActive('/review') ||
+                    isActive('/dossier')
+                      ? 'bg-[#ebf1e3] text-[#1d3310] border border-[#b8cca3]'
+                      : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f0efe8]'
+                  }`}
+                  aria-expanded={intakeMenuOpen}
                 >
-                  {language === 'hi' ? 'प्रणाली' : 'Platform'}
-                </a>
-                <a
-                  href="#how-it-works"
-                  className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
-                >
-                  {language === 'hi' ? 'कार्यप्रणाली' : 'How It Works'}
-                </a>
-                <Link
-                  to="/cases"
-                  className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
-                >
-                  {t('nav_cases')}
-                </Link>
-              </>
-            ) : (
-              <>
-                {profile && (
-                  <Link
-                    to="/dashboard"
-                    className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                      isActive('/dashboard')
-                        ? 'bg-[#eef3e8] text-[#2d3f18]'
-                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
-                    }`}
-                  >
-                    {isFamily ? 'My Case Status' : role === 'VOLUNTEER' ? 'Volunteer Hub' : t('nav_dashboard')}
-                  </Link>
-                )}
+                  <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Case Ops</span>
+                  <ChevronDown className="w-3 h-3 opacity-70" aria-hidden="true" />
+                </button>
 
-                {canViewCases && (
-                  <Link
-                    to="/cases"
-                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                      isActive('/cases')
-                        ? 'bg-[#eef3e8] text-[#2d3f18]'
-                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
-                    }`}
-                  >
-                    <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{isFamily || role === 'VOLUNTEER' ? 'Public Directory' : t('nav_cases')}</span>
-                  </Link>
-                )}
-
-                {isFamily && canReportMissing && (
-                  <Link
-                    to="/report/missing"
-                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                      isActive('/report/missing')
-                        ? 'bg-[#eef3e8] text-[#2d3f18]'
-                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
-                    }`}
-                  >
-                    <FilePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{t('nav_report_missing')}</span>
-                  </Link>
-                )}
-
-                {!isFamily && (canReportMissing || canReportFound || canReportHospital || canVoice) && (
-                  <div className="relative" ref={intakeMenuRef}>
-                    <button
-                      type="button"
-                      onClick={() => setIntakeMenuOpen(!intakeMenuOpen)}
-                      className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                        isActive('/report/missing') ||
-                        isActive('/report/found') ||
-                        isActive('/report/hospital') ||
-                        isActive('/report/voice')
-                          ? 'bg-[#eef3e8] text-[#2d3f18]'
-                          : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
-                      }`}
-                      aria-expanded={intakeMenuOpen}
-                    >
-                      <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Intake Forms</span>
-                      <ChevronDown className="w-3 h-3 opacity-60" aria-hidden="true" />
-                    </button>
-
-                    {intakeMenuOpen && (
-                      <div className="absolute left-0 mt-2 w-64 rounded-xl shadow-dropdown py-1.5 z-50 border border-[#e4e6e2] bg-white text-[#141814]">
-                        {canReportMissing && (
-                          <Link
-                            to="/report/missing"
-                            onClick={() => setIntakeMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors"
-                          >
-                            <FilePlus className="w-3.5 h-3.5 text-[#2d3f18]" aria-hidden="true" />
-                            <div>
-                              <span className="font-semibold block">{t('nav_report_missing')}</span>
-                              <span className="text-[11px] text-[#646a63]">Family missing person report</span>
-                            </div>
-                          </Link>
-                        )}
-                        {canReportFound && (
-                          <Link
-                            to="/report/found"
-                            onClick={() => setIntakeMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors"
-                          >
-                            <FilePlus className="w-3.5 h-3.5 text-[#1d5e2c]" aria-hidden="true" />
-                            <div>
-                              <span className="font-semibold block">{t('nav_report_found')}</span>
-                              <span className="text-[11px] text-[#646a63]">Field rescue shelter intake</span>
-                            </div>
-                          </Link>
-                        )}
-                        {canReportHospital && (
-                          <Link
-                            to="/report/hospital"
-                            onClick={() => setIntakeMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors"
-                          >
-                            <Building2 className="w-3.5 h-3.5 text-[#1c4f82]" aria-hidden="true" />
-                            <div>
-                              <span className="font-semibold block">{t('nav_report_hospital')}</span>
-                              <span className="text-[11px] text-[#646a63]">Clinical patient triage</span>
-                            </div>
-                          </Link>
-                        )}
-                        {canVoice && (
-                          <Link
-                            to="/report/voice"
-                            onClick={() => setIntakeMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors border-t border-[#e4e6e2] mt-1 pt-2"
-                          >
-                            <Radio className="w-3.5 h-3.5 text-[#141814]" aria-hidden="true" />
-                            <div>
-                              <span className="font-semibold block">{t('nav_voice_ai')}</span>
-                              <span className="text-[11px] text-[#646a63]">Radio dispatch and voice parser</span>
-                            </div>
-                          </Link>
-                        )}
-                      </div>
+                {intakeMenuOpen && (
+                  <div className="absolute left-0 mt-2 w-60 rounded-xl shadow-dropdown py-1.5 z-50 border border-[#dadcd2] bg-white text-[#141812]">
+                    {canReportMissing && (
+                      <Link
+                        to="/report/missing"
+                        onClick={() => setIntakeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                      >
+                        <FilePlus className="w-4 h-4 text-[#1d3310]" aria-hidden="true" />
+                        <span>{t('nav_report_missing')}</span>
+                      </Link>
+                    )}
+                    {canReportFound && (
+                      <Link
+                        to="/report/found"
+                        onClick={() => setIntakeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#175424]" aria-hidden="true" />
+                        <span>{t('nav_report_found')}</span>
+                      </Link>
+                    )}
+                    {canReportHospital && (
+                      <Link
+                        to="/report/hospital"
+                        onClick={() => setIntakeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                      >
+                        <Building2 className="w-4 h-4 text-[#1a4b7c]" aria-hidden="true" />
+                        <span>{t('nav_report_hospital')}</span>
+                      </Link>
+                    )}
+                    {canVoice && (
+                      <Link
+                        to="/report/voice"
+                        onClick={() => setIntakeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                      >
+                        <Radio className="w-4 h-4 text-[#c25e00]" aria-hidden="true" />
+                        <span>{t('nav_voice_ai')}</span>
+                      </Link>
+                    )}
+                    {canReview && (
+                      <Link
+                        to="/review"
+                        onClick={() => setIntakeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors border-t border-[#dadcd2] mt-1 pt-2"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-[#175424]" aria-hidden="true" />
+                        <span>{t('nav_review')}</span>
+                      </Link>
+                    )}
+                    {canDossier && (
+                      <Link
+                        to="/dossier"
+                        onClick={() => setIntakeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                      >
+                        <FileText className="w-4 h-4 text-[#1d3310]" aria-hidden="true" />
+                        <span>{t('nav_forensic_dossiers')}</span>
+                      </Link>
                     )}
                   </div>
                 )}
-
-                {canReview && (
-                  <Link
-                    to="/review"
-                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                      isActive('/review')
-                        ? 'bg-[#eef3e8] text-[#2d3f18]'
-                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{t('nav_review')}</span>
-                  </Link>
-                )}
-
-                {canDossier && (
-                  <Link
-                    to="/dossier"
-                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                      isActive('/dossier')
-                        ? 'bg-[#eef3e8] text-[#2d3f18]'
-                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
-                    }`}
-                  >
-                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{t('nav_forensic_dossiers')}</span>
-                  </Link>
-                )}
-              </>
+              </div>
             )}
           </nav>
 
-          {/* Right Controls (Language / Role Switcher / Auth or Explore) */}
-          <div className="hidden lg:flex items-center gap-2 shrink-0 z-10 lg:order-3">
-            <LanguageSwitcher variant="pill" />
+          {/* Right Live Telemetry + Role Controls + Language (Desktop) */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {/* Live Verified Service Hours Ledger Pill */}
+            <Link
+              to="/csr"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#eaf5ec] border border-[#b6d9be] text-[13px] font-semibold text-[#175424] hover:bg-[#ddf0e1] transition-colors tabular-nums"
+              title="Verified volunteer service ledger hours"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{verifiedHours} hrs verified</span>
+            </Link>
 
-            {isDemoMode ? (
+            <LanguageSwitcher variant="compact" />
+
+            {/* Clear NGO / CSR / Volunteer / Admin Role Switcher in Evaluation Mode */}
+            {isDemoMode && (
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
                   onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
-                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[#e4e6e2] bg-white text-[#3f453f] hover:bg-[#f6f7f5] hover:border-[#c8ccc5] font-medium transition-colors whitespace-nowrap"
-                  title="Switch evaluation role (Simulation Mode)"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#bfc3b6] bg-white hover:bg-[#f0efe8] text-[13px] font-medium text-[#141812] transition-colors whitespace-nowrap"
+                  title="Switch active NGO / Volunteer / CSR / Admin role"
                   aria-expanded={roleSwitcherOpen}
                 >
-                  <span className="text-[#646a63]">Role:</span>
-                  <span className="font-semibold text-[#141814]">
-                    {profile ? profile.role.replace('_', ' ') : t('nav_guest')}
-                  </span>
-                  <ChevronDown className="w-3 h-3 opacity-60" aria-hidden="true" />
+                  <span className="w-2 h-2 rounded-full bg-[#175424]" aria-hidden="true" />
+                  <span>{profile ? profile.role.replace('_', ' ') : 'Switch Role'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
                 </button>
 
                 {roleSwitcherOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-dropdown py-2 z-50 border border-[#e4e6e2] bg-white text-[#141814]">
-                    <div className="px-3.5 py-2 border-b border-[#e4e6e2] mb-1">
-                      <div className="text-xs font-semibold text-[#141814]">
-                        Simulation Persona
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-dropdown py-2 z-50 border border-[#dadcd2] bg-white text-[#141812]">
+                    <div className="px-3.5 py-2 border-b border-[#dadcd2] mb-1">
+                      <div className="text-[13px] font-semibold text-[#141812]">
+                        Active Role Context
                       </div>
-                      <div className="text-[11px] text-[#646a63] mt-0.5">
-                        Switch active RBAC role and view permissions
+                      <div className="text-[12px] text-[#586056]">
+                        Test Volunteer, NGO, CSR Sponsor, or Admin permissions live
                       </div>
                     </div>
                     {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => (
@@ -343,76 +283,70 @@ export const Navbar: React.FC = () => {
                         key={r}
                         type="button"
                         onClick={() => handleRoleChange(r)}
-                        className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors ${
+                        className={`w-full text-left px-3.5 py-2 text-[13px] flex items-center justify-between transition-colors ${
                           profile?.role === r
-                            ? 'bg-[#eef3e8] text-[#2d3f18] font-semibold'
-                            : 'text-[#3f453f] hover:bg-[#f6f7f5]'
+                            ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold'
+                            : 'text-[#363c34] hover:bg-[#f6f5f0]'
                         }`}
                       >
                         <div className="min-w-0">
                           <span className="font-semibold block">{r.replace('_', ' ')}</span>
-                          <span className="text-[11px] text-[#646a63] truncate block">
-                            {DEMO_USERS[r].fullName} · {DEMO_USERS[r].orgName}
+                          <span className="text-[12px] text-[#586056] truncate block">
+                            {DEMO_USERS[r].fullName} ({DEMO_USERS[r].orgName})
                           </span>
                         </div>
                         {profile?.role === r && (
-                          <span className="w-2 h-2 rounded-full bg-[#2d3f18] shrink-0" />
+                          <ShieldCheck className="w-4 h-4 text-[#1d3310] shrink-0" aria-hidden="true" />
                         )}
                       </button>
                     ))}
                   </div>
                 )}
               </div>
-            ) : (
-              profile && (
-                <div className="px-2.5 py-1 text-xs rounded-full bg-[#f6f7f5] border border-[#e4e6e2] font-medium text-[#141814]">
-                  {profile.role.replace('_', ' ')}
-                </div>
-              )
             )}
 
             {profile ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-[#e4e6e2] shrink-0">
-                <button
-                  type="button"
-                  onClick={() => signOut()}
-                  className="p-2 rounded-full text-[#646a63] hover:text-[#a32424] hover:bg-[#fdf0f0] transition-colors"
-                  title={t('nav_sign_out')}
-                  aria-label={t('nav_sign_out')}
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => signOut()}
+                className="p-2 rounded-full text-[#586056] hover:text-[#a32020] hover:bg-[#fdf0f0] transition-colors"
+                title={t('nav_sign_out')}
+                aria-label={t('nav_sign_out')}
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             ) : (
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => navigate('/login')}
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/login"
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#141812] hover:bg-[#f0efe8] transition-colors whitespace-nowrap"
                 >
                   {t('nav_sign_in')}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/cases')}
-                  className="inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-[10px] border border-[#e4e6e2] bg-white hover:bg-[#f6f7f5] text-xs font-medium text-[#141814] transition-colors active:scale-[0.97]"
-                >
-                  <span>Explore Platform</span>
-                  <span className="w-6 h-6 rounded-md bg-[#141814] text-white flex items-center justify-center">
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </button>
+                </Link>
+                <Link to="/signup">
+                  <Button variant="brand" size="sm">
+                    {t('nav_sign_up')}
+                  </Button>
+                </Link>
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Trigger */}
-          <div className="lg:hidden flex items-center gap-2 shrink-0 z-10">
+          {/* Mobile Compact Controls */}
+          <div className="lg:hidden flex items-center gap-2 shrink-0">
+            <Link
+              to="/csr"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#eaf5ec] border border-[#b6d9be] text-[12px] font-semibold text-[#175424] tabular-nums"
+              title="Verified volunteer service hours"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{verifiedHours}h</span>
+            </Link>
             <LanguageSwitcher variant="compact" />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
+              className="p-2 rounded-lg text-[#141812] hover:bg-[#f0efe8] transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
               aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -424,107 +358,83 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-b border-[#e4e6e2] bg-white text-[#141814] px-4 pt-3 pb-6 space-y-4 shadow-dropdown">
-          <div className="space-y-1">
-            <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-            >
-              Home
+        <div className="lg:hidden border-b border-[#dadcd2] bg-white text-[#141812] px-4 pt-3 pb-6 space-y-4 shadow-dropdown max-h-[85vh] overflow-y-auto overscroll-contain">
+          <div className="grid grid-cols-2 gap-2">
+            <Link to="/disasters" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+              Disasters
             </Link>
-            {profile && (
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {isFamily ? 'My Case Status' : role === 'VOLUNTEER' ? 'Volunteer Hub' : t('nav_dashboard')}
-              </Link>
-            )}
-            {canViewCases && (
-              <Link
-                to="/cases"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {isFamily || role === 'VOLUNTEER' ? 'Public Directory' : t('nav_cases')}
-              </Link>
-            )}
-            {canReportMissing && (
-              <Link
-                to="/report/missing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {t('nav_report_missing')}
-              </Link>
-            )}
-            {canReportFound && (
-              <Link
-                to="/report/found"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {t('nav_report_found')}
-              </Link>
-            )}
-            {canReportHospital && (
-              <Link
-                to="/report/hospital"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {t('nav_report_hospital')}
-              </Link>
-            )}
-            {canReview && (
-              <Link
-                to="/review"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {t('nav_review')}
-              </Link>
-            )}
-            {canVoice && (
-              <Link
-                to="/report/voice"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {t('nav_voice_ai')}
-              </Link>
-            )}
-            {canDossier && (
-              <Link
-                to="/dossier"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
-              >
-                {t('nav_forensic_dossiers')}
+            <Link to="/volunteer" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+              Volunteer Hub
+            </Link>
+            <Link to="/ngo" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+              NGO Ops
+            </Link>
+            <Link to="/csr" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+              CSR Impact
+            </Link>
+            <Link to="/command" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+              Command
+            </Link>
+            {(!profile || canViewCases) && (
+              <Link to="/cases" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+                Cases
               </Link>
             )}
           </div>
 
+          {profile && (
+            <div className="space-y-1 pt-2 border-t border-[#dadcd2]">
+              <Link to="/dashboard" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                {t('nav_dashboard')}
+              </Link>
+              {canReportMissing && (
+                <Link to="/report/missing" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                  {t('nav_report_missing')}
+                </Link>
+              )}
+              {canReportFound && (
+                <Link to="/report/found" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                  {t('nav_report_found')}
+                </Link>
+              )}
+              {canReportHospital && (
+                <Link to="/report/hospital" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                  {t('nav_report_hospital')}
+                </Link>
+              )}
+              {canVoice && (
+                <Link to="/report/voice" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                  {t('nav_voice_ai')}
+                </Link>
+              )}
+              {canReview && (
+                <Link to="/review" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                  {t('nav_review')}
+                </Link>
+              )}
+              {canDossier && (
+                <Link to="/dossier" className="block px-3 py-2 rounded-lg text-[14px] font-medium hover:bg-[#f0efe8]">
+                  {t('nav_forensic_dossiers')}
+                </Link>
+              )}
+            </div>
+          )}
+
           {isDemoMode && (
-            <div className="pt-3 border-t border-[#e4e6e2]">
-              <div className="text-xs text-[#646a63] mb-2 font-medium">
-                {roleLabelText} (Simulation Mode):
+            <div className="pt-3 border-t border-[#dadcd2]">
+              <div className="text-[13px] text-[#586056] mb-2 font-medium">
+                Active Role Context (Simulation Mode):
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => (
                   <button
                     key={r}
                     type="button"
-                    onClick={() => {
-                      handleRoleChange(r);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`text-left px-2.5 py-2 text-xs rounded-lg border transition-colors ${
+                    onClick={() => handleRoleChange(r)}
+                    className={`text-left px-3 py-2 text-[13px] rounded-lg border transition-colors ${
                       profile?.role === r
-                        ? 'bg-[#2d3f18] text-white font-medium border-[#2d3f18]'
-                        : 'bg-white border-[#e4e6e2] text-[#3f453f] hover:bg-[#f6f7f5]'
+                        ? 'bg-[#1d3310] text-white font-medium border-[#1d3310]'
+                        : 'bg-white border-[#dadcd2] text-[#363c34] hover:bg-[#f0efe8]'
                     }`}
                   >
                     {r.replace('_', ' ')}
@@ -535,7 +445,7 @@ export const Navbar: React.FC = () => {
           )}
 
           {profile ? (
-            <div className="pt-3 border-t border-[#e4e6e2]">
+            <div className="pt-3 border-t border-[#dadcd2]">
               <Button
                 variant="secondary"
                 size="sm"
@@ -547,21 +457,11 @@ export const Navbar: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-[#e4e6e2] flex gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => navigate('/login')}
-                className="flex-1"
-              >
+            <div className="pt-3 border-t border-[#dadcd2] flex gap-2">
+              <Button variant="secondary" size="sm" onClick={() => navigate('/login')} className="flex-1">
                 {t('nav_sign_in')}
               </Button>
-              <Button
-                variant="brand"
-                size="sm"
-                onClick={() => navigate('/signup')}
-                className="flex-1"
-              >
+              <Button variant="brand" size="sm" onClick={() => navigate('/signup')} className="flex-1">
                 {t('nav_sign_up')}
               </Button>
             </div>

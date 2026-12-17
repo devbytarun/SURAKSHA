@@ -34,7 +34,11 @@ export const LoginPage: React.FC = () => {
   const handleQuickLogin = (role: UserRole) => {
     switchDemoRole(role);
     setTimeout(() => {
-      navigate('/dashboard');
+      if (role === 'VOLUNTEER') navigate('/volunteer');
+      else if (role === 'NGO') navigate('/ngo');
+      else if (role === 'CSR') navigate('/csr');
+      else if (role === 'ADMIN') navigate('/command');
+      else navigate('/dashboard');
     }, 150);
   };
 
@@ -113,20 +117,21 @@ export const LoginPage: React.FC = () => {
 
         <div className="space-y-2.5">
           <div className="grid grid-cols-2 gap-2.5">
-            {(Object.keys(DEMO_USERS) as UserRole[])
-              .filter((r) => r !== 'VOLUNTEER')
-              .map((role) => (
+            {(Object.keys(DEMO_USERS) as UserRole[]).map((role) => (
                 <button
                   key={role}
                   type="button"
                   onClick={() => handleQuickLogin(role)}
-                  className="p-3 bg-[#f6f7f5] border border-[#e4e6e2] hover:border-[#2d3f18] hover:bg-[#eef3e8] rounded-xl text-left transition-colors duration-150 active:scale-[0.98]"
+                  className="p-3 bg-[#f6f5f0] border border-[#dadcd2] hover:border-[#1d3310] hover:bg-[#ebf1e3] rounded-xl text-left transition-colors duration-150 active:scale-[0.98]"
                 >
-                  <div className="text-[11px] font-medium text-[#646a63]">
+                  <div className="text-[12px] font-semibold text-[#1d3310]">
                     {role.replace('_', ' ')}
                   </div>
-                  <div className="text-xs font-semibold text-[#141814] truncate mt-0.5">
+                  <div className="text-[13px] font-semibold text-[#141812] truncate mt-0.5">
                     {DEMO_USERS[role].fullName}
+                  </div>
+                  <div className="text-[11px] text-[#586056] truncate">
+                    {DEMO_USERS[role].orgName}
                   </div>
                 </button>
               ))}

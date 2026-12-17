@@ -205,4 +205,9 @@ export const en: TranslationDictionary = {
   footer_quick_links: 'Operational Portals',
   footer_emergency_contacts: 'National Emergency Desks',
   footer_copyright: '© 2026 Suraksha Coordination OS. PS EN2-05.',
+  nav_disasters: 'Disasters',
+  nav_volunteer_hub: 'Volunteers',
+  nav_ngo_ops: 'NGO Ops',
+  nav_command_center: 'Command Center',
+  nav_csr_portal: 'CSR Impact',
 };

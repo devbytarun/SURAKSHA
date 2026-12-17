@@ -59,22 +59,22 @@ function playAssistantChime(type: 'start' | 'lock') {
 const SAMPLE_TRANSCRIPTS = [
   {
     badge: '⚡ DEMO SCENARIO',
-    label: 'Aarav Sharma — NDRF Rescue Dispatch (Child, 6)',
+    label: 'Aarav Sharma - NDRF Rescue Dispatch (Child, 6)',
     text: `Control, this is NDRF Battalion 8 Boat 3 reporting. We pulled a 6-year-old male child from the flooded riverbank near Alaknanda market. The boy is in shock and non-verbal. He is wearing a blue Batman superhero t-shirt with dark denim shorts, and one blue Velcro sneaker. He has a distinct curved scar above his right eyebrow, a small brown mole on his left shoulder, and a black sacred thread tied on his right wrist with a small red whistle lanyard. Blood group B+, slim build, short black wavy hair. Currently transferring to Camp Relief Zone 4 child welfare tent. Over.`,
   },
   {
     badge: 'NDRF RESCUE',
-    label: 'NDRF Boat Team — Rescued 9yo Child',
+    label: 'NDRF Boat Team - Rescued 9yo Child',
     text: `Control, this is NDRF Battalion 4 boat team reporting. We just pulled a young male child, approximately 9 years old, from a rooftop near Alaknanda Riverside Market. The child is in shock and unable to speak. He is wearing a soiled red collared polo shirt with dark shorts. Has a visible scar on his left forearm and a black thread on his right wrist with a metallic charm. Slim build, short black hair. Blood group B+. Currently being transported to Camp Relief Zone 2 for intake. Condition stable, non-verbal due to trauma shock. Over.`,
   },
   {
     badge: 'TRAUMA HOSPITAL',
-    label: 'ER Hospital — Unconscious Male Adult',
+    label: 'ER Hospital - Unconscious Male Adult',
     text: `Emergency department, Central Trauma Hospital. We have an unknown adult male, approximately 40 years old, admitted via Army ambulance from Sector 9 bridge collapse. He is unconscious on arrival. Athletic build. Has an old appendectomy scar and an Om tattoo on his inner right wrist. He was wearing a torn grey athletic hoodie and black track pants. Silver ring on left ring finger. Found with a waterlogged Casio digital watch. Blood group A+. Currently receiving IV fluids. Moderate head concussion.`,
   },
   {
     badge: 'FAMILY DISPATCH',
-    label: 'Family Report — Missing Grandmother',
+    label: 'Family Report - Missing Grandmother',
     text: `My grandmother named Meera Sen, also called Dida, has been missing since the bridge colony evacuation. She is about 64 years old, female. Fair complexion, medium build. She has gray and white curly hair usually tied in a bun. She wears bifocal spectacles with golden metal frame and a gold chain with a rudraksha bead. She was wearing a green cotton saree with maroon border. She carries a canvas shoulder bag with her blood pressure prescription inside. Blood group O+. Please help us find her.`,
   },
   {

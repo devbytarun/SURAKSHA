@@ -10,10 +10,14 @@ import {
   Radio,
   ShieldCheck,
   Search,
+  Users,
+  Compass,
+  Building2,
 } from 'lucide-react';
 import { LandingReconciliationVisual } from '../components/landing/LandingReconciliationVisual.tsx';
 import { LandingSignalExtraction } from '../components/landing/LandingSignalExtraction.tsx';
 import { LandingHumanVerification } from '../components/landing/LandingHumanVerification.tsx';
+import { LiveActivityStrip } from '../components/ecosystem/LiveActivityStrip.tsx';
 
 import heroValleyImg from '../assets/suraksha-hero.jpg';
 import campOpsImg from '../assets/suraksha-camp.jpg';
@@ -45,7 +49,7 @@ export const LandingPage: React.FC = () => {
   const { t, language } = useI18n();
   const navigate = useNavigate();
 
-  const [activePlatformTab, setActivePlatformTab] = useState<'matching' | 'voice' | 'safeguards'>('matching');
+  const [activePlatformTab, setActivePlatformTab] = useState<'matching' | 'voice' | 'volunteer' | 'safeguards'>('matching');
   const [scaleSlideIndex, setScaleSlideIndex] = useState(0);
 
   const handleLaunchRole = (role: UserRole, targetRoute: string) => {
@@ -119,6 +123,15 @@ export const LandingPage: React.FC = () => {
           : 'Extract structured survivor attributes directly from field voice dictation or VHF radio dispatch notes.',
       actionLabel: language === 'hi' ? 'वॉइस इनटेक खोलें' : 'Open Voice Intake',
       onAction: () => handleLaunchRole('NGO', '/report/voice'),
+    },
+    volunteer: {
+      title: language === 'hi' ? 'स्वयंसेवक और आपदा राहत नेटवर्क' : 'Volunteer & Relief Grid',
+      desc:
+        language === 'hi'
+          ? 'फील्ड और शहर-आधारित स्वयंसेवकों को सत्यापित कौशल के आधार पर राहत शिविरों और परिवार सहायता से जोड़ें।'
+          : 'Coordinate field relief teams and remote city desks using eligibility-first skill screening and verified service records.',
+      actionLabel: language === 'hi' ? 'स्वयंसेवक केंद्र खोलें' : 'Open Volunteer Hub',
+      onAction: () => navigate('/volunteer'),
     },
     safeguards: {
       title: language === 'hi' ? 'बाल सुरक्षा और RBAC' : 'RBAC & Child Protection',
@@ -194,6 +207,14 @@ export const LandingPage: React.FC = () => {
               </button>
 
               <Link
+                to="/disasters"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[10px] bg-[#141814]/55 text-white hover:bg-[#141814]/75 border border-white/20 text-xs sm:text-sm font-medium transition-colors"
+              >
+                <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{language === 'hi' ? 'सक्रिय आपदाएं और स्वयंसेवक' : 'Disasters & Volunteers'}</span>
+              </Link>
+
+              <Link
                 to="/cases"
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[10px] bg-[#141814]/55 text-white hover:bg-[#141814]/75 border border-white/20 text-xs sm:text-sm font-medium transition-colors"
               >
@@ -203,6 +224,11 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Live Telemetry Activity Strip immediately below Hero Frame */}
+        <div className="mt-5">
+          <LiveActivityStrip highlightMode="DISASTERS" />
+        </div>
       </section>
 
       {/* 2. BUILT FOR DISASTER COORDINATION (Matches Reference Split + 3 Stacked Cards) */}
@@ -211,9 +237,6 @@ export const LandingPage: React.FC = () => {
           {/* Left Narrative Column */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-8">
             <div className="space-y-4">
-              <span className="inline-flex items-center px-3 py-1 rounded-full border border-[#e4e6e2] bg-[#f6f7f5] text-xs font-medium text-[#3f453f]">
-                {language === 'hi' ? 'सुरक्षा प्रणाली' : 'About Suraksha'}
-              </span>
               <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.02em] leading-[1.15] text-[#141814]">
                 {language === 'hi'
                   ? 'विश्वसनीय आपदा समन्वय के लिए निर्मित'
@@ -359,11 +382,12 @@ export const LandingPage: React.FC = () => {
                     : 'Manage Disaster Response as One System'}
                 </h2>
 
-                {/* 3 Icon Selector Tabs */}
+                {/* 4 Icon Selector Tabs */}
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   {[
                     { id: 'matching' as const, label: 'Matching', icon: GitCompare },
                     { id: 'voice' as const, label: 'Voice Intake', icon: Radio },
+                    { id: 'volunteer' as const, label: 'Volunteer Grid', icon: Users },
                     { id: 'safeguards' as const, label: 'Safeguards', icon: ShieldCheck },
                   ].map((tab) => {
                     const Icon = tab.icon;
@@ -403,6 +427,33 @@ export const LandingPage: React.FC = () => {
 
                 {activePlatformTab === 'matching' && <LandingReconciliationVisual />}
                 {activePlatformTab === 'voice' && <LandingSignalExtraction />}
+                {activePlatformTab === 'volunteer' && (
+                  <div className="rounded-2xl bg-white text-[#141814] border border-[#e4e6e2] overflow-hidden font-body">
+                    <div className="border-b border-[#e4e6e2] bg-[#f6f7f5] px-5 py-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-medium text-[#141814]">
+                        <Users className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+                        <span>Unified Field & City-Based Volunteer Network</span>
+                      </div>
+                      <span className="text-[11px] font-medium text-[#2d3f18] bg-[#eef3e8] px-2.5 py-0.5 rounded-full border border-[#c9d7ba]">
+                        Eligibility-First
+                      </span>
+                    </div>
+                    <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="p-4 rounded-xl bg-[#f6f7f5] border border-[#e4e6e2] space-y-1.5">
+                        <strong className="text-[#141814] block">Field Disaster Deployment</strong>
+                        <p className="text-[#646a63] leading-relaxed">
+                          Verified NGO and independent responders assist with shelter food kits, triage support, and found-person intake.
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-xl bg-[#eef3e8] border border-[#c9d7ba] space-y-1.5">
+                        <strong className="text-[#2d3f18] block">Remote City Assistance Desks</strong>
+                        <p className="text-[#3f453f] leading-relaxed">
+                          Volunteers in distant cities like Jaipur help separated families file bilingual missing-person reports and supply leads.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {activePlatformTab === 'safeguards' && <LandingHumanVerification />}
               </div>
             </div>
@@ -533,42 +584,122 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. FRONTLINE ROLE LAUNCHER (RBAC Simulation Switcher) */}
-      <section className="bg-[#f6f7f5] border-t border-[#e4e6e2] py-12 sm:py-16">
+      {/* 5. ECOSYSTEM ENTRY HUBS */}
+      <section className="container-suraksha py-12 sm:py-16 border-t border-[#e4e6e2]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div className="space-y-1 max-w-xl">
+            <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#141814]">
+              {language === 'hi' ? 'संपूर्ण आपदा प्रतिक्रिया नेटवर्क' : 'One Connected Response Ecosystem'}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#646a63]">
+              Direct operational hubs for families, field & city volunteers, relief NGOs, disaster coordinators, and CSR impact auditing.
+            </p>
+          </div>
+          <Link to="/disasters" className="text-xs font-semibold text-[#2d3f18] hover:underline shrink-0">
+            View Active Disasters
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              title: 'Disasters & Relief Needs',
+              desc: 'Browse active flood corridors, relief camps, and open supply or volunteer tasks.',
+              to: '/disasters',
+              cta: 'Open Disasters Hub',
+              icon: Compass,
+            },
+            {
+              title: 'Volunteer Network',
+              desc: 'Join field relief teams or remote city family assistance desks with verified skills.',
+              to: '/volunteer',
+              cta: 'Open Volunteer Hub',
+              icon: Users,
+            },
+            {
+              title: 'NGO & Hospital Ops',
+              desc: 'Manage relief requirements, eligibility-first shortlists, and survivor triage.',
+              to: '/ngo',
+              cta: 'Open NGO Console',
+              icon: Building2,
+            },
+            {
+              title: 'Command & CSR Ledger',
+              desc: 'Coordinate disaster operations and inspect redacted verified impact records.',
+              to: '/command',
+              cta: 'Open Command Center',
+              icon: ShieldCheck,
+            },
+          ].map((hub) => {
+            const Icon = hub.icon;
+            return (
+              <Link
+                key={hub.to}
+                to={hub.to}
+                className="p-5 rounded-2xl bg-[#f6f7f5] border border-[#e4e6e2] hover:border-[#2d3f18] transition-colors flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#141814]">
+                    <Icon className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+                    <span>{hub.title}</span>
+                  </div>
+                  <p className="text-xs text-[#646a63] leading-relaxed">{hub.desc}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2d3f18]">
+                  {hub.cta} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. FRONTLINE ROLE LAUNCHER (RBAC Simulation Switcher) */}
+      <section className="bg-[#f6f5f0] border-t border-[#dadcd2] py-12 sm:py-16">
         <div className="container-suraksha space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="text-2xl font-medium text-[#141814]">{t('personas_title')}</h2>
-              <p className="text-xs sm:text-sm text-[#646a63]">{t('personas_desc')}</p>
+              <h2 className="type-section text-[#141812]">{t('personas_title')}</h2>
+              <p className="text-[14px] text-[#586056]">{t('personas_desc')}</p>
             </div>
             <Link
               to="/cases"
-              className="text-xs font-medium text-[#2d3f18] hover:underline shrink-0"
+              className="text-[13px] font-semibold text-[#1d3310] hover:underline shrink-0"
             >
               {t('closing_cta_directory')}
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => {
               const user = DEMO_USERS[r];
               const isCurrent = profile?.role === r;
+              const dest =
+                r === 'VOLUNTEER'
+                  ? '/volunteer'
+                  : r === 'NGO'
+                  ? '/ngo'
+                  : r === 'CSR'
+                  ? '/csr'
+                  : r === 'ADMIN'
+                  ? '/command'
+                  : '/dashboard';
               return (
                 <button
                   key={r}
                   type="button"
-                  onClick={() => handleLaunchRole(r, '/dashboard')}
+                  onClick={() => handleLaunchRole(r, dest)}
                   className={`p-4 rounded-xl border text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] ${
                     isCurrent
-                      ? 'bg-[#2d3f18] text-white border-[#2d3f18]'
-                      : 'bg-white border-[#e4e6e2] text-[#141814] hover:border-[#2d3f18]/50 hover:bg-[#eef3e8]/40'
+                      ? 'bg-[#1d3310] text-white border-[#1d3310] shadow-card'
+                      : 'bg-white border-[#dadcd2] text-[#141812] hover:border-[#1d3310] hover:bg-[#ebf1e3]/50 shadow-card'
                   }`}
                 >
-                  <div className={`text-[11px] font-medium ${isCurrent ? 'text-white/80' : 'text-[#646a63]'}`}>
+                  <div className={`text-[12px] font-semibold ${isCurrent ? 'text-white/85' : 'text-[#1d3310]'}`}>
                     {r.replace('_', ' ')}
                   </div>
-                  <div className="text-sm font-medium truncate mt-1">{user.fullName}</div>
-                  <div className={`text-[11px] truncate mt-0.5 ${isCurrent ? 'text-white/75' : 'text-[#646a63]'}`}>
+                  <div className="text-[15px] font-semibold truncate mt-1">{user.fullName}</div>
+                  <div className={`text-[12px] truncate mt-0.5 ${isCurrent ? 'text-white/80' : 'text-[#586056]'}`}>
                     {user.orgName}
                   </div>
                 </button>

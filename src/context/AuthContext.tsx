@@ -52,6 +52,12 @@ export const DEMO_USERS: Record<UserRole, DemoUser> = {
     fullName: 'Rohan Mehra',
     orgName: 'Community Volunteer Corps',
   },
+  CSR: {
+    email: 'csr@suraksha.demo',
+    role: 'CSR',
+    fullName: 'Anil Deshmukh (CSR Sponsor)',
+    orgName: 'Himalayan Stewardship CSR Trust',
+  },
 };
 
 interface AuthContextType {
@@ -110,7 +116,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedProfile = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (savedProfile) {
         try {
-          setProfile(JSON.parse(savedProfile));
+          const parsed = JSON.parse(savedProfile) as Profile;
+          setProfile(parsed);
+          if (parsed.id?.startsWith('demo-') || parsed.id?.startsWith('mock-')) {
+            setIsDemoMode(true);
+          }
         } catch {
           localStorage.removeItem(LOCAL_STORAGE_KEY);
         }
@@ -145,9 +155,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const switchDemoRole = (role: UserRole) => {
     const demo = DEMO_USERS[role];
+    const resolvedId = role === 'FAMILY' ? 'demo-family-id' : `demo-${role.toLowerCase()}`;
     const demoProfile: Profile = {
-      id: `demo-${role.toLowerCase()}-id`,
-      auth_user_id: `auth-${role.toLowerCase()}-id`,
+      id: resolvedId,
+      auth_user_id: `auth-${role.toLowerCase()}`,
       full_name: demo.fullName,
       role: demo.role,
       organization_name: demo.orgName || null,

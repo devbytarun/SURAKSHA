@@ -205,4 +205,9 @@ export const hi: TranslationDictionary = {
   footer_quick_links: 'संचालन पोर्टल',
   footer_emergency_contacts: 'राष्ट्रीय आपातकालीन संपर्क',
   footer_copyright: '© 2026 सुरक्षा समन्वय प्रणाली। PS EN2-05.',
+  nav_disasters: 'आपदाएं',
+  nav_volunteer_hub: 'स्वयंसेवक',
+  nav_ngo_ops: 'एनजीओ संचालन',
+  nav_command_center: 'कमांड सेंटर',
+  nav_csr_portal: 'सीएसआर प्रभाव',
 };

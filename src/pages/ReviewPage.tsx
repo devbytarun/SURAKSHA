@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { getLocalCases, updateCaseStatus, FullCaseData } from '../services/caseService.ts';
+import { getLocalCases, FullCaseData } from '../services/caseService.ts';
+import { recordVerificationIntegrationDecision } from '../services/coordinationService.ts';
 import { scoreCandidate } from '../lib/matching.ts';
 import type { CandidateRow, MatchResult } from '../types/index.ts';
 import { CandidateCard } from '../components/matching/CandidateCard.tsx';
@@ -97,20 +98,27 @@ export const ReviewPage: React.FC = () => {
   const handleDecision = (
     pair: CandidatePair,
     action: 'VERIFIED' | 'REJECTED' | 'MORE_INFO_NEEDED',
-    _reason: string
+    reason: string
   ) => {
-    if (action === 'VERIFIED') {
-      updateCaseStatus(pair.sourceCase.case.id, 'VERIFIED_MATCH');
-      updateCaseStatus(pair.candidateCase.case.id, 'VERIFIED_MATCH');
-      setNotification(
-        `Case pair verified: ${pair.sourceCase.case.case_uid} and ${pair.candidateCase.case.case_uid} are linked.`
+    try {
+      recordVerificationIntegrationDecision(
+        profile,
+        pair.sourceCase.case.id,
+        pair.candidateCase.case.id,
+        action,
+        reason
       );
-    } else if (action === 'REJECTED') {
-      updateCaseStatus(pair.sourceCase.case.id, 'SEARCHING');
-      setNotification(`Candidate match rejected. Search continues for ${pair.sourceCase.case.case_uid}.`);
-    } else {
-      updateCaseStatus(pair.sourceCase.case.id, 'MORE_INFO_NEEDED');
-      setNotification(`Clarification requested for ${pair.sourceCase.case.case_uid}.`);
+      if (action === 'VERIFIED') {
+        setNotification(
+          `Case pair verified: ${pair.sourceCase.case.case_uid} and ${pair.candidateCase.case.case_uid} are linked.`
+        );
+      } else if (action === 'REJECTED') {
+        setNotification(`Candidate match rejected. Search continues for ${pair.sourceCase.case.case_uid}.`);
+      } else {
+        setNotification(`Clarification requested for ${pair.sourceCase.case.case_uid}.`);
+      }
+    } catch (err) {
+      setNotification(err instanceof Error ? err.message : 'Verification decision blocked.');
     }
 
     setSelectedPair(null);

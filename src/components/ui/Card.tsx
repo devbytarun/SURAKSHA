@@ -33,25 +33,25 @@ export const Card: React.FC<CardProps> = ({
     'rounded-2xl transition-[border-color,background-color,box-shadow] duration-200 ease-[var(--ease-out)] font-body';
 
   const variantStyles: Record<CardVariant, string> = {
-    default: 'bg-white text-[#141814] border border-[#e4e6e2] p-6 sm:p-8',
-    elevated: 'bg-white text-[#141814] border border-[#e4e6e2] shadow-card p-6 sm:p-8',
-    'featured-aloe': 'bg-[#2d3f18] text-white p-6 sm:p-8',
-    pistachio: 'bg-[#eef3e8] text-[#141814] border border-[#c9d7ba] p-6 sm:p-8',
-    cinematic: 'bg-[#141814] text-white p-6 sm:p-8',
-    flat: 'bg-white text-[#141814] border border-[#e4e6e2] p-6 sm:p-8',
-    emergency: 'bg-[#fdf0f0] border border-[#ebc2c2] text-[#a32424] p-6 sm:p-8',
-    informational: 'bg-[#f6f7f5] border border-[#e4e6e2] text-[#141814] p-6 sm:p-8',
-    sunlight: 'bg-white border border-[#141814] text-[#141814] p-6 sm:p-8',
-    'signature-coral': 'bg-[#2d3f18] text-white p-8 sm:p-10',
-    'signature-forest': 'bg-[#2d3f18] text-white p-8 sm:p-10',
-    'signature-cream': 'bg-[#f6f7f5] text-[#141814] border border-[#e4e6e2] p-6 sm:p-8',
-    'signature-dark': 'bg-[#141814] text-white p-8 sm:p-10',
-    'demo-grid': 'bg-white text-[#141814] border border-[#e4e6e2] rounded-xl p-4 sm:p-6',
-    tabbed: 'bg-[#f6f7f5] text-[#141814] border border-[#e4e6e2] p-6 sm:p-8',
+    default: 'bg-white text-[#141812] border border-[#dadcd2] shadow-card p-5 sm:p-6',
+    elevated: 'bg-white text-[#141812] shadow-card-hover p-5 sm:p-6',
+    'featured-aloe': 'bg-[#1d3310] text-white shadow-card p-5 sm:p-6',
+    pistachio: 'bg-[#ebf1e3] text-[#141812] border border-[#b8cca3] p-5 sm:p-6',
+    cinematic: 'bg-[#141812] text-white p-5 sm:p-6',
+    flat: 'bg-white text-[#141812] border border-[#dadcd2] p-5 sm:p-6',
+    emergency: 'bg-[#fdf0f0] border border-[#e8bcbc] text-[#a32020] p-5 sm:p-6',
+    informational: 'bg-[#f0efe8] border border-[#dadcd2] text-[#141812] p-5 sm:p-6',
+    sunlight: 'bg-white border-2 border-[#141812] text-[#141812] p-5 sm:p-6',
+    'signature-coral': 'bg-[#1d3310] text-white p-6 sm:p-8',
+    'signature-forest': 'bg-[#1d3310] text-white p-6 sm:p-8',
+    'signature-cream': 'bg-[#f0efe8] text-[#141812] border border-[#dadcd2] p-5 sm:p-6',
+    'signature-dark': 'bg-[#141812] text-white p-6 sm:p-8',
+    'demo-grid': 'bg-white text-[#141812] border border-[#dadcd2] rounded-xl p-4 sm:p-5',
+    tabbed: 'bg-[#f0efe8] text-[#141812] border border-[#dadcd2] p-5 sm:p-6',
   };
 
   const interactiveStyles = interactive
-    ? 'hover:border-[#c8ccc5] hover:shadow-card-hover cursor-pointer'
+    ? 'suraksha-card-interactive cursor-pointer'
     : '';
 
   return (

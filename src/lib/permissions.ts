@@ -43,11 +43,17 @@ export type Permission =
   | 'MANAGE_CASES'
   | 'VIEW_AUDIT_LOGS'
   | 'VIEW_SYSTEM_ANALYTICS'
+  | 'MANAGE_DISASTERS'
+  | 'VERIFY_ORGANIZATIONS'
+  | 'MANAGE_OWN_ORG'
+  | 'PUBLISH_RELIEF_REQUIREMENTS'
+  | 'CREATE_RELIEF_PROJECT'
 
   // Dashboard views
   | 'VIEW_OPERATIONAL_DASHBOARD'
   | 'VIEW_FAMILY_DASHBOARD'
-  | 'VIEW_VOLUNTEER_DASHBOARD';
+  | 'VIEW_VOLUNTEER_DASHBOARD'
+  | 'VIEW_CSR_PORTAL';
 
 /**
  * Explicit role-to-permissions mapping matrix
@@ -76,6 +82,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
     'VIEW_LOCATION_DETAILS',
     'VIEW_CONTACT_DETAILS',
     'USE_VOICE_AI',
+    'MANAGE_OWN_ORG',
+    'CREATE_RELIEF_PROJECT',
+    'PUBLISH_RELIEF_REQUIREMENTS',
   ]),
 
   ARMY_RESCUE: new Set<Permission>([
@@ -90,6 +99,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
     'VIEW_IDENTITY_DETAILS',
     'VIEW_LOCATION_DETAILS',
     'USE_VOICE_AI',
+    'CREATE_RELIEF_PROJECT',
+    'PUBLISH_RELIEF_REQUIREMENTS',
   ]),
 
   HOSPITAL: new Set<Permission>([
@@ -156,6 +167,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
     'MANAGE_CASES',
     'VIEW_AUDIT_LOGS',
     'VIEW_SYSTEM_ANALYTICS',
+    'MANAGE_DISASTERS',
+    'VERIFY_ORGANIZATIONS',
+    'MANAGE_OWN_ORG',
+    'CREATE_RELIEF_PROJECT',
+    'PUBLISH_RELIEF_REQUIREMENTS',
     'VIEW_OPERATIONAL_DASHBOARD',
     'VIEW_FAMILY_DASHBOARD',
     'VIEW_VOLUNTEER_DASHBOARD',
@@ -167,6 +183,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
     'VIEW_VOLUNTEER_DASHBOARD',
     'VIEW_IDENTITY_DETAILS',
     'VIEW_LOCATION_DETAILS',
+  ]),
+
+  CSR: new Set<Permission>([
+    'VIEW_PUBLIC_CASE',
+    'VIEW_CSR_PORTAL',
+    'VIEW_SYSTEM_ANALYTICS',
   ]),
 };
 
@@ -229,9 +251,9 @@ export function canViewCase(profile: Profile | null, fullCase: FullCaseData): bo
     (reportObj.reporter_id && (reportObj.reporter_id === profile.id || reportObj.reporter_id === profile.auth_user_id)) ||
     // Support demo ownership mappings
     (profile.role === 'FAMILY' && (caseObj.created_by === 'family-demo' || reportObj.reporter_id === 'family-demo' || (profile.id === 'demo-family-id' && caseObj.id === 'case-demo-1'))) ||
-    (profile.role === 'HOSPITAL' && (caseObj.created_by === 'hospital-demo' || reportObj.reporter_id === 'hospital-demo' || profile.id === 'demo-hospital-id')) ||
-    (profile.role === 'ARMY_RESCUE' && (caseObj.created_by === 'army-demo' || reportObj.reporter_id === 'army-demo' || profile.id === 'demo-army_rescue-id')) ||
-    (profile.role === 'NGO' && (caseObj.created_by === 'ngo-demo' || reportObj.reporter_id === 'ngo-demo' || profile.id === 'demo-ngo-id'));
+    (profile.role === 'HOSPITAL' && (caseObj.created_by === 'hospital-demo' || reportObj.reporter_id === 'hospital-demo' || profile.id === 'demo-hospital' || profile.id === 'demo-hospital-id')) ||
+    (profile.role === 'ARMY_RESCUE' && (caseObj.created_by === 'army-demo' || reportObj.reporter_id === 'army-demo' || profile.id === 'demo-army_rescue' || profile.id === 'demo-army_rescue-id')) ||
+    (profile.role === 'NGO' && (caseObj.created_by === 'ngo-demo' || reportObj.reporter_id === 'ngo-demo' || profile.id === 'demo-ngo' || profile.id === 'demo-ngo-id'));
 
   if (isOwner) return true;
 
@@ -313,7 +335,7 @@ export function sanitizeCaseForUser(fullCase: FullCaseData, profile: Profile | n
   // Mask clinical trauma notes if not Hospital or Admin
   if (role !== 'HOSPITAL') {
     if (sanitized.attributes.condition_status && !isOwner) {
-      sanitized.attributes.condition_status = '[Protected Medical Data — Available to Treating Physician]';
+      sanitized.attributes.condition_status = '[Protected Medical Data - Available to Treating Physician]';
     }
     if (sanitized.report.referral_info && !isOwner && role === 'FAMILY') {
       sanitized.report.referral_info = null;

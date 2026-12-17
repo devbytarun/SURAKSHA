@@ -1,48 +1,57 @@
-/* Hallmark · Suraksha v2.0 · editorial + operate · custom palette from reference */
-/* Critique: replacing orange/slate template cards and tracked-caps eyebrows with olive-moss terrain calm */
+/* Hallmark · Suraksha v2.1 · tactical humanitarian command · warm terrain + forest + amber */
+/* Critique: replacing sterile white flat boxes and flat borders with calibrated terrain lattice, elevation contrast, amber urgency signals, and decisive scale */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Suraksha Editorial & Command Palette */
-    --color-canvas: #ffffff;
-    --color-surface-soft: #f6f7f5;
-    --color-surface-subtle: #eceeed;
-    --color-surface-olive: #2d3f18;
-    --color-surface-olive-hover: #233212;
-    --color-surface-moss-tint: #eef3e8;
-    --color-surface-dark: #141814;
+    /* Suraksha Tactical Terrain & Command Palette */
+    --color-canvas: #f6f5f0;
+    --color-surface-elevated: #ffffff;
+    --color-surface-soft: #f0efe8;
+    --color-surface-subtle: #e7e8df;
+    --color-surface-olive: #1d3310;
+    --color-surface-olive-mid: #284417;
+    --color-surface-olive-hover: #14250a;
+    --color-surface-moss-tint: #ebf1e3;
+    --color-surface-dark: #141812;
 
-    --color-ink: #141814;
-    --color-body: #3f453f;
-    --color-muted: #646a63;
-    --color-hairline: #e4e6e2;
-    --color-border-strong: #c8ccc5;
+    /* Amber / Saffron Tactical Urgency Accent */
+    --color-amber: #c25e00;
+    --color-amber-bright: #d97706;
+    --color-amber-bg: #fef5e7;
+    --color-amber-border: #efc784;
+
+    /* Ink & Contrast Borders */
+    --color-ink: #141812;
+    --color-body: #363c34;
+    --color-muted: #586056;
+    --color-hairline: #dadcd2;
+    --color-border-strong: #bfc3b6;
     --color-on-dark: #ffffff;
     --color-on-olive: #ffffff;
 
     /* Semantic States */
-    --color-verified: #1d5e2c;
-    --color-verified-bg: #eef6f0;
-    --color-verified-border: #c3dfc9;
-    --color-pending: #855200;
-    --color-pending-bg: #fdf6e7;
-    --color-pending-border: #ebd4a4;
-    --color-critical: #a32424;
+    --color-verified: #175424;
+    --color-verified-bg: #eaf5ec;
+    --color-verified-border: #b6d9be;
+    --color-pending: #8f4f00;
+    --color-pending-bg: #fef5e7;
+    --color-pending-border: #efc784;
+    --color-critical: #a32020;
     --color-critical-bg: #fdf0f0;
-    --color-critical-border: #ebc2c2;
-    --color-info: #1c4f82;
-    --color-info-bg: #eef4fb;
-    --color-info-border: #c3d6ec;
+    --color-critical-border: #e8bcbc;
+    --color-info: #1a4b7c;
+    --color-info-bg: #edf4fb;
+    --color-info-border: #bfd4eb;
 
-    /* Typography */
+    /* Single Typography Family (+ Monospace strictly for UIDs/Coordinates/Codes) */
     --font-display: 'Plus Jakarta Sans', 'Inter Variable', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-body: 'Plus Jakarta Sans', 'Inter Variable', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Motion (Emil Kowalski easing & durations) */
+    /* Emil Kowalski Motion Curves & Timing */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -99,6 +108,10 @@
     min-width: 0;
   }
 
+  [id] {
+    scroll-margin-top: 84px;
+  }
+
   ::selection {
     background-color: var(--color-surface-moss-tint);
     color: var(--color-ink);
@@ -109,7 +122,7 @@
     outline-offset: 2px;
   }
 
-  /* Form controls baseline */
+  /* Form controls baseline - crisp readable inputs */
   :where(
     input[type="text"],
     input[type="email"],
@@ -123,13 +136,13 @@
   ) {
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-md);
-    background-color: var(--color-canvas);
+    background-color: var(--color-surface-elevated);
     color: var(--color-ink);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.4;
-    padding: 10px 14px;
-    transition: border-color var(--duration-ui) var(--ease-out);
+    padding: 9px 13px;
+    transition: border-color var(--duration-ui) var(--ease-out), background-color var(--duration-ui) var(--ease-out);
   }
 
   :where(
@@ -157,7 +170,7 @@
     textarea:focus-visible
   ) {
     border-color: var(--color-surface-olive);
-    outline: 2px solid rgba(45, 63, 24, 0.16);
+    outline: 2px solid rgba(29, 51, 16, 0.22);
     outline-offset: 0;
   }
 
@@ -176,7 +189,7 @@
 @layer components {
   .container-suraksha {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1320px;
     margin-left: auto;
     margin-right: auto;
     padding-left: 16px;
@@ -192,14 +205,82 @@
 
   @media (min-width: 1024px) {
     .container-suraksha {
-      padding-left: 40px;
-      padding-right: 40px;
+      padding-left: 36px;
+      padding-right: 36px;
     }
+  }
+
+  /* Strict Typographic Hierarchy */
+  .type-hero {
+    font-size: 40px;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .type-hero {
+      font-size: 46px;
+      line-height: 1.06;
+    }
+  }
+
+  .type-section {
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .type-section {
+      font-size: 28px;
+      line-height: 1.18;
+    }
+  }
+
+  .type-card {
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .type-card {
+      font-size: 18px;
+    }
+  }
+
+  .type-body {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  @media (min-width: 768px) {
+    .type-body {
+      font-size: 16px;
+    }
+  }
+
+  .type-label {
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  /* Topographic Coordinate Lattice Surface (for telemetry & map sections) */
+  .bg-terrain-lattice {
+    background-color: #f3f4ec;
+    background-image:
+      linear-gradient(to right, rgba(29, 51, 16, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(29, 51, 16, 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
 
   /* Subtle UI animations (transform + opacity only, Emil ease-out) */
   .suraksha-enter {
-    animation: surakshaFadeRise 240ms var(--ease-out) both;
+    animation: surakshaFadeRise 220ms var(--ease-out) both;
   }
 
   @keyframes surakshaFadeRise {
@@ -213,9 +294,71 @@
     }
   }
 
+  .suraksha-progress-track {
+    height: 7px;
+    width: 100%;
+    border-radius: 9999px;
+    background-color: var(--color-surface-subtle);
+    overflow: hidden;
+  }
+
+  .suraksha-progress-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 9999px;
+    transform-origin: left center;
+    transition: transform 320ms var(--ease-out);
+  }
+
+  /* Subtle beacon pulse strictly for active/urgent dispatch statuses */
+  .suraksha-pulse {
+    position: relative;
+  }
+
+  .suraksha-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: surakshaStatusPulse 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes surakshaStatusPulse {
+    0% {
+      transform: scale(0.95);
+      opacity: 0.6;
+    }
+    70% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  /* Pointer-fine hover elevation (never traps touch devices) */
+  @media (hover: hover) and (pointer: fine) {
+    .suraksha-card-interactive {
+      transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+    .suraksha-card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-border-strong);
+      box-shadow: 0 8px 22px rgba(20, 24, 18, 0.08);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .suraksha-enter {
       animation: surakshaFadeOnly 180ms ease both;
+    }
+    .suraksha-pulse::after {
+      animation: none;
+      display: none;
     }
   }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getLocalCases, FullCaseData } from '../services/caseService.ts';
+import { getLocalCases } from '../services/caseService.ts';
 import {
   Heart,
   Clock,
@@ -17,9 +17,20 @@ export const FamilyStatusView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const caseData: FullCaseData | null = React.useMemo(() => {
+  const { caseData, summaryStats } = React.useMemo(() => {
     const all = getLocalCases();
-    return all.find((c) => c.case.id === id || c.case.case_uid === id) || null;
+    const foundCase = all.find((c) => c.case.id === id || c.case.case_uid === id) || null;
+    const foundCount = all.filter((c) => c.case.case_type === 'FOUND').length;
+    const uniqueLocations = new Set(
+      all.map((c) => c.report.found_location).filter(Boolean)
+    ).size;
+    return {
+      caseData: foundCase,
+      summaryStats: {
+        foundCount,
+        uniqueLocations: Math.max(uniqueLocations, 1),
+      },
+    };
   }, [id]);
 
   if (!caseData) {
@@ -101,10 +112,12 @@ export const FamilyStatusView: React.FC = () => {
                 <MapPin className="w-4 h-4 text-[#1d5e2c]" aria-hidden="true" /> Current Location & Contact
               </div>
               <div>
-                <strong>Relief Center:</strong> Camp Relief Zone 2 (NDRF Battalion 4 Shelter)
+                <strong>Relief Center:</strong>{' '}
+                {caseData.report.found_location || 'Designated Relief Coordination Desk'}
               </div>
               <div>
-                <strong>Coordinating Officer:</strong> Major Vikram Rathore
+                <strong>Coordinating Source:</strong>{' '}
+                {caseData.report.referral_info || (caseData.report.source_type ? `${caseData.report.source_type.replace('_', ' ')} Unit` : 'Verified Relief Coordinator')}
               </div>
               <div>
                 <strong>Case Tracking UID:</strong>{' '}
@@ -147,15 +160,15 @@ export const FamilyStatusView: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl">
-            <div className="text-2xl font-medium text-[#141814] tabular-nums">94</div>
-            <div className="text-[11px] text-[#646a63] mt-1">Shelter Intakes</div>
+            <div className="text-2xl font-medium text-[#141814] tabular-nums">{summaryStats.foundCount}</div>
+            <div className="text-[11px] text-[#646a63] mt-1">Shelter Intakes (Registry)</div>
           </div>
           <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl">
-            <div className="text-2xl font-medium text-[#141814] tabular-nums">6</div>
-            <div className="text-[11px] text-[#646a63] mt-1">Active Camps</div>
+            <div className="text-2xl font-medium text-[#141814] tabular-nums">{summaryStats.uniqueLocations}</div>
+            <div className="text-[11px] text-[#646a63] mt-1">Active Zones</div>
           </div>
           <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl">
-            <div className="text-2xl font-medium text-[#141814] tabular-nums">24/7</div>
+            <div className="text-2xl font-medium text-[#141814] tabular-nums">Active</div>
             <div className="text-[11px] text-[#646a63] mt-1">Match Sweep</div>
           </div>
         </div>

@@ -213,4 +213,9 @@ export interface TranslationDictionary {
   footer_quick_links: string;
   footer_emergency_contacts: string;
   footer_copyright: string;
+  nav_disasters: string;
+  nav_volunteer_hub: string;
+  nav_ngo_ops: string;
+  nav_command_center: string;
+  nav_csr_portal: string;
 }

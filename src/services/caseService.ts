@@ -17,6 +17,16 @@ export interface FullCaseData {
 
 const STORAGE_KEY = 'suraksha_demo_cases';
 
+const hasStorage = (): boolean => {
+  try {
+    return typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function';
+  } catch {
+    return false;
+  }
+};
+
+let memoryCases: FullCaseData[] | null = null;
+
 export const INITIAL_DEMO_CASES: FullCaseData[] = [
   {
     case: {
@@ -229,6 +239,12 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
 ];
 
 export function getLocalCases(): FullCaseData[] {
+  if (!hasStorage()) {
+    if (!memoryCases) {
+      memoryCases = [...INITIAL_DEMO_CASES];
+    }
+    return memoryCases;
+  }
   const data = localStorage.getItem(STORAGE_KEY);
   if (!data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DEMO_CASES));
@@ -239,6 +255,13 @@ export function getLocalCases(): FullCaseData[] {
   } catch {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DEMO_CASES));
     return INITIAL_DEMO_CASES;
+  }
+}
+
+export function resetLocalCases(): void {
+  memoryCases = [...INITIAL_DEMO_CASES];
+  if (hasStorage()) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DEMO_CASES));
   }
 }
 
@@ -261,7 +284,11 @@ export function getCasesForUser(profile: Profile | null): FullCaseData[] {
 export function saveLocalCase(newCase: FullCaseData) {
   const current = getLocalCases();
   const updated = [newCase, ...current];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  if (hasStorage()) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } else {
+    memoryCases = updated;
+  }
   return updated;
 }
 
@@ -276,7 +303,11 @@ export function updateCaseStatus(caseId: string, status: CaseStatus) {
     }
     return item;
   });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  if (hasStorage()) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } else {
+    memoryCases = updated;
+  }
   return updated;
 }
 
@@ -299,14 +330,14 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
       case_uid: generatedUid,
       case_type: input.p_case_type,
       status: 'SUBMITTED',
-      created_by: 'current-user',
+      created_by: input.p_created_by_profile_id || 'current-user',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
     report: {
       id: reportId,
       case_id: caseId,
-      reporter_id: 'current-user',
+      reporter_id: input.p_created_by_profile_id || 'current-user',
       source_type: input.p_source_type,
       comm_status: input.p_comm_status || 'UNKNOWN',
       report_notes: input.p_report_notes || null,
@@ -315,6 +346,13 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
       referral_info: input.p_referral_info || null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
+      disaster_id: input.p_disaster_id ?? null,
+      disaster_location_id: input.p_disaster_location_id ?? null,
+      reporting_organization_id: input.p_reporting_organization_id ?? null,
+      volunteer_profile_id: input.p_volunteer_profile_id ?? null,
+      photo_consent_granted: Boolean(input.p_photo_consent_granted),
+      family_consent_recorded: Boolean(input.p_family_consent_recorded),
+      client_event_id: input.p_client_event_id ?? null,
     },
     attributes: {
       id: attrId,

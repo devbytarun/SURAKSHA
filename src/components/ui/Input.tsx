@@ -26,7 +26,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-medium text-[#3f453f]"
+          className="block type-label text-[#363c34]"
         >
           {label}
         </label>
@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
 
       <div className="relative flex items-center">
         {leftIcon && (
-          <div className="absolute left-3.5 text-[#646a63] pointer-events-none flex items-center justify-center">
+          <div className="absolute left-3.5 text-[#586056] pointer-events-none flex items-center justify-center">
             {leftIcon}
           </div>
         )}
@@ -43,14 +43,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           ref={ref}
           id={inputId}
           disabled={disabled}
-          className={`w-full min-h-[42px] px-3.5 py-2 text-sm font-normal text-[#141814] bg-white border rounded-[10px] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] outline-none placeholder:text-[#8d938b] disabled:bg-[#f6f7f5] disabled:text-[#8d938b] disabled:cursor-not-allowed ${
+          className={`w-full min-h-[42px] px-3.5 py-2 text-[15px] font-normal text-[#141812] bg-white border rounded-[10px] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] placeholder:text-[#7c8479] disabled:bg-[#f0efe8] disabled:text-[#7c8479] disabled:cursor-not-allowed ${
             leftIcon ? '!pl-10' : ''
           } ${
             rightIcon ? '!pr-10' : ''
           } ${
             error
-              ? 'border-[#ebc2c2] focus-visible:border-[#a32424] focus-visible:ring-2 focus-visible:ring-[#a32424]/15'
-              : 'border-[#e4e6e2] hover:border-[#c8ccc5] focus-visible:border-[#2d3f18] focus-visible:ring-2 focus-visible:ring-[#2d3f18]/15'
+              ? 'border-[#e8bcbc] focus-visible:border-[#a32020] focus-visible:ring-2 focus-visible:ring-[#a32020]/20'
+              : 'border-[#dadcd2] hover:border-[#bfc3b6] focus-visible:border-[#1d3310] focus-visible:ring-2 focus-visible:ring-[#1d3310]/20'
           } ${className}`}
           {...props}
         />

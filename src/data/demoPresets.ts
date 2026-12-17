@@ -76,7 +76,7 @@ export const DEMO_PRESETS = {
   // --------------------------------------------------------------------------
   aarav_child: {
     key: 'aarav_child',
-    name: 'Aarav Sharma (Child, 6 yrs) — Alaknanda Flood',
+    name: 'Aarav Sharma (Child, 6 yrs) - Alaknanda Flood',
     shortName: 'Aarav Sharma (Child, 6)',
     badge: 'PRIMARY DEMO SCENARIO',
     description: 'Separated 6yo child with Batman t-shirt, right eyebrow scar, and black wrist thread.',
@@ -155,7 +155,7 @@ export const DEMO_PRESETS = {
   // --------------------------------------------------------------------------
   veer_adult: {
     key: 'veer_adult',
-    name: 'Veer Kumar (Adult, 24 yrs) — Bhimtal Landslide',
+    name: 'Veer Kumar (Adult, 24 yrs) - Bhimtal Landslide',
     shortName: 'Veer Kumar (Adult, 24)',
     badge: 'ADULT TRIAGE SCENARIO',
     description: 'Athletic 24yo male survivor with forearm mountain tattoo, Casio watch, and ACL scar.',

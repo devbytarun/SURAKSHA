@@ -9,7 +9,7 @@ export const AppLayout: React.FC = () => {
   const isHomepage = location.pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col font-body antialiased bg-white text-[#3f453f] overflow-x-clip w-full">
+    <div className="min-h-screen flex flex-col font-body antialiased bg-[#f6f5f0] text-[#363c34] overflow-x-clip w-full">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#141814] focus:text-white focus:rounded-lg focus:text-xs"

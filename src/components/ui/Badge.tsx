@@ -36,27 +36,27 @@ export const Badge: React.FC<BadgeProps> = ({
     'inline-flex items-center gap-1.5 font-body font-medium rounded-full select-none transition-colors duration-150';
 
   const variantStyles: Record<BadgeVariant, string> = {
-    brand: 'bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba]',
-    mint: 'bg-[#eef6f0] text-[#1d5e2c] border border-[#c3dfc9]',
-    verified: 'bg-[#eef6f0] text-[#1d5e2c] border border-[#c3dfc9]',
-    pending: 'bg-[#fdf6e7] text-[#855200] border border-[#ebd4a4]',
-    critical: 'bg-[#fdf0f0] text-[#a32424] border border-[#ebc2c2]',
-    coral: 'bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba]',
-    info: 'bg-[#eef4fb] text-[#1c4f82] border border-[#c3d6ec]',
-    offline: 'bg-[#f6f7f5] text-[#646a63] border border-[#e4e6e2]',
-    shade: 'bg-[#f6f7f5] text-[#3f453f] border border-[#e4e6e2]',
-    outline: 'bg-white text-[#3f453f] border border-[#e4e6e2]',
-    dark: 'bg-[#141814] text-white border border-[#141814]',
-    rescue: 'bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba]',
-    hospital: 'bg-[#eef4fb] text-[#1c4f82] border border-[#c3d6ec]',
-    forest: 'bg-[#2d3f18] text-white border border-[#2d3f18]',
-    cream: 'bg-[#f6f7f5] text-[#3f453f] border border-[#e4e6e2]',
-    peach: 'bg-[#fdf6e7] text-[#855200] border border-[#ebd4a4]',
+    brand: 'bg-[#ebf1e3] text-[#1d3310] border border-[#b8cca3]',
+    mint: 'bg-[#eaf5ec] text-[#175424] border border-[#b6d9be]',
+    verified: 'bg-[#eaf5ec] text-[#175424] border border-[#b6d9be]',
+    pending: 'bg-[#fef5e7] text-[#8f4f00] border border-[#efc784]',
+    critical: 'bg-[#fdf0f0] text-[#a32020] border border-[#e8bcbc]',
+    coral: 'bg-[#fef5e7] text-[#9a4600] border border-[#efc784]',
+    info: 'bg-[#edf4fb] text-[#1a4b7c] border border-[#bfd4eb]',
+    offline: 'bg-[#f0efe8] text-[#586056] border border-[#dadcd2]',
+    shade: 'bg-[#f0efe8] text-[#363c34] border border-[#dadcd2]',
+    outline: 'bg-white text-[#363c34] border border-[#bfc3b6]',
+    dark: 'bg-[#141812] text-white border border-[#141812]',
+    rescue: 'bg-[#ebf1e3] text-[#1d3310] border border-[#b8cca3]',
+    hospital: 'bg-[#edf4fb] text-[#1a4b7c] border border-[#bfd4eb]',
+    forest: 'bg-[#1d3310] text-white border border-[#1d3310]',
+    cream: 'bg-[#f6f5f0] text-[#363c34] border border-[#dadcd2]',
+    peach: 'bg-[#fef5e7] text-[#8f4f00] border border-[#efc784]',
   };
 
   const sizeStyles = {
-    sm: 'text-[11px] py-0.5 px-2.5',
-    md: 'text-xs py-1 px-3',
+    sm: 'text-[12px] leading-none py-1 px-2.5',
+    md: 'text-[13px] leading-none py-1.5 px-3',
   };
 
   return (
@@ -64,8 +64,8 @@ export const Badge: React.FC<BadgeProps> = ({
       className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...props}
     >
-      {icon && <span className="shrink-0">{icon}</span>}
-      <span>{children}</span>
+      {icon && <span className="shrink-0 inline-flex items-center">{icon}</span>}
+      <span className="inline-flex items-center gap-1.5">{children}</span>
     </span>
   );
 };

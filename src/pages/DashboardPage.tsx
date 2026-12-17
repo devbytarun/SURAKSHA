@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
-import { getCasesForUser, FullCaseData } from '../services/caseService.ts';
+import { getCasesForUser, getLocalCases } from '../services/caseService.ts';
 import {
   Users,
   Building2,
@@ -17,6 +17,7 @@ import {
   Search,
   Lock,
   RefreshCw,
+  Compass,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button.tsx';
 import { Badge } from '../components/ui/Badge.tsx';
@@ -158,8 +159,38 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
 
   const role = profile?.role || 'FAMILY';
-  const userCases: FullCaseData[] = React.useMemo(() => {
-    return getCasesForUser(profile);
+  const { userCases, registryStats } = React.useMemo(() => {
+    const all = getLocalCases();
+    const scoped = getCasesForUser(profile);
+    const missingCount = all.filter((c) => c.case.case_type === 'MISSING').length;
+    const foundCount = all.filter((c) => c.case.case_type === 'FOUND').length;
+    const hospitalCount = all.filter((c) => c.report.source_type === 'HOSPITAL').length;
+    const possibleCount = all.filter(
+      (c) => c.case.status === 'POSSIBLE_MATCH' || c.case.status === 'UNDER_REVIEW'
+    ).length;
+    const verifiedCount = all.filter((c) => c.case.status === 'VERIFIED_MATCH').length;
+    const minorCount = all.filter(
+      (c) =>
+        (c.attributes.age !== null && c.attributes.age < 18) ||
+        (c.attributes.approximate_age !== null && c.attributes.approximate_age < 18)
+    ).length;
+    const activeZonesCount = new Set(
+      all.map((c) => c.report.found_location).filter(Boolean)
+    ).size;
+
+    return {
+      userCases: scoped,
+      registryStats: {
+        totalCount: all.length,
+        missingCount,
+        foundCount,
+        hospitalCount,
+        possibleCount,
+        verifiedCount,
+        minorCount,
+        activeZonesCount,
+      },
+    };
   }, [profile]);
 
   const roleLabels: Record<string, string> = {
@@ -325,9 +356,9 @@ export const DashboardPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { num: '94', label: 'Rescue Intakes Checked', sub: 'Shelter & camp arrivals' },
-            { num: '6', label: 'Active Relief Zones', sub: 'Sector 4, NDRF Camps 1-5' },
-            { num: '24/7', label: 'Reconciliation Sweep', sub: 'Continuous attribute matching' },
+            { num: String(registryStats.foundCount), label: 'Rescue Intakes (Registry)', sub: 'Shelter & camp arrivals' },
+            { num: String(registryStats.activeZonesCount), label: 'Active Relief Zones', sub: 'Logged shelter & hospital points' },
+            { num: String(registryStats.verifiedCount), label: 'Verified Reunions', sub: 'Dual-officer confirmed' },
           ].map((stat) => (
             <div key={stat.label} className="bg-white border border-[#e4e6e2] rounded-2xl p-5 shadow-card text-center">
               <div className="text-2xl font-medium text-[#141814] tabular-nums">{stat.num}</div>
@@ -388,10 +419,10 @@ export const DashboardPage: React.FC = () => {
 
         <MetricGrid
           items={[
-            { label: 'Awaiting Verification', value: '17', sub: 'High-similarity candidate pairs', tone: 'pending' },
-            { label: 'Minor Protection Alerts', value: '3', sub: 'Dual-officer custody required', tone: 'critical' },
-            { label: 'Conflicting Clues', value: '5', sub: 'Field officer clarification pending' },
-            { label: 'Verified Reunions', value: '32', sub: 'Audited and certified by team', tone: 'olive' },
+            { label: 'Awaiting Verification', value: String(registryStats.possibleCount), sub: 'Candidate pairs in registry', tone: 'pending' },
+            { label: 'Minor Custody Flags', value: String(registryStats.minorCount), sub: 'Dual-officer custody required', tone: 'critical' },
+            { label: 'Found / Shelter Logs', value: String(registryStats.foundCount), sub: 'Active survivor records' },
+            { label: 'Verified Reunions', value: String(registryStats.verifiedCount), sub: 'Audited in active registry', tone: 'olive' },
           ]}
         />
 
@@ -505,10 +536,10 @@ export const DashboardPage: React.FC = () => {
 
         <MetricGrid
           items={[
-            { label: 'Unidentified Patients', value: '14', sub: 'Non-verbal / ICU / Unconscious' },
-            { label: 'Trauma Registrations', value: '38', sub: 'Total disaster admissions' },
-            { label: 'Family Identified', value: '9', sub: 'Next of kin verified', tone: 'olive' },
-            { label: 'Pending Referrals', value: '4', sub: 'Ambulance intake transfers', tone: 'pending' },
+            { label: 'Hospital Intakes', value: String(registryStats.hospitalCount), sub: 'Clinical trauma logs in registry' },
+            { label: 'Total Registry Cases', value: String(registryStats.totalCount), sub: 'Active operational entries' },
+            { label: 'Verified Reunions', value: String(registryStats.verifiedCount), sub: 'Next of kin verified', tone: 'olive' },
+            { label: 'Pending Match Audit', value: String(registryStats.possibleCount), sub: 'Reviewers cross-checking', tone: 'pending' },
           ]}
         />
 
@@ -568,16 +599,24 @@ export const DashboardPage: React.FC = () => {
               >
                 Radio / Voice Intake
               </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/ngo')}
+                leftIcon={<Building2 className="w-4 h-4" />}
+              >
+                NGO Ops Console
+              </Button>
             </>
           }
         />
 
         <MetricGrid
           items={[
-            { label: 'Shelter Intakes', value: '94', sub: 'Rescued persons accommodated' },
-            { label: 'Unidentified Minors', value: '7', sub: 'Under child protective custody', tone: 'critical' },
-            { label: 'Potential Matches', value: '17', sub: 'Reviewers cross-referencing', tone: 'pending' },
-            { label: 'Completed Reunions', value: '32', sub: 'Handover protocols signed', tone: 'olive' },
+            { label: 'Shelter Intakes', value: String(registryStats.foundCount), sub: 'Rescued records in registry' },
+            { label: 'Minor Custody Flags', value: String(registryStats.minorCount), sub: 'Under child protective custody', tone: 'critical' },
+            { label: 'Potential Matches', value: String(registryStats.possibleCount), sub: 'Reviewers cross-referencing', tone: 'pending' },
+            { label: 'Completed Reunions', value: String(registryStats.verifiedCount), sub: 'Handover protocols signed', tone: 'olive' },
           ]}
         />
 
@@ -620,46 +659,66 @@ export const DashboardPage: React.FC = () => {
           welcomeName={profile?.full_name || 'Rohan Mehra'}
           subtitle={`${profile?.organization_name || 'Community Volunteer Corps'} · Community disaster relief & family support`}
           actions={
-            <Button
-              variant="brand"
-              size="md"
-              onClick={() => navigate('/cases')}
-              leftIcon={<Search className="w-4 h-4" />}
-            >
-              Browse Public Directory
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="brand"
+                size="md"
+                onClick={() => navigate('/volunteer')}
+                leftIcon={<Users className="w-4 h-4" />}
+              >
+                Open Volunteer Hub
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/disasters')}
+                leftIcon={<Compass className="w-4 h-4" />}
+              >
+                Active Disasters
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/cases')}
+                leftIcon={<Search className="w-4 h-4" />}
+              >
+                Public Directory
+              </Button>
+            </div>
           }
         />
 
         <MetricGrid
           items={[
-            { label: 'Public Missing Reports', value: '128', sub: 'Reports to cross-reference' },
-            { label: 'Shelter Arrivals', value: '94', sub: 'Accommodated in relief camps' },
-            { label: 'Active Relief Zones', value: '6', sub: 'Camp coordination centers', tone: 'olive' },
-            { label: 'Verified Reunions', value: '32', sub: 'Reunited by search teams', tone: 'olive' },
+            { label: 'Public Missing Reports', value: String(registryStats.missingCount), sub: 'Active registry reports' },
+            { label: 'Shelter Arrivals', value: String(registryStats.foundCount), sub: 'Accommodated in relief camps' },
+            { label: 'Active Relief Zones', value: String(registryStats.activeZonesCount), sub: 'Logged coordination zones', tone: 'olive' },
+            { label: 'Verified Reunions', value: String(registryStats.verifiedCount), sub: 'Reunited by search teams', tone: 'olive' },
           ]}
         />
 
         <ModuleGrid
           items={[
             {
+              title: 'Field & City Volunteer Hub',
+              desc: 'Configure your city or field deployment mode, review skill verification gates, and explore relief tasks.',
+              to: '/volunteer',
+              ctaLabel: 'Open Volunteer Hub',
+              icon: Users,
+            },
+            {
+              title: 'Disasters & Relief Needs',
+              desc: 'Browse open disaster requirements including Himachal flood sectors and remote city help desks.',
+              to: '/disasters',
+              ctaLabel: 'Browse Requirements',
+              icon: Compass,
+            },
+            {
               title: 'Public Case Directory',
               desc: 'Look up registered missing persons by name, physical marks, or district while assisting in shelters.',
               to: '/cases',
               ctaLabel: 'Search Cases',
               icon: Search,
-            },
-            {
-              title: 'Family Guidance Protocol',
-              desc: 'Guide searching relatives to register official reports via the Family Portal or camp help desk.',
-              meta: 'Family Desk: NDRF Zone 2 Central Command',
-              icon: Heart,
-            },
-            {
-              title: 'Camp Assistance & Triage',
-              desc: 'Immediately escalate unaccompanied minors or injured persons to medical and child welfare officers.',
-              meta: 'Escalation: On-Site Camp Medical Unit',
-              icon: Building2,
             },
           ]}
         />
@@ -718,6 +777,14 @@ export const DashboardPage: React.FC = () => {
             <Button
               variant="brand"
               size="md"
+              onClick={() => navigate('/command')}
+              leftIcon={<Compass className="w-4 h-4" />}
+            >
+              Disaster Command Center
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => navigate('/review')}
               leftIcon={<ShieldCheck className="w-4 h-4" />}
             >
@@ -737,10 +804,10 @@ export const DashboardPage: React.FC = () => {
 
       <MetricGrid
         items={[
-          { label: 'Missing Cases', value: '128', sub: 'Active reports filed' },
-          { label: 'Found / Rescued', value: '94', sub: 'Camp & shelter intakes' },
-          { label: 'Potential Matches', value: '17', sub: 'Algorithmic candidates', tone: 'pending' },
-          { label: 'Verified Matches', value: '32', sub: 'Reunited by reviewers', tone: 'olive' },
+          { label: 'Missing Cases', value: String(registryStats.missingCount), sub: 'Active reports in registry' },
+          { label: 'Found / Rescued', value: String(registryStats.foundCount), sub: 'Camp & shelter intakes' },
+          { label: 'Potential Matches', value: String(registryStats.possibleCount), sub: 'Algorithmic candidates', tone: 'pending' },
+          { label: 'Verified Matches', value: String(registryStats.verifiedCount), sub: 'Reunited by reviewers', tone: 'olive' },
         ]}
       />
 
