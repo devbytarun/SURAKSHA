@@ -98,8 +98,8 @@ export interface TranslationDictionary {
   problem_field_desc: string;
   problem_hospital_label: string;
   problem_hospital_desc: string;
-  problem_milan_core: string;
-  problem_milan_desc: string;
+  problem_suraksha_core: string;
+  problem_suraksha_desc: string;
 
   // Section 2: Data Transformation
   trans_tag: string;

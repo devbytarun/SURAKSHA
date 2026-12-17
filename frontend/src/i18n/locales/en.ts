@@ -90,8 +90,8 @@ export const en: TranslationDictionary = {
   problem_field_desc: 'Write rapid intake logs on paper sheets with handwriting variations and phonetic name spellings.',
   problem_hospital_label: 'Trauma Emergency Wards',
   problem_hospital_desc: 'Treat unidentified, unconscious or intubated patients marked only as "John Doe / Unknown".',
-  problem_milan_core: 'Suraksha Reconciliation Grid',
-  problem_milan_desc: 'Reconciles physical evidence across independent relief databases with transparent mathematical scoring.',
+  problem_suraksha_core: 'Suraksha Reconciliation Grid',
+  problem_suraksha_desc: 'Reconciles physical evidence across independent relief databases with transparent mathematical scoring.',
 
   // Section 2: Data Transformation
   trans_tag: '02 / NORMALIZATION ENGINE',

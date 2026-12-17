@@ -1,5 +1,5 @@
 -- ============================================================
--- MILAN — Row-Level Security Policies
+-- SURAKSHA — Row-Level Security Policies
 -- B7: Complete RLS for all tables
 -- ============================================================
 -- Reference: implementation_plan.md Sections 17 & 31 (Prompt 8)

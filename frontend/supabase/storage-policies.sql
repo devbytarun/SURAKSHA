@@ -1,5 +1,5 @@
 -- ============================================================
--- MILAN — Storage Bucket & Storage RLS Policies
+-- SURAKSHA — Storage Bucket & Storage RLS Policies
 -- B8: Private photo storage with role-based access
 -- ============================================================
 -- Reference: implementation_plan.md Section 22, step 5-6

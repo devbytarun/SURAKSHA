@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — TypeScript Weighted Matching Engine
+// SURAKSHA — TypeScript Weighted Matching Engine
 // B14: Core matching logic with null-safe scoring
 // ============================================================
 // Reference: implementation_plan.md Sections 11, 12, 13, 25

@@ -1,6 +1,6 @@
 -- ============================================================
 -- Suraksha Phase 5 Migration:
--- MILAN Core Integration, Disaster Case Provenance, Volunteer
+-- SURAKSHA Core Integration, Disaster Case Provenance, Volunteer
 -- Reporting Bridges & Controlled Information Exchange
 -- ============================================================
 
@@ -137,7 +137,7 @@ BEGIN
     END IF;
   END IF;
 
-  -- Always enter authoritative MILAN workflow in SUBMITTED status (never auto-verified)
+  -- Always enter authoritative SURAKSHA workflow in SUBMITTED status (never auto-verified)
   INSERT INTO public.cases (case_type, status, created_by)
   VALUES ('FOUND', 'SUBMITTED', _profile_id)
   RETURNING id, case_uid INTO _case_id, _case_uid;

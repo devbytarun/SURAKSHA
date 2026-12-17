@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — Supabase Client Singleton
+// SURAKSHA — Supabase Client Singleton
 // Fully typed with Database schema
 // Reference: implementation_plan.md Section 20 & 26
 // ============================================================

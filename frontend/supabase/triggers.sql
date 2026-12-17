@@ -1,7 +1,7 @@
 -- ============================================================
--- MILAN — Database Triggers
+-- SURAKSHA — Database Triggers
 -- B4: Profile creation on auth signup
--- B5: Case UID generation (MILAN-XXXX)
+-- B5: Case UID generation (SURAKSHA-XXXX)
 -- B6: Status history tracking on case status change
 -- ============================================================
 
@@ -66,7 +66,7 @@ CREATE OR REPLACE TRIGGER on_auth_user_created
 
 -- ============================================================
 -- B5: generate_case_uid
--- Generates sequential MILAN-XXXX UIDs for new cases.
+-- Generates sequential SURAKSHA-XXXX UIDs for new cases.
 -- Uses a sequence for thread-safe incrementing.
 -- ============================================================
 
@@ -80,7 +80,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  NEW.case_uid := 'MILAN-' || LPAD(nextval('case_uid_seq')::TEXT, 4, '0');
+  NEW.case_uid := 'SURAKSHA-' || LPAD(nextval('case_uid_seq')::TEXT, 4, '0');
   RETURN NEW;
 END;
 $$;

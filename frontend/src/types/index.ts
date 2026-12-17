@@ -580,7 +580,7 @@ export interface VolunteerAssignmentRecord {
   created_at: string;
 }
 
-// ======================== PHASE 5 MILAN INTEGRATION TYPES ========================
+// ======================== PHASE 5 SURAKSHA INTEGRATION TYPES ========================
 
 export type IntegrationEventType =
   | 'VOLUNTEER_FOUND_REPORT'

@@ -1,7 +1,7 @@
 // ============================================================
-// MILAN — Disaster Voice & Radio Natural Language Parser
+// SURAKSHA — Disaster Voice & Radio Natural Language Parser
 // HackX 4.0 Innovation 1: Multimodal Voice/Radio-to-Case
-// Extracts structured Milan attributes from unstructured transcripts
+// Extracts structured Suraksha attributes from unstructured transcripts
 // Zero-dependency deterministic parser with high-accuracy disaster heuristics
 // ============================================================
 

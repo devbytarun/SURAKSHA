@@ -212,7 +212,7 @@ export async function submitVolunteerFoundReport(
     case_uid: res.caseUid || res.caseId,
     actor_profile_id: verifiedActor.id,
     review_status: 'SUBMITTED',
-    notes: 'Entered MILAN found-person workflow as SUBMITTED (pending evidence matching & review).',
+    notes: 'Entered SURAKSHA found-person workflow as SUBMITTED (pending evidence matching & review).',
     created_at: new Date().toISOString(),
   };
 

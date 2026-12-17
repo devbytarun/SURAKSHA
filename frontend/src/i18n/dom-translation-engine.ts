@@ -65,7 +65,7 @@ const KNOWN_INDIAN_PROPER_NOUNS: Record<string, string> = {
   'mukteshwar': 'मुक्तेश्वर',
   'guddu': 'गुड्डू',
   'chintu': 'चिंटू',
-  'milan': 'मिलन',
+  'suraksha': 'मिलन',
   'suraksha': 'सुरक्षा',
 };
 
@@ -74,7 +74,7 @@ export function transliterateToHindi(englishWord: string): string {
   if (!clean) return englishWord;
 
   // Preserve technical IDs like SURAKSHA-2026-924, 1078, 112, etc.
-  if (/^(suraksha|milan|uid|rpc|id|c-|r-|pa-|v-)/i.test(clean) || /^[0-9.:\-_/+]+$/.test(clean)) {
+  if (/^(suraksha|suraksha|uid|rpc|id|c-|r-|pa-|v-)/i.test(clean) || /^[0-9.:\-_/+]+$/.test(clean)) {
     return englishWord;
   }
 
@@ -211,7 +211,7 @@ export function transliterateToHindi(englishWord: string): string {
 const HINDI_PHRASE_DICTIONARY: Record<string, string> = {
   // Navigation & Branding
   'suraksha': 'सुरक्षा (Suraksha)',
-  'milan': 'मिलन (MILAN)',
+  'suraksha': 'मिलन (SURAKSHA)',
   'disaster grid': 'आपदा ग्रिड',
   'relief grid live': 'राहत ग्रिड सक्रिय',
   'operations center': 'अभियान केंद्र',
@@ -860,8 +860,8 @@ const EXPLICIT_REVERSE_PHRASES: Record<string, string> = {
   'राहत ग्रिड सक्रिय': 'Relief Grid Live',
   'सुरक्षा (suraksha)': 'Suraksha',
   'सुरक्षा': 'Suraksha',
-  'मिलन (milan)': 'MILAN',
-  'मिलन': 'MILAN',
+  'मिलन (suraksha)': 'SURAKSHA',
+  'मिलन': 'SURAKSHA',
   'रद्द करें': 'Cancel',
   'प्रिंट करें': 'Print',
   'डाउनलोड': 'Download',
@@ -1066,8 +1066,8 @@ export function prewarmEnglishCache(): void {
     const val = currentNode.nodeValue || '';
     if (val.trim() && !isDevanagari(val)) {
       originalTextMap.set(currentNode, val);
-      if (!currentNode.parentElement?.getAttribute('data-milan-orig-en')) {
-        currentNode.parentElement?.setAttribute('data-milan-orig-en', val);
+      if (!currentNode.parentElement?.getAttribute('data-suraksha-orig-en')) {
+        currentNode.parentElement?.setAttribute('data-suraksha-orig-en', val);
       }
     }
   }
@@ -1075,24 +1075,24 @@ export function prewarmEnglishCache(): void {
   // Prewarm inputs
   document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]').forEach((input) => {
     const ph = input.getAttribute('placeholder') || '';
-    if (ph && !isDevanagari(ph) && !input.getAttribute('data-milan-orig-placeholder')) {
-      input.setAttribute('data-milan-orig-placeholder', ph);
+    if (ph && !isDevanagari(ph) && !input.getAttribute('data-suraksha-orig-placeholder')) {
+      input.setAttribute('data-suraksha-orig-placeholder', ph);
     }
   });
 
   // Prewarm options
   document.querySelectorAll<HTMLOptionElement>('select option').forEach((opt) => {
     const text = opt.textContent || '';
-    if (text && !isDevanagari(text) && !opt.getAttribute('data-milan-orig-text')) {
-      opt.setAttribute('data-milan-orig-text', text);
+    if (text && !isDevanagari(text) && !opt.getAttribute('data-suraksha-orig-text')) {
+      opt.setAttribute('data-suraksha-orig-text', text);
     }
   });
 
   // Prewarm titles
   document.querySelectorAll<HTMLElement>('[title]').forEach((el) => {
     const title = el.getAttribute('title') || '';
-    if (title && !isDevanagari(title) && !el.getAttribute('data-milan-orig-title')) {
-      el.setAttribute('data-milan-orig-title', title);
+    if (title && !isDevanagari(title) && !el.getAttribute('data-suraksha-orig-title')) {
+      el.setAttribute('data-suraksha-orig-title', title);
     }
   });
 }
@@ -1131,15 +1131,15 @@ export function sweepLiveDom(targetLang: LanguageCode): void {
     // CRITICAL: Only record as original English if it does NOT contain Devanagari!
     if (!originalTextMap.has(currentNode) && !isDevanagari(currentVal)) {
       originalTextMap.set(currentNode, currentVal);
-      if (!currentNode.parentElement?.getAttribute('data-milan-orig-en')) {
-        currentNode.parentElement?.setAttribute('data-milan-orig-en', currentVal);
+      if (!currentNode.parentElement?.getAttribute('data-suraksha-orig-en')) {
+        currentNode.parentElement?.setAttribute('data-suraksha-orig-en', currentVal);
       }
     }
 
     // Get the canonical English text to translate
     let sourceEnglish = originalTextMap.get(currentNode);
     if (!sourceEnglish || isDevanagari(sourceEnglish)) {
-      const parentAttr = currentNode.parentElement?.getAttribute('data-milan-orig-en');
+      const parentAttr = currentNode.parentElement?.getAttribute('data-suraksha-orig-en');
       if (parentAttr && !isDevanagari(parentAttr)) {
         sourceEnglish = parentAttr;
         originalTextMap.set(currentNode, sourceEnglish);
@@ -1159,11 +1159,11 @@ export function sweepLiveDom(targetLang: LanguageCode): void {
   // 2. Input & Textarea Placeholders
   const inputs = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]');
   inputs.forEach((input) => {
-    let original = input.getAttribute('data-milan-orig-placeholder');
+    let original = input.getAttribute('data-suraksha-orig-placeholder');
     const currentPh = input.getAttribute('placeholder') || '';
     if (!original && !isDevanagari(currentPh)) {
       original = currentPh;
-      input.setAttribute('data-milan-orig-placeholder', original);
+      input.setAttribute('data-suraksha-orig-placeholder', original);
     }
     const source = (original && !isDevanagari(original)) ? original : currentPh;
     const translated = translateToHindi(source);
@@ -1175,11 +1175,11 @@ export function sweepLiveDom(targetLang: LanguageCode): void {
   // 3. Dropdown Select Options
   const options = document.querySelectorAll<HTMLOptionElement>('select option');
   options.forEach((opt) => {
-    let original = opt.getAttribute('data-milan-orig-text');
+    let original = opt.getAttribute('data-suraksha-orig-text');
     const currentText = opt.textContent || '';
     if (!original && !isDevanagari(currentText)) {
       original = currentText;
-      opt.setAttribute('data-milan-orig-text', original);
+      opt.setAttribute('data-suraksha-orig-text', original);
     }
     const source = (original && !isDevanagari(original)) ? original : currentText;
     const translated = translateToHindi(source);
@@ -1191,11 +1191,11 @@ export function sweepLiveDom(targetLang: LanguageCode): void {
   // 4. Element Titles
   const titled = document.querySelectorAll<HTMLElement>('[title]');
   titled.forEach((el) => {
-    let original = el.getAttribute('data-milan-orig-title');
+    let original = el.getAttribute('data-suraksha-orig-title');
     const currentTitle = el.getAttribute('title') || '';
     if (!original && !isDevanagari(currentTitle)) {
       original = currentTitle;
-      el.setAttribute('data-milan-orig-title', original);
+      el.setAttribute('data-suraksha-orig-title', original);
     }
     const source = (original && !isDevanagari(original)) ? original : currentTitle;
     const translated = translateToHindi(source);
@@ -1240,8 +1240,8 @@ export function restoreEnglishDom(): void {
       continue;
     }
 
-    // 2. Check parent element data-milan-orig-en
-    const parentOrig = currentNode.parentElement?.getAttribute('data-milan-orig-en');
+    // 2. Check parent element data-suraksha-orig-en
+    const parentOrig = currentNode.parentElement?.getAttribute('data-suraksha-orig-en');
     if (parentOrig && !isDevanagari(parentOrig) && parentOrig.trim()) {
       currentNode.nodeValue = parentOrig;
       originalTextMap.set(currentNode, parentOrig);
@@ -1252,13 +1252,13 @@ export function restoreEnglishDom(): void {
     const restored = translateToEnglish(currentVal);
     currentNode.nodeValue = restored;
     originalTextMap.set(currentNode, restored);
-    currentNode.parentElement?.setAttribute('data-milan-orig-en', restored);
+    currentNode.parentElement?.setAttribute('data-suraksha-orig-en', restored);
   }
 
   // Restore input & textarea placeholders
   const inputs = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]');
   inputs.forEach((input) => {
-    const orig = input.getAttribute('data-milan-orig-placeholder');
+    const orig = input.getAttribute('data-suraksha-orig-placeholder');
     if (orig && !isDevanagari(orig)) {
       input.setAttribute('placeholder', orig);
     } else {
@@ -1266,7 +1266,7 @@ export function restoreEnglishDom(): void {
       if (isDevanagari(currentPh)) {
         const restored = translateToEnglish(currentPh);
         input.setAttribute('placeholder', restored);
-        input.setAttribute('data-milan-orig-placeholder', restored);
+        input.setAttribute('data-suraksha-orig-placeholder', restored);
       }
     }
   });
@@ -1274,7 +1274,7 @@ export function restoreEnglishDom(): void {
   // Restore select options
   const options = document.querySelectorAll<HTMLOptionElement>('select option');
   options.forEach((opt) => {
-    const orig = opt.getAttribute('data-milan-orig-text');
+    const orig = opt.getAttribute('data-suraksha-orig-text');
     if (orig && !isDevanagari(orig)) {
       opt.textContent = orig;
     } else {
@@ -1282,7 +1282,7 @@ export function restoreEnglishDom(): void {
       if (isDevanagari(currentText)) {
         const restored = translateToEnglish(currentText);
         opt.textContent = restored;
-        opt.setAttribute('data-milan-orig-text', restored);
+        opt.setAttribute('data-suraksha-orig-text', restored);
       }
     }
   });
@@ -1290,7 +1290,7 @@ export function restoreEnglishDom(): void {
   // Restore element titles
   const titled = document.querySelectorAll<HTMLElement>('[title]');
   titled.forEach((el) => {
-    const orig = el.getAttribute('data-milan-orig-title');
+    const orig = el.getAttribute('data-suraksha-orig-title');
     if (orig && !isDevanagari(orig)) {
       el.setAttribute('title', orig);
     } else {
@@ -1298,7 +1298,7 @@ export function restoreEnglishDom(): void {
       if (isDevanagari(currentTitle)) {
         const restored = translateToEnglish(currentTitle);
         el.setAttribute('title', restored);
-        el.setAttribute('data-milan-orig-title', restored);
+        el.setAttribute('data-suraksha-orig-title', restored);
       }
     }
   });

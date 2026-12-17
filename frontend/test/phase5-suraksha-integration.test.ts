@@ -69,7 +69,7 @@ function assertThrowsSync(fn: () => any, expectedClass: any, name: string) {
 }
 
 async function runPhase5Tests() {
-  console.log('🔗 Running Suraksha Phase 5 MILAN Case & Volunteer Integration Tests...\n');
+  console.log('🔗 Running Suraksha Phase 5 SURAKSHA Case & Volunteer Integration Tests...\n');
   resetPhase2Store();
   resetPhase3VolunteerStore();
   resetLocalCases();
@@ -339,7 +339,7 @@ async function runPhase5Tests() {
     console.error(`\n❌ PHASE 5 INTEGRATION TESTS FAILED WITH ${failures} ERROR(S).`);
     process.exit(1);
   }
-  console.log('\n🎉 ALL PHASE 5 MILAN CASE & VOLUNTEER INTEGRATION TESTS PASSED! (0 Errors)');
+  console.log('\n🎉 ALL PHASE 5 SURAKSHA CASE & VOLUNTEER INTEGRATION TESTS PASSED! (0 Errors)');
 }
 
 runPhase5Tests();

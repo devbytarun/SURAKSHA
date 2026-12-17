@@ -1,5 +1,5 @@
 -- ============================================================
--- MILAN — Demo Seed Data
+-- SURAKSHA — Demo Seed Data
 -- B23: Demo Scenario 1 — Veer Kumar (Named Person)
 -- B24: Demo Scenario 2 — Unnamed Child (Cannot Communicate)
 -- B25: Demo Accounts for all roles
@@ -103,9 +103,9 @@ INSERT INTO profiles (id, auth_user_id, full_name, role, organization_name, orga
 VALUES (
   '11111111-1111-1111-1111-111111111107',
   '00000000-0000-0000-0000-000000000007',
-  'Milan Administrator',
+  'Suraksha Administrator',
   'ADMIN',
-  'Milan Coordination System',
+  'Suraksha Coordination System',
   'ADMIN',
   'APPROVED',
   '+91 98765 43216'
@@ -120,7 +120,7 @@ VALUES (
 INSERT INTO cases (id, case_uid, case_type, status, created_by, created_at, updated_at)
 VALUES (
   '22222222-2222-2222-2222-222222222201',
-  'MILAN-0001',
+  'SURAKSHA-0001',
   'MISSING',
   'POSSIBLE_MATCH',
   '11111111-1111-1111-1111-111111111101',
@@ -183,7 +183,7 @@ INSERT INTO person_attributes (
 INSERT INTO cases (id, case_uid, case_type, status, created_by, created_at, updated_at)
 VALUES (
   '22222222-2222-2222-2222-222222222202',
-  'MILAN-0002',
+  'SURAKSHA-0002',
   'FOUND',
   'UNDER_REVIEW',
   '11111111-1111-1111-1111-111111111103',
@@ -242,7 +242,7 @@ INSERT INTO person_attributes (
   'Dehydrated, stable'
 );
 
--- Report 3: Hospital Intake Report linked to MILAN-0001
+-- Report 3: Hospital Intake Report linked to SURAKSHA-0001
 INSERT INTO reports (id, case_id, reporter_id, source_type, comm_status, report_notes, found_location, found_at, referral_info, created_at)
 VALUES (
   '33333333-3333-3333-3333-333333333303',
@@ -302,7 +302,7 @@ INSERT INTO person_attributes (
 INSERT INTO cases (id, case_uid, case_type, status, created_by, created_at, updated_at)
 VALUES (
   '22222222-2222-2222-2222-222222222203',
-  'MILAN-0003',
+  'SURAKSHA-0003',
   'MISSING',
   'POSSIBLE_MATCH',
   '11111111-1111-1111-1111-111111111102',
@@ -365,7 +365,7 @@ INSERT INTO person_attributes (
 INSERT INTO cases (id, case_uid, case_type, status, created_by, created_at, updated_at)
 VALUES (
   '22222222-2222-2222-2222-222222222204',
-  'MILAN-0004',
+  'SURAKSHA-0004',
   'FOUND',
   'UNDER_REVIEW',
   '11111111-1111-1111-1111-111111111104',
@@ -429,7 +429,7 @@ INSERT INTO person_attributes (
 -- PRE-COMPUTED MATCH CANDIDATES
 -- ============================================================
 
--- Match 1: Veer Kumar (MILAN-0001) <-> Bir Kumar (MILAN-0002)
+-- Match 1: Veer Kumar (SURAKSHA-0001) <-> Bir Kumar (SURAKSHA-0002)
 INSERT INTO match_candidates (
   id, source_case_id, candidate_case_id, score, confidence_tier,
   matched_fields, missing_fields, conflicting_fields,
@@ -456,7 +456,7 @@ INSERT INTO match_candidates (
   NOW() - INTERVAL '12 hours'
 );
 
--- Match 2: Ananya Sharma (MILAN-0003) <-> Unnamed Child (MILAN-0004)
+-- Match 2: Ananya Sharma (SURAKSHA-0003) <-> Unnamed Child (SURAKSHA-0004)
 INSERT INTO match_candidates (
   id, source_case_id, candidate_case_id, score, confidence_tier,
   matched_fields, missing_fields, conflicting_fields,

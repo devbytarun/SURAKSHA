@@ -277,10 +277,10 @@ export const LandingPage: React.FC = () => {
               <div className="space-y-3 flex-1 min-w-0">
                 <div className="space-y-1.5">
                   <h3 className="text-lg sm:text-xl font-medium text-[#141814]">
-                    {t('problem_milan_core')}
+                    {t('problem_suraksha_core')}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#646a63] leading-relaxed">
-                    {t('problem_milan_desc')}
+                    {t('problem_suraksha_desc')}
                   </p>
                 </div>
                 <ArrowActionButton

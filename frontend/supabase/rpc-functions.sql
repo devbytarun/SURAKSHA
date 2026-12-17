@@ -1,5 +1,5 @@
 -- ============================================================
--- MILAN — PostgreSQL RPC Functions
+-- SURAKSHA — PostgreSQL RPC Functions
 -- B11: create_case_with_report()
 -- B12: link_report_to_case()
 -- B13: get_match_candidates()
@@ -115,8 +115,8 @@ $$;
 
 -- ============================================================
 -- B12: link_report_to_case()
--- Links a new report to an existing case by Milan UID.
--- Used by hospitals when a patient arrives with a MILAN-XXXX ID.
+-- Links a new report to an existing case by Suraksha UID.
+-- Used by hospitals when a patient arrives with a SURAKSHA-XXXX ID.
 -- Creates a new report under the existing case.
 -- ============================================================
 

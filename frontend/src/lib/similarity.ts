@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — Similarity Helper Functions
+// SURAKSHA — Similarity Helper Functions
 // B15: Zero-dependency similarity scoring utilities
 // ============================================================
 // Reference: implementation_plan.md Section 25 (Helper Functions)
