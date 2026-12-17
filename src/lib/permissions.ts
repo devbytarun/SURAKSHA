@@ -51,7 +51,6 @@ export type Permission =
 
   // Dashboard views
   | 'VIEW_OPERATIONAL_DASHBOARD'
-  | 'VIEW_FAMILY_DASHBOARD'
   | 'VIEW_VOLUNTEER_DASHBOARD'
   | 'VIEW_CSR_PORTAL';
 
@@ -59,22 +58,13 @@ export type Permission =
  * Explicit role-to-permissions mapping matrix
  */
 export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
-  FAMILY: new Set<Permission>([
-    'VIEW_PUBLIC_CASE',
-    'VIEW_OWN_CASE',
-    'CREATE_MISSING_REPORT',
-    'EDIT_OWN_REPORT',
-    'VIEW_FAMILY_DASHBOARD',
-    'VIEW_IDENTITY_DETAILS',
-    'VIEW_LOCATION_DETAILS',
-  ]),
-
   NGO: new Set<Permission>([
     'VIEW_PUBLIC_CASE',
     'VIEW_OWN_CASE',
     'VIEW_ASSIGNED_CASE',
     'VIEW_OPERATIONAL_CASE',
     'VIEW_CASE_DIRECTORY',
+    'CREATE_MISSING_REPORT',
     'CREATE_FOUND_REPORT',
     'EDIT_ASSIGNED_CASE',
     'VIEW_OPERATIONAL_DASHBOARD',
@@ -83,22 +73,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
     'VIEW_CONTACT_DETAILS',
     'USE_VOICE_AI',
     'MANAGE_OWN_ORG',
-    'CREATE_RELIEF_PROJECT',
-    'PUBLISH_RELIEF_REQUIREMENTS',
-  ]),
-
-  ARMY_RESCUE: new Set<Permission>([
-    'VIEW_PUBLIC_CASE',
-    'VIEW_OWN_CASE',
-    'VIEW_ASSIGNED_CASE',
-    'VIEW_OPERATIONAL_CASE',
-    'VIEW_CASE_DIRECTORY',
-    'CREATE_FOUND_REPORT',
-    'EDIT_ASSIGNED_CASE',
-    'VIEW_OPERATIONAL_DASHBOARD',
-    'VIEW_IDENTITY_DETAILS',
-    'VIEW_LOCATION_DETAILS',
-    'USE_VOICE_AI',
     'CREATE_RELIEF_PROJECT',
     'PUBLISH_RELIEF_REQUIREMENTS',
   ]),
@@ -173,13 +147,13 @@ export const ROLE_PERMISSIONS: Record<UserRole, Set<Permission>> = {
     'CREATE_RELIEF_PROJECT',
     'PUBLISH_RELIEF_REQUIREMENTS',
     'VIEW_OPERATIONAL_DASHBOARD',
-    'VIEW_FAMILY_DASHBOARD',
     'VIEW_VOLUNTEER_DASHBOARD',
   ]),
 
   VOLUNTEER: new Set<Permission>([
     'VIEW_PUBLIC_CASE',
     'VIEW_OWN_CASE',
+    'CREATE_MISSING_REPORT',
     'VIEW_VOLUNTEER_DASHBOARD',
     'VIEW_IDENTITY_DETAILS',
     'VIEW_LOCATION_DETAILS',
@@ -250,16 +224,14 @@ export function canViewCase(profile: Profile | null, fullCase: FullCaseData): bo
     (caseObj.created_by && (caseObj.created_by === profile.id || caseObj.created_by === profile.auth_user_id)) ||
     (reportObj.reporter_id && (reportObj.reporter_id === profile.id || reportObj.reporter_id === profile.auth_user_id)) ||
     // Support demo ownership mappings
-    (profile.role === 'FAMILY' && (caseObj.created_by === 'family-demo' || reportObj.reporter_id === 'family-demo' || (profile.id === 'demo-family-id' && caseObj.id === 'case-demo-1'))) ||
     (profile.role === 'HOSPITAL' && (caseObj.created_by === 'hospital-demo' || reportObj.reporter_id === 'hospital-demo' || profile.id === 'demo-hospital' || profile.id === 'demo-hospital-id')) ||
-    (profile.role === 'ARMY_RESCUE' && (caseObj.created_by === 'army-demo' || reportObj.reporter_id === 'army-demo' || profile.id === 'demo-army_rescue' || profile.id === 'demo-army_rescue-id')) ||
     (profile.role === 'NGO' && (caseObj.created_by === 'ngo-demo' || reportObj.reporter_id === 'ngo-demo' || profile.id === 'demo-ngo' || profile.id === 'demo-ngo-id'));
 
   if (isOwner) return true;
 
   // Operational roles can view operational field cases
   if (
-    (profile.role === 'NGO' || profile.role === 'ARMY_RESCUE') &&
+    profile.role === 'NGO' &&
     (caseObj.case_type === 'FOUND' || caseObj.status === 'POSSIBLE_MATCH' || caseObj.status === 'VERIFIED_MATCH')
   ) {
     return true;
@@ -302,7 +274,7 @@ export function canViewField(
     case 'score':
       return hasPermission(role, 'VIEW_MATCH_SCORE');
     case 'internal_notes':
-      return role !== 'FAMILY' && role !== 'VOLUNTEER';
+      return role !== 'VOLUNTEER' && role !== 'CSR';
     default:
       return false;
   }
@@ -323,8 +295,7 @@ export function sanitizeCaseForUser(fullCase: FullCaseData, profile: Profile | n
   const role = profile.role;
   const isOwner =
     (fullCase.case.created_by && (fullCase.case.created_by === profile.id || fullCase.case.created_by === profile.auth_user_id)) ||
-    (fullCase.report.reporter_id && (fullCase.report.reporter_id === profile.id || fullCase.report.reporter_id === profile.auth_user_id)) ||
-    (role === 'FAMILY' && (fullCase.case.created_by === 'family-demo' || fullCase.report.reporter_id === 'family-demo' || (profile.id === 'demo-family-id' && fullCase.case.id === 'case-demo-1')));
+    (fullCase.report.reporter_id && (fullCase.report.reporter_id === profile.id || fullCase.report.reporter_id === profile.auth_user_id));
 
   const sanitized: FullCaseData = {
     ...fullCase,
@@ -337,13 +308,10 @@ export function sanitizeCaseForUser(fullCase: FullCaseData, profile: Profile | n
     if (sanitized.attributes.condition_status && !isOwner) {
       sanitized.attributes.condition_status = '[Protected Medical Data - Available to Treating Physician]';
     }
-    if (sanitized.report.referral_info && !isOwner && role === 'FAMILY') {
-      sanitized.report.referral_info = null;
-    }
   }
 
-  // Family and volunteer members should not see raw tactical/operational dispatch notes
-  if ((role === 'FAMILY' || role === 'VOLUNTEER') && !isOwner) {
+  // Volunteer and CSR members should not see raw tactical/operational dispatch notes
+  if ((role === 'VOLUNTEER' || role === 'CSR') && !isOwner) {
     if (sanitized.report.report_notes) {
       sanitized.report.report_notes = '[Operational dispatch notes held by relief coordinator]';
     }

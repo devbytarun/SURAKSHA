@@ -18,7 +18,7 @@ function runRBACTests() {
     if (condition) {
       console.log(`  ✅ PASS: ${testName}`);
     } else {
-      console.error(`  ❌ FAIL: ${testName}${errorDetail ? ` — ${errorDetail}` : ''}`);
+      console.error(`  ❌ FAIL: ${testName}${errorDetail ? ` - ${errorDetail}` : ''}`);
       totalErrors++;
     }
   }
@@ -29,13 +29,12 @@ function runRBACTests() {
   console.log('--- 1. Testing Role Definitions & Critical Permission Boundaries ---');
 
   const allRoles: UserRole[] = [
-    'FAMILY',
     'NGO',
-    'ARMY_RESCUE',
     'HOSPITAL',
+    'VOLUNTEER',
     'REVIEWER',
     'ADMIN',
-    'VOLUNTEER',
+    'CSR',
   ];
 
   for (const role of allRoles) {
@@ -46,11 +45,11 @@ function runRBACTests() {
   }
 
   // =========================================================================
-  // 2. Family Role Quarantine (Zero Forensic or Operational Leaks)
+  // 2. Volunteer & CSR Role Quarantine (Zero Forensic or Operational Leaks)
   // =========================================================================
-  console.log('\n--- 2. Testing Strict Quarantine for FAMILY Role ---');
+  console.log('\n--- 2. Testing Strict Quarantine for VOLUNTEER and CSR Roles ---');
 
-  const forbiddenForFamily: Permission[] = [
+  const forbiddenForVolunteerAndCsr: Permission[] = [
     'VIEW_FORENSIC_DOSSIER',
     'VIEW_MATCH_SCORE',
     'VIEW_EVIDENCE_MATRIX',
@@ -68,16 +67,22 @@ function runRBACTests() {
     'VIEW_AUDIT_LOGS',
   ];
 
-  for (const perm of forbiddenForFamily) {
+  for (const perm of forbiddenForVolunteerAndCsr) {
     assert(
-      !hasPermission('FAMILY', perm),
-      `FAMILY does NOT possess permission: ${perm}`
+      !hasPermission('VOLUNTEER', perm),
+      `VOLUNTEER does NOT possess permission: ${perm}`
+    );
+    assert(
+      !hasPermission('CSR', perm),
+      `CSR does NOT possess permission: ${perm}`
     );
   }
 
-  assert(hasPermission('FAMILY', 'CREATE_MISSING_REPORT'), 'FAMILY can CREATE_MISSING_REPORT');
-  assert(hasPermission('FAMILY', 'VIEW_PUBLIC_CASE'), 'FAMILY can VIEW_PUBLIC_CASE');
-  assert(hasPermission('FAMILY', 'VIEW_FAMILY_DASHBOARD'), 'FAMILY can VIEW_FAMILY_DASHBOARD');
+  assert(hasPermission('VOLUNTEER', 'CREATE_MISSING_REPORT'), 'VOLUNTEER can CREATE_MISSING_REPORT');
+  assert(hasPermission('VOLUNTEER', 'VIEW_PUBLIC_CASE'), 'VOLUNTEER can VIEW_PUBLIC_CASE');
+  assert(hasPermission('VOLUNTEER', 'VIEW_VOLUNTEER_DASHBOARD'), 'VOLUNTEER can VIEW_VOLUNTEER_DASHBOARD');
+  assert(!hasPermission('CSR', 'CREATE_MISSING_REPORT'), 'CSR cannot CREATE_MISSING_REPORT');
+  assert(hasPermission('CSR', 'VIEW_CSR_PORTAL'), 'CSR can VIEW_CSR_PORTAL');
 
   // =========================================================================
   // 3. Reviewer & Admin Authority Verification
@@ -111,16 +116,14 @@ function runRBACTests() {
   // =========================================================================
   console.log('\n--- 4. Testing Route Access Gate (canAccessRoute) ---');
 
-  // FAMILY route tests
-  assert(!canAccessRoute('FAMILY', '/dossier'), 'FAMILY route blocked: /dossier');
-  assert(!canAccessRoute('FAMILY', '/dossier/case-demo-1/case-demo-2'), 'FAMILY route blocked: /dossier/:sourceId/:candidateId');
-  assert(!canAccessRoute('FAMILY', '/review'), 'FAMILY route blocked: /review');
-  assert(!canAccessRoute('FAMILY', '/report/found'), 'FAMILY route blocked: /report/found');
-  assert(!canAccessRoute('FAMILY', '/report/hospital'), 'FAMILY route blocked: /report/hospital');
-  assert(!canAccessRoute('FAMILY', '/report/voice'), 'FAMILY route blocked: /report/voice');
-  assert(canAccessRoute('FAMILY', '/cases'), 'FAMILY route allowed: /cases');
-  assert(canAccessRoute('FAMILY', '/dashboard'), 'FAMILY route allowed: /dashboard');
-  assert(canAccessRoute('FAMILY', '/report/missing'), 'FAMILY route allowed: /report/missing');
+  // CSR route tests
+  assert(!canAccessRoute('CSR', '/dossier'), 'CSR route blocked: /dossier');
+  assert(!canAccessRoute('CSR', '/dossier/case-demo-1/case-demo-2'), 'CSR route blocked: /dossier/:sourceId/:candidateId');
+  assert(!canAccessRoute('CSR', '/review'), 'CSR route blocked: /review');
+  assert(!canAccessRoute('CSR', '/report/found'), 'CSR route blocked: /report/found');
+  assert(!canAccessRoute('CSR', '/report/missing'), 'CSR route blocked: /report/missing');
+  assert(!canAccessRoute('CSR', '/report/hospital'), 'CSR route blocked: /report/hospital');
+  assert(!canAccessRoute('CSR', '/report/voice'), 'CSR route blocked: /report/voice');
 
   // REVIEWER route tests
   assert(canAccessRoute('REVIEWER', '/dossier'), 'REVIEWER route allowed: /dossier');
@@ -133,16 +136,17 @@ function runRBACTests() {
   assert(!canAccessRoute('HOSPITAL', '/dossier'), 'HOSPITAL route blocked: /dossier');
   assert(!canAccessRoute('HOSPITAL', '/review'), 'HOSPITAL route blocked: /review');
 
-  // ARMY_RESCUE & NGO route tests
-  assert(canAccessRoute('ARMY_RESCUE', '/report/found'), 'ARMY_RESCUE route allowed: /report/found');
+  // NGO route tests
   assert(canAccessRoute('NGO', '/report/found'), 'NGO route allowed: /report/found');
-  assert(!canAccessRoute('ARMY_RESCUE', '/dossier'), 'ARMY_RESCUE route blocked: /dossier');
+  assert(canAccessRoute('NGO', '/report/missing'), 'NGO route allowed: /report/missing');
+  assert(canAccessRoute('NGO', '/report/voice'), 'NGO route allowed: /report/voice');
+  assert(!canAccessRoute('NGO', '/dossier'), 'NGO route blocked: /dossier');
 
   // VOLUNTEER route tests
   assert(!canAccessRoute('VOLUNTEER', '/dossier'), 'VOLUNTEER route blocked: /dossier');
   assert(!canAccessRoute('VOLUNTEER', '/review'), 'VOLUNTEER route blocked: /review');
   assert(!canAccessRoute('VOLUNTEER', '/report/found'), 'VOLUNTEER route blocked: /report/found');
-  assert(!canAccessRoute('VOLUNTEER', '/report/missing'), 'VOLUNTEER route blocked: /report/missing');
+  assert(canAccessRoute('VOLUNTEER', '/report/missing'), 'VOLUNTEER route allowed: /report/missing');
   assert(!canAccessRoute('VOLUNTEER', '/report/hospital'), 'VOLUNTEER route blocked: /report/hospital');
   assert(!canAccessRoute('VOLUNTEER', '/report/voice'), 'VOLUNTEER route blocked: /report/voice');
   assert(canAccessRoute('VOLUNTEER', '/cases'), 'VOLUNTEER route allowed: /cases');
@@ -160,17 +164,18 @@ function runRBACTests() {
   // =========================================================================
   console.log('\n--- 5. Testing Field-Level Visibility Controls ---');
 
-  assert(!canViewField('FAMILY', 'score'), 'FAMILY cannot view match score');
+  assert(!canViewField('CSR', 'score'), 'CSR cannot view match score');
   assert(canViewField('REVIEWER', 'score'), 'REVIEWER can view match score');
   assert(canViewField('ADMIN', 'score'), 'ADMIN can view match score');
 
-  assert(!canViewField('FAMILY', 'medical', false), 'FAMILY cannot view medical details of unowned case');
+  assert(!canViewField('VOLUNTEER', 'medical', false), 'VOLUNTEER cannot view medical details of unowned case');
+  assert(!canViewField('CSR', 'medical', false), 'CSR cannot view medical details of unowned case');
   assert(canViewField('HOSPITAL', 'medical'), 'HOSPITAL can view medical details');
 
-  assert(!canViewField('FAMILY', 'internal_notes'), 'FAMILY cannot view internal dispatcher notes');
+  assert(!canViewField('CSR', 'internal_notes'), 'CSR cannot view internal dispatcher notes');
   assert(!canViewField('VOLUNTEER', 'internal_notes'), 'VOLUNTEER cannot view internal dispatcher notes');
   assert(!canViewField('VOLUNTEER', 'score'), 'VOLUNTEER cannot view match score');
-  assert(canViewField('ARMY_RESCUE', 'internal_notes'), 'ARMY_RESCUE can view internal notes');
+  assert(canViewField('NGO', 'internal_notes'), 'NGO can view internal notes');
 
   // =========================================================================
   // 6. Case Sanitization & Protection (sanitizeCaseForUser)
@@ -183,20 +188,20 @@ function runRBACTests() {
       case_uid: 'SURAKSHA-TEST-001',
       case_type: 'FOUND',
       status: 'SEARCHING',
-      created_by: 'army-demo',
+      created_by: 'ngo-demo',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
     report: {
       id: 'rep-test-1',
       case_id: 'case-test-1',
-      reporter_id: 'army-demo',
-      source_type: 'ARMY_RESCUE',
+      reporter_id: 'ngo-demo',
+      source_type: 'NGO',
       comm_status: 'CANNOT_COMMUNICATE',
-      report_notes: 'CONFIDENTIAL: Tactical field dispatch notes for NDRF team 4.',
+      report_notes: 'CONFIDENTIAL: Tactical field dispatch notes for Himalayan Relief Alliance team 4.',
       found_location: 'Sector 4',
       found_at: new Date().toISOString(),
-      referral_info: 'Army Ambulance Dispatch #4',
+      referral_info: 'NGO Ambulance Dispatch #4',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
@@ -230,27 +235,27 @@ function runRBACTests() {
     },
   };
 
-  const familyProfile: Profile = {
-    id: 'user-family-123',
-    auth_user_id: 'auth-family-123',
-    full_name: 'Anita Sharma',
-    role: 'FAMILY',
-    organization_name: null,
+  const csrProfile: Profile = {
+    id: 'user-csr-123',
+    auth_user_id: 'auth-csr-123',
+    full_name: 'CSR Partner',
+    role: 'CSR',
+    organization_name: 'CSR Trust',
     organization_type: null,
     verification_status: 'APPROVED',
     phone: null,
     created_at: new Date().toISOString(),
   };
 
-  const sanitizedForFamily = sanitizeCaseForUser(mockCaseWithSensitiveData, familyProfile);
+  const sanitizedForCsr = sanitizeCaseForUser(mockCaseWithSensitiveData, csrProfile);
 
   assert(
-    sanitizedForFamily.report.report_notes !== mockCaseWithSensitiveData.report.report_notes,
-    'Confidential report_notes is masked for unowned FAMILY view'
+    sanitizedForCsr.report.report_notes !== mockCaseWithSensitiveData.report.report_notes,
+    'Confidential report_notes is masked for unowned CSR view'
   );
   assert(
-    sanitizedForFamily.attributes.condition_status !== mockCaseWithSensitiveData.attributes.condition_status,
-    'Clinical trauma notes condition_status is protected for FAMILY view'
+    sanitizedForCsr.attributes.condition_status !== mockCaseWithSensitiveData.attributes.condition_status,
+    'Clinical trauma notes condition_status is protected for CSR view'
   );
 
   const volunteerProfile: Profile = {
