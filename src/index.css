@@ -1,0 +1,548 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════
+   MILAN DESIGN SYSTEM — Token Layer
+   Source of truth: DESIGN-airtable.md
+   Editorial workflow-software anchored on white canvas & dark ink
+   ═══════════════════════════════════════════════════════════════ */
+
+@layer base {
+  :root {
+    /* ── Colors: Airtable Design Analysis ── */
+    --color-primary: #181d26;
+    --color-primary-active: #0d1218;
+    --color-ink: #181d26;
+    --color-body: #333840;
+    --color-muted: #41454d;
+    --color-hairline: #dddddd;
+    --color-border-strong: #9297a0;
+    --color-canvas: #ffffff;
+    --color-surface-soft: #f8fafc;
+    --color-surface-strong: #e0e2e6;
+    --color-surface-dark: #181d26;
+    --color-surface-dark-elevated: #1d1f25;
+
+    /* ── Signature Brand Voltage Cards (Full-bleed surfaces) ── */
+    --color-signature-coral: #aa2d00;
+    --color-signature-forest: #0a2e0e;
+    --color-signature-cream: #f5e9d4;
+    --color-signature-peach: #fcab79;
+    --color-signature-mint: #a8d8c4;
+    --color-signature-yellow: #f4d35e;
+    --color-signature-mustard: #d9a441;
+
+    /* ── On-surface text ── */
+    --color-on-primary: #ffffff;
+    --color-on-dark: #ffffff;
+
+    /* ── Semantic & Interactive ── */
+    --color-link: #1b61c9;
+    --color-link-active: #1a3866;
+    --color-info: #254fad;
+    --color-info-border: #458fff;
+    --color-success: #006400;
+    --color-success-border: #39bf45;
+    --color-pricing-ink: #1d1f25;
+
+    /* ── Compatibility Aliases ── */
+    --canvas-light: #ffffff;
+    --canvas-card: #ffffff;
+    --canvas-cream: #f5e9d4;
+    --canvas-night: #181d26;
+    --canvas-night-elevated: #1d1f25;
+    --surface-elevated-dark: #1d1f25;
+    --hairline-light: #dddddd;
+    --hairline-dark: #333840;
+    --shade-30: #e0e2e6;
+    --shade-40: #cbd5e1;
+    --shade-50: #9297a0;
+    --shade-60: #41454d;
+    --shade-70: #333840;
+    --aloe: #0a2e0e;
+    --aloe-soft: #f0fdf4;
+    --pistachio: #a8d8c4;
+
+    /* ── Spacing (4px base) ── */
+    --space-xxs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-xxl: 48px;
+    --space-section: 96px;
+
+    /* ── Radius ── */
+    --radius-xs: 2px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-pill: 9999px;
+    --radius-full: 9999px;
+
+    /* ── Elevation (box-shadow) ── */
+    --elevation-0: none;
+    --elevation-1: 0 1px 2px rgba(24, 29, 38, 0.05);
+    --elevation-2: 0 0 0 1px #dddddd, 0 2px 4px rgba(24, 29, 38, 0.05);
+    --elevation-3: 0 0 0 1px #dddddd, 0 8px 16px rgba(24, 29, 38, 0.08);
+    --elevation-4: 0 0 0 1px #e2e8f0, 0 16px 32px rgba(15, 23, 42, 0.12);
+
+    /* ── Typography Families (Inter) ── */
+    --font-display: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* ── Motion ── */
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* ── Z-Index Scale ── */
+    --z-base: 0;
+    --z-elevated: 10;
+    --z-sticky: 40;
+    --z-overlay: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+  }
+
+  /* ── Global Reset & Defaults ── */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-body);
+    background-color: var(--color-canvas);
+    min-height: 100vh;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  #root {
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+    min-height: 100vh;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  /* ── Hide Scrollbar Globally Across All Browsers ── */
+  * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* ── Directional RTL Utilities ── */
+  [dir="rtl"] {
+    direction: rtl;
+    text-align: right;
+  }
+
+  [dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+  }
+
+  [dir="rtl"] .rtl-swap-start {
+    margin-right: unset;
+    margin-left: auto;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Selection ── */
+  ::selection {
+    background-color: var(--color-signature-mint);
+    color: var(--color-ink);
+  }
+
+  /* ── Focus Visible ── */
+  :focus-visible {
+    outline: 2px solid var(--color-info-border);
+    outline-offset: 2px;
+  }
+
+  /* ── Form Inputs Base Spec (44px height, 6px radius, hairline border) ── */
+  :where(
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="date"],
+    select,
+    textarea
+  ) {
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.25;
+    padding: 12px 16px;
+    transition: border-color var(--duration-normal) var(--ease-out);
+  }
+
+  :where(
+    input[type="text"]:not(textarea),
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="date"],
+    select
+  ) {
+    height: 44px;
+  }
+
+  :where(
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    input[type="tel"]:focus,
+    input[type="number"]:focus,
+    input[type="datetime-local"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus
+  ) {
+    border-color: var(--color-info-border);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(69, 143, 255, 0.2);
+  }
+
+  /* ── Reduced Motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Airtable Signature Components & Typography
+   ═══════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* ── Typography Scale Classes (Haas Grotesk modest weights) ── */
+  .type-display-xl {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4vw, 3rem); /* 40px → 48px */
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+
+  .type-display-lg {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 3.5vw, 2.5rem); /* 36px → 40px */
+    font-weight: 400; /* Intentionally 400, never bold */
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .type-display-md {
+    font-family: var(--font-display);
+    font-size: 2rem; /* 32px */
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .type-title-lg {
+    font-family: var(--font-body);
+    font-size: 1.5rem; /* 24px */
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.12px;
+  }
+
+  .type-title-md {
+    font-family: var(--font-display);
+    font-size: 1.25rem; /* 20px */
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .type-title-sm {
+    font-family: var(--font-body);
+    font-size: 1.125rem; /* 18px */
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .type-label-md {
+    font-family: var(--font-body);
+    font-size: 1rem; /* 16px */
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .type-button {
+    font-family: var(--font-body);
+    font-size: 1rem; /* 16px */
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .type-body-md {
+    font-family: var(--font-body);
+    font-size: 0.875rem; /* 14px */
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .type-caption {
+    font-family: var(--font-body);
+    font-size: 0.875rem; /* 14px */
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.16px;
+  }
+
+  .type-legal {
+    font-family: var(--font-body);
+    font-size: 0.82rem; /* 13.12px */
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  /* ── Airtable Button System ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 16px 24px;
+    border-radius: var(--radius-lg); /* 12px */
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+    white-space: nowrap;
+  }
+
+  .btn:active {
+    transform: scale(0.99);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Primary CTA: near-black ink with white text */
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-primary:active:not(:disabled) {
+    background-color: var(--color-primary-active);
+  }
+
+  /* Secondary CTA: white button with hairline outline */
+  .btn-secondary {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+  }
+  .btn-secondary:hover:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    background-color: var(--color-surface-soft);
+  }
+
+  /* Secondary on dark/coral/forest cards: clean white button without border */
+  .btn-secondary-on-dark {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: none;
+  }
+  .btn-secondary-on-dark:hover:not(:disabled),
+  .btn-secondary-on-dark:active:not(:disabled) {
+    background-color: var(--color-surface-soft);
+  }
+
+  /* Pricing sub-system pill button */
+  .btn-pricing-pill {
+    background-color: var(--color-canvas);
+    color: var(--color-pricing-ink);
+    border-radius: var(--radius-pill);
+    padding: 12px 24px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  /* Circular icon button (40x40px) */
+  .btn-icon-circular {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-full);
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Text link */
+  .text-link {
+    background: transparent;
+    color: var(--color-link);
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  .text-link:hover,
+  .text-link:active {
+    color: var(--color-link-active);
+  }
+
+  /* ── Airtable Signature Cards (Brand Voltage Moments) ── */
+  .signature-coral-card {
+    background-color: var(--color-signature-coral);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-lg);
+    padding: 48px;
+  }
+
+  .signature-forest-card {
+    background-color: var(--color-signature-forest);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-lg);
+    padding: 48px;
+  }
+
+  .hero-card-dark {
+    background-color: var(--color-surface-dark);
+    color: var(--color-on-dark);
+    border-radius: var(--radius-lg);
+    padding: 48px;
+  }
+
+  .feature-card-tabbed {
+    background-color: var(--color-surface-soft);
+    color: var(--color-ink);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    border: 1px solid var(--color-hairline);
+  }
+
+  .cream-callout-card {
+    background-color: var(--color-signature-cream);
+    color: var(--color-ink);
+    border-radius: var(--radius-md);
+    padding: 24px;
+  }
+
+  .demo-grid-card {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    border: 1px solid var(--color-hairline);
+  }
+
+  .cta-band-light {
+    background-color: var(--color-surface-strong);
+    color: var(--color-ink);
+    border-radius: var(--radius-lg);
+    padding: 48px;
+  }
+
+  /* ── Layout Containers ── */
+  .container-editorial {
+    width: 100%;
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .container-editorial {
+      padding-left: 48px;
+      padding-right: 48px;
+    }
+  }
+
+  .section-rhythm {
+    padding-top: var(--space-section);
+    padding-bottom: var(--space-section);
+  }
+}
+
+@layer utilities {
+  /* Utility class to suppress scrollbars on specific overflow containers */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
+}
