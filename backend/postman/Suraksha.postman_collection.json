@@ -1,0 +1,2281 @@
+{
+  "info": {
+    "name": "Suraksha Complete API (Web + Volunteer Mobile)",
+    "_postman_id": "f5b1a2d4-9e77-4c31-98a2-2026suraksha01",
+    "description": "Complete Postman collection for Suraksha Node.js + MongoDB backend covering Auth, Disasters, NGOs, Volunteer Onboarding, Shifts/Missions, GPS Check-In/Out, Payouts, Missing/Found Cases, Matching, CSR & Command Center.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "volunteerToken",
+      "value": ""
+    },
+    {
+      "key": "ngoToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "reviewerToken",
+      "value": ""
+    },
+    {
+      "key": "disasterId",
+      "value": "dis-hp-floods-2026"
+    },
+    {
+      "key": "orgId",
+      "value": "org-himalayan-aid"
+    },
+    {
+      "key": "requirementId",
+      "value": "req-kullu-food"
+    },
+    {
+      "key": "shiftId",
+      "value": "shift-kullu-food"
+    },
+    {
+      "key": "volunteerProfileId",
+      "value": "vol-rohan-himachal"
+    },
+    {
+      "key": "credentialId",
+      "value": "cred-vikash-med"
+    },
+    {
+      "key": "applicationId",
+      "value": ""
+    },
+    {
+      "key": "assignmentId",
+      "value": ""
+    },
+    {
+      "key": "siteChallengeCode",
+      "value": ""
+    },
+    {
+      "key": "ledgerId",
+      "value": ""
+    },
+    {
+      "key": "deliveryId",
+      "value": ""
+    },
+    {
+      "key": "caseId",
+      "value": "case-demo-1"
+    },
+    {
+      "key": "matchCandidateId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth & Users",
+      "item": [
+        {
+          "name": "Signup (Volunteer / Any Non-Privileged Role)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.volunteer@suraksha.demo\",\n  \"password\": \"Password123!\",\n  \"full_name\": \"Karan Negi\",\n  \"role\": \"VOLUNTEER\",\n  \"organization_name\": \"Community Volunteer Corps\",\n  \"phone\": \"+91 98160 77889\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"volunteerToken\", d.token);",
+                  "if (d.profile?.id) pm.collectionVariables.set(\"userId\", d.profile.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (Email + Password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"volunteer@suraksha.demo\",\n  \"password\": \"Suraksha2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) {",
+                  "  pm.collectionVariables.set(\"token\", d.token);",
+                  "  pm.collectionVariables.set(\"volunteerToken\", d.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Demo Login - Volunteer (Rohan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "demo-login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"volunteer@suraksha.demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"volunteerToken\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Demo Login - NGO Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "demo-login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"NGO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"ngoToken\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Demo Login - ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "demo-login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"adminToken\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Demo Login - REVIEWER",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "demo-login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"REVIEWER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"reviewerToken\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List All Users (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify / Approve User Account (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users/{{userId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users",
+                "{{userId}}",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verification_status\": \"APPROVED\",\n  \"reason\": \"Identity and role verified by Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Disasters & Locations",
+      "item": [
+        {
+          "name": "List Disasters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/disasters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "disasters"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Disaster (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/disasters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "disasters"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DIS-AS-2026\",\n  \"name\": \"Assam Brahmaputra Floods\",\n  \"category\": \"FLOOD_LANDSLIDE\",\n  \"state\": \"Assam\",\n  \"districts\": [\n    \"Jorhat\",\n    \"Dibrugarh\",\n    \"Majuli\"\n  ],\n  \"severity\": \"HIGH\",\n  \"status\": \"ACTIVE\",\n  \"summary\": \"Monsoon surge across upper Assam river islands.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.disaster?.id) pm.collectionVariables.set(\"disasterId\", d.disaster.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Locations for Disaster",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/disasters/{{disasterId}}/locations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "disasters",
+                "{{disasterId}}",
+                "locations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Disaster Location Node",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/disasters/{{disasterId}}/locations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "disasters",
+                "{{disasterId}}",
+                "locations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bhuntar Riverside Camp\",\n  \"location_type\": \"RELIEF_CAMP\",\n  \"city\": \"Bhuntar\",\n  \"district\": \"Kullu\",\n  \"state\": \"Himachal Pradesh\",\n  \"participation_mode\": \"FIELD\",\n  \"lat\": 31.8842,\n  \"lng\": 77.1511,\n  \"address_notes\": \"Near airport bridge relief staging area\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Organizations, Projects, Requirements & Deliveries",
+      "item": [
+        {
+          "name": "List Visible Organizations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register New NGO (Starts PENDING_REVIEW)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kullu Mountain Relief Trust\",\n  \"registration_number\": \"HP-SOC-2026-109\",\n  \"org_type\": \"NGO\",\n  \"city\": \"Kullu\",\n  \"state\": \"Himachal Pradesh\",\n  \"contact_email\": \"ops@kullurelief.org\",\n  \"contact_phone\": \"+91 98160 55443\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Admin Verify Organization",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"notes\": \"Registration docs verified.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Scoped Projects for Org",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "projects"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Relief Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "projects"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disaster_id\": \"{{disasterId}}\",\n  \"location_id\": \"site-kullu-camp\",\n  \"title\": \"Beas Valley Shelter & Medical Kit Project\",\n  \"description\": \"Refurbish and dispatch emergency flood kits.\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Relief Requirements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/requirements/list?disasterId={{disasterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "requirements",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "disasterId",
+                  "value": "{{disasterId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publish Relief Requirement (Verified NGO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/requirements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "requirements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disaster_id\": \"{{disasterId}}\",\n  \"project_id\": \"proj-kullu-kitchen\",\n  \"location_id\": \"site-kullu-camp\",\n  \"title\": \"Solar Lanterns & Dry Ration Kits\",\n  \"category\": \"LOGISTICS\",\n  \"target_quantity\": 100,\n  \"unit\": \"kits\",\n  \"participation_mode\": \"FIELD\",\n  \"safety_tier\": \"STANDARD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.requirement?.id) pm.collectionVariables.set(\"requirementId\", d.requirement.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim Relief Requirement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/requirements/{{requirementId}}/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "requirements",
+                "{{requirementId}}",
+                "claim"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Requirement Progress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/requirements/{{requirementId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "requirements",
+                "{{requirementId}}",
+                "progress"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity_delta\": 25,\n  \"note\": \"Logged batch delivery confirmation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Submit Physical Relief Delivery (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "deliveries"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requirement_id\": \"{{requirementId}}\",\n  \"item_label\": \"Cooked Food & Water Kits\",\n  \"quantity\": 50,\n  \"unit\": \"food packets\",\n  \"evidence_reference\": \"dispatch-receipt-01.pdf\",\n  \"client_event_id\": \"deliv-evt-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.delivery?.id) pm.collectionVariables.set(\"deliveryId\", d.delivery.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Org Deliveries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/{{orgId}}/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "{{orgId}}",
+                "deliveries"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirm / Reject Delivery (Independent Supervisor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizations/deliveries/{{deliveryId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "organizations",
+                "deliveries",
+                "{{deliveryId}}",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approved\": true,\n  \"notes\": \"Physical handover verified\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Volunteer Onboarding, Skills & Credentials",
+      "item": [
+        {
+          "name": "Get My Volunteer Profile, Skills & Credentials",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save / Update Volunteer Onboarding Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/onboarding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "onboarding"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Rohan Mehra\",\n  \"contact_phone\": \"+91 98160 12345\",\n  \"contact_email\": \"volunteer@suraksha.demo\",\n  \"city\": \"Kullu\",\n  \"district\": \"Kullu\",\n  \"state\": \"Himachal Pradesh\",\n  \"emergency_contact_name\": \"Meena Mehra\",\n  \"emergency_contact_phone\": \"+91 98160 99999\",\n  \"languages\": [\n    \"Hindi\",\n    \"English\",\n    \"Pahari\"\n  ],\n  \"experience_summary\": \"2 years flood relief coordination and logistics.\",\n  \"availability_status\": \"IMMEDIATE\",\n  \"availability_hours_per_week\": 32,\n  \"participation_mode\": \"FIELD\",\n  \"affiliation_type\": \"NGO_AFFILIATED\",\n  \"affiliated_org_id\": \"{{orgId}}\",\n  \"preferred_activities\": [\n    \"Food & water distribution\",\n    \"Camp logistics\"\n  ],\n  \"consent_location_checkin\": true,\n  \"consent_personal_info_org\": true,\n  \"submitForReview\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.profile?.id) pm.collectionVariables.set(\"volunteerProfileId\", d.profile.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Declare Volunteer Skill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "skills"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill_name\": \"Emergency First Aid\",\n  \"category\": \"MEDICAL\",\n  \"experience_years\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Submit Credential for Verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/credentials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "credentials"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential_title\": \"Indian Red Cross First Aid Certificate\",\n  \"issuer_name\": \"Indian Red Cross Society\",\n  \"certificate_number\": \"IRC-HP-2025-991\",\n  \"evidence_reference\": \"redcross-cert.pdf\",\n  \"issued_at\": \"2025-03-10\",\n  \"expires_at\": \"2028-03-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.credential?.id) pm.collectionVariables.set(\"credentialId\", d.credential.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Discover Volunteer Opportunities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/opportunities?mode=FIELD&city=Kullu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "opportunities"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "FIELD"
+                },
+                {
+                  "key": "city",
+                  "value": "Kullu"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Consented Volunteers (NGO / ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Verify Volunteer Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/{{volunteerProfileId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "{{volunteerProfileId}}",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"notes\": \"Verified Aadhaar and local chapter reference.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Review Volunteer Credential (NGO / ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/volunteers/credentials/{{credentialId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "credentials",
+                "{{credentialId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"notes\": \"Certificate number matched issuer roster.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Missions (Shifts), Interest Applications & Assignments",
+      "item": [
+        {
+          "name": "List NGO Missions / Shifts (Volunteer Feed)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Mission / Shift (Verified NGO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disaster_id\": \"{{disasterId}}\",\n  \"organization_id\": \"{{orgId}}\",\n  \"project_id\": \"proj-kullu-kitchen\",\n  \"location_id\": \"site-kullu-camp\",\n  \"site_name\": \"Kullu Valley Primary Relief Shelter\",\n  \"site_city\": \"Kullu\",\n  \"site_state\": \"Himachal Pradesh\",\n  \"site_lat\": 31.9579,\n  \"site_lng\": 77.1095,\n  \"title\": \"Kullu Riverbank Kit Refurbishment Shift\",\n  \"description\": \"Inspect, sanitize, and pack flood-relief kits for affected families.\",\n  \"participation_mode\": \"FIELD\",\n  \"affiliation_policy\": \"ANY_VERIFIED\",\n  \"required_skill_category\": \"LOGISTICS\",\n  \"safety_tier\": \"STANDARD\",\n  \"min_hours_required\": 2,\n  \"max_capacity\": 5,\n  \"service_radius_km\": 50,\n  \"stipend_inr\": 800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.shift?.id) pm.collectionVariables.set(\"shiftId\", d.shift.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Ranked Volunteer Shortlist for Shift (NGO)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/{{shiftId}}/shortlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "{{shiftId}}",
+                "shortlist"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Volunteer Expresses Interest / Apply to Mission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/{{shiftId}}/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "{{shiftId}}",
+                "apply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"application_note\": \"Available immediately in Kullu with logistics experience.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.application?.id) pm.collectionVariables.set(\"applicationId\", d.application.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "NGO Views Incoming Mission Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/applications/org/{{orgId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "applications",
+                "org",
+                "{{orgId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "NGO Admin Accepts Application (Creates OFFERED Assignment)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/applications/{{applicationId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "applications",
+                "{{applicationId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"Verified skills and within site radius.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.assignment?.id) pm.collectionVariables.set(\"assignmentId\", d.assignment.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "NGO Directly Offers Assignment to Volunteer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/{{shiftId}}/offer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "{{shiftId}}",
+                "offer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"volunteer_profile_id\": \"{{volunteerProfileId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Volunteer Views My Applications & Assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/assignments/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "assignments",
+                "my"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Volunteer Accepts / Declines Mission Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/assignments/{{assignmentId}}/respond",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shifts",
+                "assignments",
+                "{{assignmentId}}",
+                "respond"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"ACCEPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. GPS Check-In/Out, Offline Sync & Payouts",
+      "item": [
+        {
+          "name": "NGO Issues Site Verification Code (SRK-XXXX)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/challenges",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "challenges"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shift_id\": \"{{shiftId}}\",\n  \"ttl_minutes\": 180\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.challenge?.code) pm.collectionVariables.set(\"siteChallengeCode\", d.challenge.code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Active Site Challenges for Org",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/challenges/org/{{orgId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "challenges",
+                "org",
+                "{{orgId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Volunteer Check-In with Latitude & Longitude",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignment_id\": \"{{assignmentId}}\",\n  \"event_type\": \"CHECK_IN\",\n  \"client_event_id\": \"chk-in-postman-001\",\n  \"site_challenge_code\": \"{{siteChallengeCode}}\",\n  \"latitude\": 31.9581,\n  \"longitude\": 77.1098,\n  \"accuracy_meters\": 15,\n  \"location_note\": \"ANDROID_GPS\",\n  \"device_recorded_at\": \"2026-08-15T09:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Volunteer Check-Out with Latitude & Longitude",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignment_id\": \"{{assignmentId}}\",\n  \"event_type\": \"CHECK_OUT\",\n  \"client_event_id\": \"chk-out-postman-001\",\n  \"site_challenge_code\": \"{{siteChallengeCode}}\",\n  \"latitude\": 31.958,\n  \"longitude\": 77.1096,\n  \"accuracy_meters\": 14,\n  \"location_note\": \"ANDROID_GPS\",\n  \"device_recorded_at\": \"2026-08-15T11:30:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Flush Offline Attendance Drafts (Batch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/flush-offline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "flush-offline"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"drafts\": [\n    {\n      \"assignment_id\": \"{{assignmentId}}\",\n      \"event_type\": \"CHECK_IN\",\n      \"client_event_id\": \"chk-in-postman-001\",\n      \"latitude\": 31.9581,\n      \"longitude\": 77.1098,\n      \"accuracy_meters\": 18,\n      \"device_recorded_at\": \"2026-08-15T09:00:00.000Z\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Volunteer Verified Hours & Payout Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/my-summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "my-summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Attendance Events for Assignment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/assignment/{{assignmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "assignment",
+                "{{assignmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "NGO Supervisor Attendance Review Queue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/org/{{orgId}}/queue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "org",
+                "{{orgId}}",
+                "queue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "NGO Supervisor Approves Hours & Credits Payout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/assignment/{{assignmentId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "assignment",
+                "{{assignmentId}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approved\": true,\n  \"notes\": \"On-site check-in/out verified within geofence.\",\n  \"payout_amount_inr\": 750,\n  \"mark_paid\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.ledgerEntry?.id) pm.collectionVariables.set(\"ledgerId\", d.ledgerEntry.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "NGO / Admin Releases Volunteer Payout (Mark PAID)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ngoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/payouts/{{ledgerId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "payouts",
+                "{{ledgerId}}",
+                "pay"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payout_reference\": \"UPI-2026-998877\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Missing / Found Cases, Matching & Verification",
+      "item": [
+        {
+          "name": "List Cases (RBAC Masked)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cases"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Case Detail + Timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cases/{{caseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cases",
+                "{{caseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Case with Report (Found / Missing)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{volunteerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cases"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"p_case_type\": \"FOUND\",\n  \"p_source_type\": \"VOLUNTEER\",\n  \"p_comm_status\": \"CANNOT_COMMUNICATE\",\n  \"p_found_location\": \"Kullu Valley Primary Relief Shelter\",\n  \"p_disaster_id\": \"{{disasterId}}\",\n  \"p_disaster_location_id\": \"site-kullu-camp\",\n  \"p_photo_consent_granted\": true,\n  \"p_client_event_id\": \"case-evt-001\",\n  \"p_full_name\": \"Unidentified Child\",\n  \"p_approximate_age\": 9,\n  \"p_gender\": \"Male\",\n  \"p_clothing\": \"Red collared polo t-shirt, dark shorts\",\n  \"p_identifying_clue\": \"Left forearm surgical scar\",\n  \"p_report_notes\": \"Found safe near riverside camp.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.caseId) pm.collectionVariables.set(\"caseId\", d.caseId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compute Match Candidates for Case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cases/{{caseId}}/matches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cases",
+                "{{caseId}}",
+                "matches"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.candidates?.length) pm.collectionVariables.set(\"matchCandidateId\", d.candidates[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Pending Reviews Queue (REVIEWER / ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cases/reviews/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cases",
+                "reviews",
+                "pending"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify Match Candidate (Minor Safeguard Check)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cases/matches/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cases",
+                "matches",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"match_candidate_id\": \"{{matchCandidateId}}\",\n  \"action\": \"VERIFIED\",\n  \"reason\": \"Forensic scars and guardian Aadhaar verified.\",\n  \"guardian_id_verified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. CSR Impact, Command Center & Audit Logs",
+      "item": [
+        {
+          "name": "CSR Impact & Verified Evidence Receipts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/governance/csr/impact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "governance",
+                "csr",
+                "impact"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Command Center Rollup Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/governance/command/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "governance",
+                "command",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/governance/audit-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "governance",
+                "audit-logs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Integration Provenance Events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/governance/integration-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "governance",
+                "integration-events"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,6 @@
 ## Brand Identity
 - **Name**: Suraksha (सुरक्षा)
 - **Domain**: Unified Climate Disaster Response, Relief Coordination & Family Reunification OS
-- **Reference Code**: PS 
 - **Tone**: Calm, structured, accountable disaster command center tailored to the Indian context (Hindi & English).
 
 ## Palette Tokens (`:root` in `src/index.css`)
