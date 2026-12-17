@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
@@ -15,9 +15,9 @@ import {
 import {
   listDisasters,
   listDisasterLocations,
-  createDisaster,
-  addDisasterLocation,
 } from '../services/disasterService.ts';
+import { apiAddDisasterLocation, apiCreateDisaster } from '../services/backendSync.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import { listReliefRequirements } from '../services/orgService.ts';
 import type {
   DisasterLocationType,
@@ -58,6 +58,8 @@ export const DisastersHubPage: React.FC = () => {
   const [lState, setLState] = useState('');
   const [lMode, setLMode] = useState<ParticipationMode>('FIELD');
 
+  useEffect(() => subscribeStoreUpdates(() => setRefreshTick((t) => t + 1)), []);
+
   const disasters = useMemo(() => {
     void refreshTick;
     return listDisasters();
@@ -93,16 +95,16 @@ export const DisastersHubPage: React.FC = () => {
   }, [allReqs, modeFilter, cityFilter, sites]);
 
   const isAdmin = profile?.role === 'ADMIN';
-  const canAddLocation = profile && ['ADMIN', 'NGO', 'ARMY_RESCUE', 'HOSPITAL'].includes(profile.role);
+  const canAddLocation = profile && ['ADMIN', 'NGO', 'HOSPITAL'].includes(profile.role);
   const canFound = hasPermission(profile?.role, 'CREATE_FOUND_REPORT');
   const canMissing = hasPermission(profile?.role, 'CREATE_MISSING_REPORT');
 
-  const handleCreateDisaster = (e: React.FormEvent) => {
+  const handleCreateDisaster = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setFormSuccess(null);
     try {
-      const created = createDisaster(profile, {
+      const created = await apiCreateDisaster(profile, {
         code: dCode,
         name: dName,
         state: dState,
@@ -124,13 +126,13 @@ export const DisastersHubPage: React.FC = () => {
     }
   };
 
-  const handleAddLocation = (e: React.FormEvent) => {
+  const handleAddLocation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeDisaster) return;
     setFormError(null);
     setFormSuccess(null);
     try {
-      const created = addDisasterLocation(profile, {
+      const created = await apiAddDisasterLocation(profile, {
         disaster_id: activeDisaster.id,
         name: lName,
         location_type: lType,

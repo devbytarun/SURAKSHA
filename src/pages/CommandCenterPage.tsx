@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -17,16 +17,21 @@ import { listDisasters } from '../services/disasterService.ts';
 import {
   listOrganizationsForActor,
   listReliefRequirements,
-  verifyOrganization,
   listPhase2AuditLogs,
 } from '../services/orgService.ts';
 import {
   listVolunteersForReview,
-  verifyVolunteerProfile,
-  reviewVolunteerCredential,
 } from '../services/volunteerService.ts';
 import { listIntegrationEventsForActor } from '../services/coordinationService.ts';
-import { getCommandCenterSummary } from '../services/csrService.ts';
+import {
+  apiReviewVolunteerCredential,
+  apiVerifyOrganization,
+  apiVerifyVolunteerProfile,
+  fetchCommandCenterSummary,
+  getHydratedCommandSummary,
+  type CommandCenterSummary,
+} from '../services/backendSync.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import type {
   OrgVerificationStatus,
   VolunteerVerificationStatus,
@@ -44,6 +49,9 @@ export const CommandCenterPage: React.FC = () => {
   const [orgFilter, setOrgFilter] = useState('ALL');
   const [cityFilter, setCityFilter] = useState('');
   const [actionFeedback, setActionFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [remoteSummary, setRemoteSummary] = useState<CommandCenterSummary | null>(null);
+
+  useEffect(() => subscribeStoreUpdates(() => setTick((t) => t + 1)), []);
 
   const isAdmin = profile?.role === 'ADMIN';
   const canReview = hasPermission(profile?.role, 'REVIEW_MATCH');
@@ -73,7 +81,7 @@ export const CommandCenterPage: React.FC = () => {
       }
     }
 
-    const cmdSummary = getCommandCenterSummary({
+    const cmdSummary = getHydratedCommandSummary({
       disasterId: disasterFilter,
       organizationId: orgFilter,
       city: cityFilter,
@@ -87,14 +95,32 @@ export const CommandCenterPage: React.FC = () => {
       auditLogs: isAdmin ? listPhase2AuditLogs(profile) : [],
       volunteerQueue: isAdmin ? listVolunteersForReview(profile) : [],
       integrationEvents: intEvents,
-      summary: cmdSummary,
+      summary: remoteSummary ?? cmdSummary,
     };
-  }, [profile, isAdmin, tick, disasterFilter, orgFilter, cityFilter]);
+  }, [profile, isAdmin, tick, disasterFilter, orgFilter, cityFilter, remoteSummary]);
 
-  const handleVerifyVolunteer = (vpId: string, status: VolunteerVerificationStatus) => {
+  useEffect(() => {
+    let active = true;
+    fetchCommandCenterSummary({
+      disasterId: disasterFilter,
+      organizationId: orgFilter,
+      city: cityFilter,
+    })
+      .then((res) => {
+        if (active) setRemoteSummary(res);
+      })
+      .catch(() => {
+        if (active) setRemoteSummary(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [disasterFilter, orgFilter, cityFilter, tick]);
+
+  const handleVerifyVolunteer = async (vpId: string, status: VolunteerVerificationStatus) => {
     setActionFeedback(null);
     try {
-      const upd = verifyVolunteerProfile(profile, vpId, status, `Command verification decision: ${status}`);
+      const upd = await apiVerifyVolunteerProfile(profile, vpId, status, `Command verification decision: ${status}`);
       setActionFeedback({ type: 'ok', text: `Volunteer "${upd.full_name}" set to ${upd.verification_status}.` });
       setTick((t) => t + 1);
     } catch (err) {
@@ -102,10 +128,10 @@ export const CommandCenterPage: React.FC = () => {
     }
   };
 
-  const handleReviewCred = (credId: string, status: CredentialVerificationStatus) => {
+  const handleReviewCred = async (credId: string, status: CredentialVerificationStatus) => {
     setActionFeedback(null);
     try {
-      const upd = reviewVolunteerCredential(profile, credId, status, `Command review: ${status}`);
+      const upd = await apiReviewVolunteerCredential(profile, credId, status, `Command review: ${status}`);
       setActionFeedback({ type: 'ok', text: `Credential "${upd.credential_title}" set to ${upd.status}.` });
       setTick((t) => t + 1);
     } catch (err) {
@@ -113,10 +139,10 @@ export const CommandCenterPage: React.FC = () => {
     }
   };
 
-  const handleVerifyOrg = (orgId: string, nextStatus: OrgVerificationStatus) => {
+  const handleVerifyOrg = async (orgId: string, nextStatus: OrgVerificationStatus) => {
     setActionFeedback(null);
     try {
-      const updated = verifyOrganization(profile, orgId, nextStatus, `Command Center decision: ${nextStatus}`);
+      const updated = await apiVerifyOrganization(profile, orgId, nextStatus, `Command Center decision: ${nextStatus}`);
       setActionFeedback({
         type: 'ok',
         text: `Organization "${updated.name}" updated to ${updated.verification_status}.`,

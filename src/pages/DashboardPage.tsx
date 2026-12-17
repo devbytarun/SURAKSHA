@@ -1,22 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
-import { getCasesForUser, getLocalCases } from '../services/caseService.ts';
+import { getLocalCases } from '../services/caseService.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import {
   Users,
   Building2,
   ShieldCheck,
   PlusCircle,
-  Clock,
   ArrowRight,
-  CheckCircle2,
-  Heart,
   Phone,
   Radio,
   FileText,
   Search,
   Lock,
-  RefreshCw,
   Compass,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button.tsx';
@@ -157,11 +154,14 @@ const DashboardHeader: React.FC<{
 export const DashboardPage: React.FC = () => {
   const { profile } = useAuth();
   const navigate = useNavigate();
+  const [storeTick, setStoreTick] = useState(0);
 
-  const role = profile?.role || 'FAMILY';
-  const { userCases, registryStats } = React.useMemo(() => {
+  useEffect(() => subscribeStoreUpdates(() => setStoreTick((t) => t + 1)), []);
+
+  const role = profile?.role || 'VOLUNTEER';
+  const { registryStats } = React.useMemo(() => {
+    void storeTick;
     const all = getLocalCases();
-    const scoped = getCasesForUser(profile);
     const missingCount = all.filter((c) => c.case.case_type === 'MISSING').length;
     const foundCount = all.filter((c) => c.case.case_type === 'FOUND').length;
     const hospitalCount = all.filter((c) => c.report.source_type === 'HOSPITAL').length;
@@ -179,7 +179,6 @@ export const DashboardPage: React.FC = () => {
     ).size;
 
     return {
-      userCases: scoped,
       registryStats: {
         totalCount: all.length,
         missingCount,
@@ -191,202 +190,18 @@ export const DashboardPage: React.FC = () => {
         activeZonesCount,
       },
     };
-  }, [profile]);
+  }, [storeTick]);
 
   const roleLabels: Record<string, string> = {
-    FAMILY: 'Family Member / Relative',
     NGO: 'Relief Organization (NGO)',
-    ARMY_RESCUE: 'Army / Civil Rescue Unit',
     HOSPITAL: 'Hospital / Medical Center',
     REVIEWER: 'Verification Reviewer',
     ADMIN: 'System Administrator',
     VOLUNTEER: 'Community Volunteer',
+    CSR: 'CSR Impact Auditor',
   };
 
-  // 1. FAMILY DASHBOARD
-  if (role === 'FAMILY') {
-    const familyCases = userCases.filter(
-      (c) =>
-        c.case.case_type === 'MISSING' ||
-        c.case.created_by === profile?.id ||
-        c.case.created_by === 'family-demo'
-    );
-
-    return (
-      <div className="space-y-8 pb-12 max-w-5xl mx-auto font-body">
-        <DashboardHeader
-          roleLabel={roleLabels.FAMILY}
-          scopeBadge="Family Support Portal"
-          welcomeName={profile?.full_name || 'Anita Sharma'}
-          subtitle="Live status tracking for your reported missing relatives across emergency relief nodes."
-          actions={
-            <Button
-              variant="brand"
-              size="md"
-              onClick={() => navigate('/report/missing')}
-              leftIcon={<PlusCircle className="w-4 h-4" />}
-              className="w-full md:w-auto"
-            >
-              Report Another Missing Person
-            </Button>
-          }
-        />
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-medium text-[#141814]">My Missing Person Case Reports</h2>
-              <p className="text-xs text-[#646a63] mt-0.5">
-                Continuously monitored by humanitarian search teams
-              </p>
-            </div>
-            <span className="text-xs text-[#646a63] font-medium tabular-nums">
-              {familyCases.length} Registered Report{familyCases.length !== 1 ? 's' : ''}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4">
-            {familyCases.map((item) => {
-              const { case: c, attributes: a, report: r } = item;
-              const isVerified = c.status === 'VERIFIED_MATCH';
-              const isPossible = c.status === 'POSSIBLE_MATCH';
-
-              return (
-                <div
-                  key={c.id}
-                  className="bg-white border border-[#e4e6e2] rounded-2xl p-6 shadow-card space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e4e6e2] pb-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#eef3e8] border border-[#c9d7ba] flex items-center justify-center text-[#2d3f18] shrink-0">
-                        <Heart className="w-5 h-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-[#141814] text-base">
-                            {a.full_name || 'Missing Relative'}
-                          </span>
-                          <span className="font-mono text-xs font-semibold text-[#141814] bg-[#f6f7f5] px-2.5 py-0.5 rounded-md border border-[#e4e6e2]">
-                            {c.case_uid}
-                          </span>
-                        </div>
-                        <div className="text-xs text-[#646a63] mt-0.5">
-                          {a.age ? `Age ${a.age}` : 'Age Unknown'} · {a.gender || 'Unknown'} · Last seen: {r.found_location || 'Incident zone'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <Badge
-                      variant={isVerified ? 'verified' : isPossible ? 'pending' : 'shade'}
-                      size="md"
-                      icon={
-                        isVerified ? (
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                        )
-                      }
-                    >
-                      {isVerified ? 'Verified Match' : isPossible ? 'Match Under Audit' : 'Searching'}
-                    </Badge>
-                  </div>
-
-                  <div
-                    className={`p-4 rounded-xl text-xs leading-relaxed border ${
-                      isVerified
-                        ? 'bg-[#eef6f0] border-[#c3dfc9] text-[#1d5e2c]'
-                        : isPossible
-                        ? 'bg-[#fdf6e7] border-[#ebd4a4] text-[#855200]'
-                        : 'bg-[#f6f7f5] border-[#e4e6e2] text-[#3f453f]'
-                    }`}
-                  >
-                    {isVerified ? (
-                      <div className="space-y-1">
-                        <strong className="flex items-center gap-1.5 text-sm font-semibold">
-                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Match Confirmed by Relief Coordinators
-                        </strong>
-                        <p>
-                          Your relative has been verified at Camp Relief Zone 2. Open the Status Tracker for reunion desk details.
-                        </p>
-                      </div>
-                    ) : isPossible ? (
-                      <div className="space-y-1">
-                        <strong className="flex items-center gap-1.5 text-sm font-semibold">
-                          <Clock className="w-4 h-4" aria-hidden="true" /> Potential Match Under Verification
-                        </strong>
-                        <p>
-                          A rescue camp intake shares physical characteristics with your report. Officers are verifying identifying marks with shelter staff.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-1">
-                        <strong className="flex items-center gap-1.5 text-sm font-semibold text-[#141814]">
-                          <RefreshCw className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" /> Active Search in Progress
-                        </strong>
-                        <p>
-                          Your report is active across relief shelters and checked against incoming boat rescues and medical registrations.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="text-xs text-[#646a63]">
-                      Identifying clue: <strong className="text-[#141814] font-medium">{a.identifying_clue || a.scars || 'Recorded'}</strong>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Link to={`/cases/${c.id}`}>
-                        <Button variant="secondary" size="sm">
-                          Case Record
-                        </Button>
-                      </Link>
-                      <Link to={`/cases/${c.id}/status`}>
-                        <Button variant="brand" size="sm" leftIcon={<Heart className="w-3.5 h-3.5" />}>
-                          Live Status Tracker
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {[
-            { num: String(registryStats.foundCount), label: 'Rescue Intakes (Registry)', sub: 'Shelter & camp arrivals' },
-            { num: String(registryStats.activeZonesCount), label: 'Active Relief Zones', sub: 'Logged shelter & hospital points' },
-            { num: String(registryStats.verifiedCount), label: 'Verified Reunions', sub: 'Dual-officer confirmed' },
-          ].map((stat) => (
-            <div key={stat.label} className="bg-white border border-[#e4e6e2] rounded-2xl p-5 shadow-card text-center">
-              <div className="text-2xl font-medium text-[#141814] tabular-nums">{stat.num}</div>
-              <div className="text-xs font-medium text-[#141814] mt-1">{stat.label}</div>
-              <div className="text-[11px] text-[#646a63] mt-0.5">{stat.sub}</div>
-            </div>
-          ))}
-        </div>
-
-        <HelplineGrid
-          title="Official Emergency Helpline Directory"
-          subtitle="Call national disaster desks for urgent assistance or updates on a missing relative."
-        />
-
-        <div className="p-5 bg-[#f6f7f5] border border-[#e4e6e2] rounded-2xl text-xs space-y-1.5">
-          <div className="font-semibold text-[#141814] flex items-center gap-1.5">
-            <Lock className="w-4 h-4 text-[#646a63]" aria-hidden="true" />
-            Victim Protection & Data Safeguards
-          </div>
-          <p className="text-[#646a63] leading-relaxed">
-            Detailed shelter rosters, clinical records, and internal match scores are restricted to vetted humanitarian personnel to protect vulnerable survivors.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. REVIEWER DASHBOARD
+  // 1. REVIEWER DASHBOARD
   if (role === 'REVIEWER') {
     return (
       <div className="space-y-8 pb-12 font-body">
@@ -572,15 +387,15 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  // 4. NGO / ARMY_RESCUE DASHBOARD
-  if (role === 'NGO' || role === 'ARMY_RESCUE') {
+  // 3. NGO DASHBOARD
+  if (role === 'NGO') {
     return (
       <div className="space-y-8 pb-12 font-body">
         <DashboardHeader
-          roleLabel={roleLabels[role]}
-          scopeBadge="Field Rescue Command"
-          welcomeName={profile?.full_name || (role === 'ARMY_RESCUE' ? 'Major Vikram Rathore' : 'Rajesh Verma')}
-          subtitle={`${profile?.organization_name || 'NDRF Rescue Unit 8'} · Shelter registry & evacuation coordination`}
+          roleLabel={roleLabels.NGO}
+          scopeBadge="Field Relief Command"
+          welcomeName={profile?.full_name || 'Rajesh Verma'}
+          subtitle={`${profile?.organization_name || 'Himalayan Relief Alliance'} · Shelter registry & evacuation coordination`}
           actions={
             <>
               <Button
