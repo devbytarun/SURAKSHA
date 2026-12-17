@@ -113,11 +113,11 @@ export const Navbar: React.FC = () => {
       }`}
     >
       <div className="container-suraksha h-full">
-        <div className="flex items-center justify-between h-full gap-3">
+        <div className="relative flex items-center justify-between h-full gap-3">
           {/* Single crisp brand lockup (fixes duplicate Suraksha text) */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1"
+            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2"
             aria-label="Suraksha Home"
             translate="no"
           >
