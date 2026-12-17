@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Building2,
@@ -18,34 +18,39 @@ import {
   listOrganizationsForActor,
   listReliefRequirements,
   listProjectsForActor,
-  registerOrganization,
-  publishReliefRequirement,
-  claimReliefRequirement,
-  recordRequirementProgress,
 } from '../services/orgService.ts';
 import {
   listVolunteersForReview,
-  reviewVolunteerCredential,
 } from '../services/volunteerService.ts';
 import {
   listShifts,
-  createVolunteerShift,
   matchVolunteersForShift,
   listApplicationsForOrg,
-  createDirectAssignment,
-  reviewApplicationAndAssign,
 } from '../services/assignmentService.ts';
 import {
-  issueSiteChallenge,
   listActiveSiteChallengesForOrg,
-  listOrgPendingAttendanceAssignments,
-  reviewAndApproveAttendance,
 } from '../services/attendanceService.ts';
 import {
-  submitReliefDelivery,
-  confirmReliefDelivery,
   listDeliveriesForOrg,
 } from '../services/reliefDeliveryService.ts';
+import {
+  apiClaimRequirement,
+  apiConfirmDelivery,
+  apiCreateShift,
+  apiFetchShiftShortlist,
+  apiIssueSiteChallenge,
+  apiOfferAssignment,
+  apiPublishRequirement,
+  apiRecordRequirementProgress,
+  apiRegisterOrganization,
+  apiReviewApplication,
+  apiReviewAttendance,
+  apiReviewVolunteerCredential,
+  apiSubmitDelivery,
+  getHydratedAttendanceQueue,
+  type BackendAttendanceQueueRow,
+} from '../services/backendSync.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import { newPhase2Id } from '../services/phase2Store.ts';
 import type {
   ReliefRequirementCategory,
@@ -85,7 +90,7 @@ export const NgoOpsPage: React.FC = () => {
   const [reqMode, setReqMode] = useState<'FIELD' | 'CITY_REMOTE'>('FIELD');
   const [reqSkill, setReqSkill] = useState('');
 
-  // Open New Shift state (completes EN2-52 NGO shift creation UI)
+  // Open New Shift state (NGO skill-gated shift creation UI)
   const [shTitle, setShTitle] = useState('');
   const [shCity, setShCity] = useState('Mandi');
   const [shState, setShState] = useState('Himachal Pradesh');
@@ -102,6 +107,13 @@ export const NgoOpsPage: React.FC = () => {
   const [delivQty, setDelivQty] = useState('50');
   const [delivEvidence, setDelivEvidence] = useState('dispatch-receipt-01.pdf');
 
+  // Geofence override controls per assignment in supervisor queue
+  const [overrideGeofenceByAssign, setOverrideGeofenceByAssign] = useState<Record<string, boolean>>({});
+  const [overrideNotesByAssign, setOverrideNotesByAssign] = useState<Record<string, string>>({});
+  const [remoteShortlist, setRemoteShortlist] = useState<ShiftMatchEvaluation[] | null>(null);
+
+  useEffect(() => subscribeStoreUpdates(() => setTick((t) => t + 1)), []);
+
   const { disasters, organizations, selectedOrg, scopedProjects, requirements, consentedVolunteers, orgShifts, selectedShift, shiftEvaluations, orgApplications, activeChallenges, attendanceQueue, orgDeliveries } = useMemo(() => {
     void tick;
     const dis = listDisasters();
@@ -116,10 +128,10 @@ export const NgoOpsPage: React.FC = () => {
     let evals: ShiftMatchEvaluation[] = [];
     let apps: ReturnType<typeof listApplicationsForOrg> = [];
     let challenges: SiteChallengeRecord[] = [];
-    let attQueue: ReturnType<typeof listOrgPendingAttendanceAssignments> = [];
+    let attQueue: BackendAttendanceQueueRow[] = [];
     let deliveries: ReliefDeliveryRecord[] = [];
 
-    if (profile && profile.verification_status === 'APPROVED' && (profile.role === 'NGO' || profile.role === 'ADMIN' || profile.role === 'ARMY_RESCUE')) {
+    if (profile && profile.verification_status === 'APPROVED' && (profile.role === 'NGO' || profile.role === 'ADMIN')) {
       try {
         vols = listVolunteersForReview(profile).filter(
           (v) => profile.role === 'ADMIN' || v.profile.affiliated_org_id === activeOrg?.id
@@ -138,7 +150,7 @@ export const NgoOpsPage: React.FC = () => {
         try {
           apps = listApplicationsForOrg(profile, activeOrg.id);
           challenges = listActiveSiteChallengesForOrg(profile, activeOrg.id);
-          attQueue = listOrgPendingAttendanceAssignments(profile, activeOrg.id);
+          attQueue = getHydratedAttendanceQueue(profile, activeOrg.id);
           deliveries = listDeliveriesForOrg(profile, activeOrg.id);
         } catch {
           apps = [];
@@ -157,19 +169,44 @@ export const NgoOpsPage: React.FC = () => {
       consentedVolunteers: vols,
       orgShifts: shifts,
       selectedShift: activeShift,
-      shiftEvaluations: evals,
+      shiftEvaluations: remoteShortlist ?? evals,
       orgApplications: apps,
       activeChallenges: challenges,
       attendanceQueue: attQueue,
       orgDeliveries: deliveries,
     };
-  }, [profile, selectedOrgId, selectedShiftId, tick]);
+  }, [profile, selectedOrgId, selectedShiftId, tick, remoteShortlist]);
 
-  const handleRegisterOrg = (e: React.FormEvent) => {
+  useEffect(() => {
+    let active = true;
+    if (
+      !profile ||
+      profile.verification_status !== 'APPROVED' ||
+      !['NGO', 'ADMIN'].includes(profile.role) ||
+      !selectedShift?.id
+    ) {
+      setRemoteShortlist(null);
+      return;
+    }
+
+    apiFetchShiftShortlist(profile, selectedShift.id)
+      .then((list) => {
+        if (active) setRemoteShortlist(list);
+      })
+      .catch(() => {
+        if (active) setRemoteShortlist(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [profile, selectedShift?.id, tick]);
+
+  const handleRegisterOrg = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
     try {
-      const res = registerOrganization(profile, {
+      const res = await apiRegisterOrganization(profile, {
         name: orgName,
         registration_number: orgReg,
         city: orgCity,
@@ -194,12 +231,12 @@ export const NgoOpsPage: React.FC = () => {
     }
   };
 
-  const handlePublishReq = (e: React.FormEvent) => {
+  const handlePublishReq = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOrg) return;
     setStatusMessage(null);
     try {
-      const created = publishReliefRequirement(profile, selectedOrg.id, {
+      const created = await apiPublishRequirement(profile, selectedOrg.id, {
         disaster_id: reqDisasterId,
         title: reqTitle,
         category: reqCategory,
@@ -225,14 +262,14 @@ export const NgoOpsPage: React.FC = () => {
     }
   };
 
-  const handleOpenShift = (e: React.FormEvent) => {
+  const handleOpenShift = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOrg) return;
     setStatusMessage(null);
     try {
       const starts = new Date(Date.now() + 3600000).toISOString();
       const ends = new Date(Date.now() + 7 * 3600000).toISOString();
-      const created = createVolunteerShift(profile, selectedOrg.id, {
+      const created = await apiCreateShift(profile, selectedOrg.id, {
         disaster_id: reqDisasterId,
         project_id: scopedProjects[0]?.id || 'proj-kullu-kitchen',
         title: shTitle,
@@ -264,11 +301,11 @@ export const NgoOpsPage: React.FC = () => {
     }
   };
 
-  const handleClaim = (reqId: string) => {
+  const handleClaim = async (reqId: string) => {
     if (!selectedOrg) return;
     setStatusMessage(null);
     try {
-      claimReliefRequirement(profile, selectedOrg.id, reqId);
+      await apiClaimRequirement(profile, selectedOrg.id, reqId);
       setStatusMessage({ type: 'ok', text: `Claimed requirement under ${selectedOrg.name}.` });
       setTick((t) => t + 1);
     } catch (err) {
@@ -279,11 +316,11 @@ export const NgoOpsPage: React.FC = () => {
     }
   };
 
-  const handleLogDelivery = (reqId: string) => {
+  const handleLogDelivery = async (reqId: string) => {
     if (!selectedOrg) return;
     setStatusMessage(null);
     try {
-      const upd = recordRequirementProgress(profile, selectedOrg.id, reqId, 25, 'Logged batch delivery confirmation');
+      const upd = await apiRecordRequirementProgress(profile, selectedOrg.id, reqId, 25, 'Logged batch delivery confirmation');
       setStatusMessage({
         type: 'ok',
         text: `Updated "${upd.title}": ${upd.fulfilled_quantity}/${upd.target_quantity} ${upd.unit} (${upd.status}).`,
@@ -321,7 +358,7 @@ export const NgoOpsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2.5 shrink-0">
-          {profile && (profile.role === 'NGO' || profile.role === 'ADMIN' || profile.role === 'ARMY_RESCUE') && (
+          {profile && (profile.role === 'NGO' || profile.role === 'ADMIN') && (
             <>
               <Button variant="brand" size="md" onClick={() => setShowOpenShift(!showOpenShift)} leftIcon={<CalendarClock className="w-4 h-4" />}>
                 Open Shift
@@ -357,7 +394,7 @@ export const NgoOpsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Open New Shift Form (EN2-52 Critical Workflow) */}
+      {/* Open New Shift Form (NGO Skill-Gated Workflow) */}
       {showOpenShift && selectedOrg && (
         <form onSubmit={handleOpenShift} className="bg-white border border-[#b8cca3] rounded-2xl p-6 space-y-4 shadow-card">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#dadcd2]">
@@ -529,11 +566,11 @@ export const NgoOpsPage: React.FC = () => {
                   <Button
                     variant="brand"
                     size="sm"
-                    onClick={() => {
+                    onClick={async () => {
                       const sId = selectedShift?.id || orgShifts[0].id;
                       setStatusMessage(null);
                       try {
-                        const c = issueSiteChallenge(profile, sId, 180);
+                        const c = await apiIssueSiteChallenge(profile, sId, 180);
                         setStatusMessage({
                           type: 'ok',
                           text: `Issued short-lived site code ${c.code} (${c.qr_payload}).`,
@@ -636,10 +673,10 @@ export const NgoOpsPage: React.FC = () => {
                       <Button
                         variant="brand"
                         size="sm"
-                        onClick={() => {
+                        onClick={async () => {
                           setStatusMessage(null);
                           try {
-                            createDirectAssignment(profile, selectedShift.id, ev.volunteer_profile_id);
+                            await apiOfferAssignment(profile, selectedShift.id, ev.volunteer_profile_id);
                             setStatusMessage({ type: 'ok', text: `Offered shift assignment to ${ev.volunteer_name}.` });
                             setTick((t) => t + 1);
                           } catch (err) {
@@ -678,10 +715,10 @@ export const NgoOpsPage: React.FC = () => {
                         <Button
                           variant="brand"
                           size="sm"
-                          onClick={() => {
+                          onClick={async () => {
                             setStatusMessage(null);
                             try {
-                              reviewApplicationAndAssign(profile, app.id, 'APPROVED', 'Verified eligibility');
+                              await apiReviewApplication(profile, app.id, 'APPROVED', 'Verified eligibility');
                               setStatusMessage({ type: 'ok', text: 'Application approved and shift offer issued.' });
                               setTick((t) => t + 1);
                             } catch (err) {
@@ -694,10 +731,10 @@ export const NgoOpsPage: React.FC = () => {
                         <Button
                           variant="secondary"
                           size="sm"
-                          onClick={() => {
+                          onClick={async () => {
                             setStatusMessage(null);
                             try {
-                              reviewApplicationAndAssign(profile, app.id, 'REJECTED', 'Does not meet shift gate');
+                              await apiReviewApplication(profile, app.id, 'REJECTED', 'Does not meet shift gate');
                               setStatusMessage({ type: 'ok', text: 'Application rejected.' });
                               setTick((t) => t + 1);
                             } catch (err) {
@@ -745,9 +782,9 @@ export const NgoOpsPage: React.FC = () => {
                         <Button
                           variant="brand"
                           size="sm"
-                          onClick={() => {
+                          onClick={async () => {
                             try {
-                              reviewVolunteerCredential(profile, cred.id, 'VERIFIED', 'Verified by affiliated NGO');
+                              await apiReviewVolunteerCredential(profile, cred.id, 'VERIFIED', 'Verified by affiliated NGO');
                               setStatusMessage({ type: 'ok', text: `Verified "${cred.credential_title}".` });
                               setTick((t) => t + 1);
                             } catch (err) {
@@ -788,60 +825,149 @@ export const NgoOpsPage: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {attendanceQueue.map((row) => (
-                  <div key={row.assignment_id} className="p-4 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] flex flex-wrap items-center justify-between gap-3 text-[13px]">
-                    <div className="space-y-0.5">
-                      <div className="font-semibold text-[#141812]">{row.volunteer_name} - {row.shift_title}</div>
-                      <div className="text-[#586056] font-mono tabular-nums">
-                        IN: {row.check_in ? row.check_in.device_recorded_at.slice(11, 16) : 'Pending'} | OUT: {row.check_out ? row.check_out.device_recorded_at.slice(11, 16) : 'Pending'}
+                {attendanceQueue.map((row) => {
+                  const hasOutsideFence =
+                    row.check_in?.fence_status === 'OUTSIDE_FENCE' ||
+                    row.check_out?.fence_status === 'OUTSIDE_FENCE';
+                  const fenceLabel =
+                    row.check_out?.fence_status || row.check_in?.fence_status || 'UNVERIFIED_GPS';
+                  const distanceKm =
+                    row.check_out?.distance_from_site_km ?? row.check_in?.distance_from_site_km ?? null;
+                  const isOverrideChecked = Boolean(overrideGeofenceByAssign[row.assignment_id]);
+                  const overrideNotes = overrideNotesByAssign[row.assignment_id] || '';
+                  const isPendingReview =
+                    row.check_in &&
+                    row.check_out &&
+                    row.check_out.verification_status === 'PENDING_REVIEW';
+
+                  return (
+                    <div key={row.assignment_id} className="p-4 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] space-y-2.5 text-[13px]">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-[#141812]">{row.volunteer_name} - {row.shift_title}</div>
+                          <div className="text-[#586056] font-mono tabular-nums">
+                            IN: {row.check_in ? row.check_in.device_recorded_at.slice(11, 16) : 'Pending'} | OUT: {row.check_out ? row.check_out.device_recorded_at.slice(11, 16) : 'Pending'}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <Badge
+                              variant={
+                                fenceLabel === 'INSIDE_FENCE'
+                                  ? 'verified'
+                                  : fenceLabel === 'OUTSIDE_FENCE'
+                                  ? 'critical'
+                                  : 'pending'
+                              }
+                              size="sm"
+                            >
+                              {fenceLabel}
+                            </Badge>
+                            {distanceKm !== null && (
+                              <span className="text-[12px] text-[#586056] tabular-nums">
+                                {distanceKm} km from site
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {row.ledger ? (
+                            <Badge variant="verified" size="sm">Approved: {row.ledger.approved_minutes} min</Badge>
+                          ) : isPendingReview ? (
+                            <>
+                              <Button
+                                variant="brand"
+                                size="sm"
+                                onClick={async () => {
+                                  setStatusMessage(null);
+                                  if (hasOutsideFence && (!isOverrideChecked || !overrideNotes.trim())) {
+                                    setStatusMessage({
+                                      type: 'err',
+                                      text: 'Geofence policy block: enable override_geofence and enter supervisor justification notes before approving OUTSIDE_FENCE attendance.',
+                                    });
+                                    return;
+                                  }
+                                  try {
+                                    const res = await apiReviewAttendance(profile, row.assignment_id, true, {
+                                      override_geofence: isOverrideChecked,
+                                      notes: overrideNotes.trim() || 'Verified by supervisor',
+                                    });
+                                    setStatusMessage({
+                                      type: 'ok',
+                                      text: `Credited ${res.approvedMinutes} verified minutes to service ledger.`,
+                                    });
+                                    setTick((t) => t + 1);
+                                  } catch (err) {
+                                    setStatusMessage({
+                                      type: 'err',
+                                      text: err instanceof Error ? err.message : 'Approval blocked',
+                                    });
+                                  }
+                                }}
+                              >
+                                Approve Hours
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={async () => {
+                                  setStatusMessage(null);
+                                  try {
+                                    await apiReviewAttendance(profile, row.assignment_id, false, {
+                                      notes: overrideNotes.trim() || 'Duration mismatch',
+                                    });
+                                    setStatusMessage({ type: 'ok', text: 'Attendance claim rejected.' });
+                                    setTick((t) => t + 1);
+                                  } catch (err) {
+                                    setStatusMessage({
+                                      type: 'err',
+                                      text: err instanceof Error ? err.message : 'Reject error',
+                                    });
+                                  }
+                                }}
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          ) : (
+                            <Badge variant="pending" size="sm">
+                              {row.check_out?.verification_status || row.check_in?.verification_status || 'PENDING'}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {row.ledger ? (
-                        <Badge variant="verified" size="sm">Approved: {row.ledger.approved_minutes} min</Badge>
-                      ) : row.check_in && row.check_out && row.check_out.verification_status === 'PENDING_REVIEW' ? (
-                        <>
-                          <Button
-                            variant="brand"
-                            size="sm"
-                            onClick={() => {
-                              setStatusMessage(null);
-                              try {
-                                const res = reviewAndApproveAttendance(profile, row.assignment_id, true, 'Verified by supervisor');
-                                setStatusMessage({ type: 'ok', text: `Credited ${res.approvedMinutes} verified minutes to service ledger.` });
-                                setTick((t) => t + 1);
-                              } catch (err) {
-                                setStatusMessage({ type: 'err', text: err instanceof Error ? err.message : 'Approval blocked' });
+
+                      {!row.ledger && isPendingReview && hasOutsideFence && (
+                        <div className="p-3 rounded-lg bg-[#fdf0f0] border border-[#e8bcbc] space-y-2">
+                          <label className="flex items-center gap-2 text-[12px] font-semibold text-[#a32020] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isOverrideChecked}
+                              onChange={(e) =>
+                                setOverrideGeofenceByAssign((prev) => ({
+                                  ...prev,
+                                  [row.assignment_id]: e.target.checked,
+                                }))
                               }
-                            }}
-                          >
-                            Approve Hours
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setStatusMessage(null);
-                              try {
-                                reviewAndApproveAttendance(profile, row.assignment_id, false, 'Duration mismatch');
-                                setStatusMessage({ type: 'ok', text: 'Attendance claim rejected.' });
-                                setTick((t) => t + 1);
-                              } catch (err) {
-                                setStatusMessage({ type: 'err', text: err instanceof Error ? err.message : 'Reject error' });
-                              }
-                            }}
-                          >
-                            Reject
-                          </Button>
-                        </>
-                      ) : (
-                        <Badge variant="pending" size="sm">
-                          {row.check_out?.verification_status || row.check_in?.verification_status || 'PENDING'}
-                        </Badge>
+                              className="rounded border-[#e8bcbc] accent-[#a32020]"
+                            />
+                            <span>Override geofence block (OUTSIDE_FENCE detected)</span>
+                          </label>
+                          <Input
+                            aria-label="Supervisor geofence override justification notes"
+                            value={overrideNotes}
+                            onChange={(e) =>
+                              setOverrideNotesByAssign((prev) => ({
+                                ...prev,
+                                [row.assignment_id]: e.target.value,
+                              }))
+                            }
+                            placeholder="Required supervisor justification notes for OUTSIDE_FENCE override…"
+                            className="!min-h-[34px] text-[12px] bg-white"
+                          />
+                        </div>
                       )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -889,12 +1015,12 @@ export const NgoOpsPage: React.FC = () => {
 
           {profile && selectedOrg && (
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 setStatusMessage(null);
                 try {
                   const reqObj = requirements.find((r) => r.id === delivReqId);
-                  const res = submitReliefDelivery(profile, selectedOrg.id, {
+                  const res = await apiSubmitDelivery(profile, selectedOrg.id, {
                     requirement_id: delivReqId,
                     item_label: delivItem,
                     quantity: parseInt(delivQty, 10) || 0,
@@ -947,10 +1073,10 @@ export const NgoOpsPage: React.FC = () => {
                         <Button
                           variant="brand"
                           size="sm"
-                          onClick={() => {
+                          onClick={async () => {
                             setStatusMessage(null);
                             try {
-                              const res = confirmReliefDelivery(profile, d.id, true, 'Physical handover verified');
+                              const res = await apiConfirmDelivery(profile, d.id, true, 'Physical handover verified');
                               setStatusMessage({
                                 type: 'ok',
                                 text: `Confirmed delivery! Requirement fulfilled: ${res.updatedFulfilledQuantity} (${res.requirementStatus}).`,
@@ -966,10 +1092,10 @@ export const NgoOpsPage: React.FC = () => {
                         <Button
                           variant="secondary"
                           size="sm"
-                          onClick={() => {
+                          onClick={async () => {
                             setStatusMessage(null);
                             try {
-                              confirmReliefDelivery(profile, d.id, false, 'Count discrepancy');
+                              await apiConfirmDelivery(profile, d.id, false, 'Count discrepancy');
                               setStatusMessage({ type: 'ok', text: 'Delivery rejected cleanly.' });
                               setTick((t) => t + 1);
                             } catch (err) {
