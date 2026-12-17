@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Clock, PackageCheck, Users, AlertTriangle, ArrowUpRight } from 'lucide-react';
-import { getCommandCenterSummary } from '../../services/csrService.ts';
+import { subscribeStoreUpdates } from '../../lib/storeEvents.ts';
+import { getHydratedCommandSummary } from '../../services/backendSync.ts';
 
 interface LiveActivityStripProps {
   refreshKey?: number;
@@ -12,10 +13,15 @@ export const LiveActivityStrip: React.FC<LiveActivityStripProps> = ({
   refreshKey = 0,
   highlightMode = 'COMMAND',
 }) => {
+  const [storeTick, setStoreTick] = useState(0);
+
+  useEffect(() => subscribeStoreUpdates(() => setStoreTick((t) => t + 1)), []);
+
   const summary = useMemo(() => {
     void refreshKey;
-    return getCommandCenterSummary();
-  }, [refreshKey]);
+    void storeTick;
+    return getHydratedCommandSummary();
+  }, [refreshKey, storeTick]);
 
   const items = [
     {

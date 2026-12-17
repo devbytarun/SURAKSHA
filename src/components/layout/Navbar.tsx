@@ -4,7 +4,8 @@ import { useAuth, DEMO_USERS } from '../../context/AuthContext.tsx';
 import { useI18n } from '../../context/I18nContext.tsx';
 import type { UserRole } from '../../types/index.ts';
 import { hasPermission } from '../../lib/permissions.ts';
-import { getCommandCenterSummary } from '../../services/csrService.ts';
+import { subscribeStoreUpdates } from '../../lib/storeEvents.ts';
+import { getHydratedCommandSummary } from '../../services/backendSync.ts';
 import {
   FilePlus,
   CheckCircle2,
@@ -30,8 +31,11 @@ export const Navbar: React.FC = () => {
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [intakeMenuOpen, setIntakeMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [storeTick, setStoreTick] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const intakeMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => subscribeStoreUpdates(() => setStoreTick((t) => t + 1)), []);
 
   const role = profile?.role;
   const canViewCases = hasPermission(role, 'VIEW_PUBLIC_CASE') && role !== 'CSR';
@@ -42,8 +46,9 @@ export const Navbar: React.FC = () => {
   const canVoice = hasPermission(role, 'USE_VOICE_AI');
   const canDossier = hasPermission(role, 'VIEW_FORENSIC_DOSSIER');
 
-  // Read live verified service hours ledger dynamically across route changes
-  const verifiedHours = getCommandCenterSummary().verifiedServiceHours;
+  // Read live verified service hours ledger dynamically across route changes and store hydration
+  void storeTick;
+  const verifiedHours = getHydratedCommandSummary().verifiedServiceHours;
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 8);
@@ -81,9 +86,9 @@ export const Navbar: React.FC = () => {
     };
   }, []);
 
-  const handleRoleChange = (nextRole: UserRole) => {
-    switchDemoRole(nextRole);
+  const handleRoleChange = async (nextRole: UserRole) => {
     setRoleSwitcherOpen(false);
+    await switchDemoRole(nextRole);
     if (nextRole === 'VOLUNTEER') navigate('/volunteer');
     else if (nextRole === 'NGO') navigate('/ngo');
     else if (nextRole === 'CSR') navigate('/csr');
@@ -128,7 +133,7 @@ export const Navbar: React.FC = () => {
             </span>
           </Link>
 
-          {/* Direct EN2-52 + MILAN Primary Desktop Navigation */}
+          {/* Primary Volunteer, NGO, CSR & Reunification Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1 min-w-0" aria-label="Main Navigation">
             <Link to="/disasters" className={navLinkClass('/disasters')}>
               Disasters
