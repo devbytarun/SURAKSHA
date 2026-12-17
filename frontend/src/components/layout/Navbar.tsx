@@ -128,7 +128,7 @@ export const Navbar: React.FC = () => {
           {/* Single crisp brand lockup (fixes duplicate Suraksha text) */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1"
             aria-label="Suraksha Home"
             translate="no"
           >
@@ -145,7 +145,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Primary Volunteer, NGO, CSR & Reunification Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 min-w-0" aria-label="Main Navigation">
+          <nav className="hidden" aria-label="Main Navigation">
             <Link to="/disasters" className={navLinkClass('/disasters')}>
               Disasters
             </Link>
@@ -289,21 +289,10 @@ export const Navbar: React.FC = () => {
 
           {/* Right Live Telemetry + Role Controls + Language (Desktop) */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
-            {/* Live Verified Service Hours Ledger Pill */}
-            <Link
-              to="/csr"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#eaf5ec] border border-[#b6d9be] text-[13px] font-semibold text-[#175424] hover:bg-[#ddf0e1] transition-colors tabular-nums"
-              title="Verified volunteer service ledger hours"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{verifiedHours} hrs verified</span>
-            </Link>
-
-            <LanguageSwitcher variant="compact" />
 
             {/* Clear NGO / CSR / Volunteer / Admin Role Switcher in Evaluation Mode */}
             {isDemoMode && (
-              <div className="relative" ref={dropdownRef}>
+              <div className="relative order-1" ref={dropdownRef}>
                 <button
                   type="button"
                   onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
@@ -353,18 +342,22 @@ export const Navbar: React.FC = () => {
               </div>
             )}
 
+            <div className="order-2">
+              <LanguageSwitcher variant="compact" />
+            </div>
+
             {profile ? (
               <button
                 type="button"
                 onClick={() => signOut()}
-                className="p-2 rounded-full text-[#586056] hover:text-[#a32020] hover:bg-[#fdf0f0] transition-colors"
+                className="order-3 p-2 rounded-full text-[#586056] hover:text-[#a32020] hover:bg-[#fdf0f0] transition-colors"
                 title={t('nav_sign_out')}
                 aria-label={t('nav_sign_out')}
               >
                 <LogOut className="w-4 h-4" />
               </button>
             ) : (
-              <div className="flex items-center gap-1.5">
+                <div className="order-3 flex items-center gap-1.5">
                 <Link
                   to="/login"
                   className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#141812] hover:bg-[#f0efe8] transition-colors whitespace-nowrap"
