@@ -65,7 +65,6 @@ const KNOWN_INDIAN_PROPER_NOUNS: Record<string, string> = {
   'mukteshwar': 'मुक्तेश्वर',
   'guddu': 'गुड्डू',
   'chintu': 'चिंटू',
-  'suraksha': 'मिलन',
   'suraksha': 'सुरक्षा',
 };
 
@@ -211,7 +210,6 @@ export function transliterateToHindi(englishWord: string): string {
 const HINDI_PHRASE_DICTIONARY: Record<string, string> = {
   // Navigation & Branding
   'suraksha': 'सुरक्षा (Suraksha)',
-  'suraksha': 'मिलन (SURAKSHA)',
   'disaster grid': 'आपदा ग्रिड',
   'relief grid live': 'राहत ग्रिड सक्रिय',
   'operations center': 'अभियान केंद्र',

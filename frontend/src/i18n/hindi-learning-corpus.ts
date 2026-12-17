@@ -157,7 +157,6 @@ export const HINDI_LEARNING_SENTENCES: Record<string, string> = {
   "live ai entity radar": "लाइव AI एंटिटी रडार",
   "attributes detected": "पहचानी गई विशेषताएं",
   "suraksha relief grid": "सुरक्षा राहत ग्रिड",
-  "suraksha relief grid": "मिलन राहत ग्रिड",
   "disaster grid live": "आपदा ग्रिड लाइव",
   "operations center": "अभियान केंद्र",
   "cases directory": "केस डायरेक्टरी",
@@ -220,7 +219,6 @@ export const HINDI_LEARNING_SENTENCES: Record<string, string> = {
   "print official handover pass": "आधिकारिक हैंडओवर पास प्रिंट करें",
   "mandatory child protection safeguard engaged": "अनिवार्य बाल संरक्षण सुरक्षा तंत्र सक्रिय",
   "welcome to suraksha relief network": "सुरक्षा राहत नेटवर्क में आपका स्वागत है",
-  "welcome to suraksha relief network": "मिलन राहत नेटवर्क में आपका स्वागत है",
 };
 
 export const HINDI_LEARNING_WORDS: Record<string, string> = {

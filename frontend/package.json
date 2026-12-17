@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:frontend": "vite --host 127.0.0.1 --port 5173",
-    "dev:backend": "npm --prefix backend run dev",
+    "dev:backend": "npm --prefix ../backend run dev",
     "build": "tsc && vite build",
     "test": "tsx test/matching.test.ts && tsx test/innovations.test.ts && tsx test/i18n.test.ts && tsx test/rbac.test.ts && tsx test/phase2-foundation.test.ts && tsx test/phase3-volunteer.test.ts && tsx test/phase4-matching.test.ts && tsx test/phase5-suraksha-integration.test.ts && tsx test/phase6-attendance.test.ts && tsx test/phase7-relief-csr.test.ts && tsx test/phase8-e2e-acceptance.test.ts",
     "lint": "oxlint",

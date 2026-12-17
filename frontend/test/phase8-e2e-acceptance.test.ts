@@ -533,7 +533,7 @@ async function runPhase8EndToEndAcceptance() {
   // =========================================================================
   // STEP 16: Database SQL Migration RLS & SECURITY DEFINER Static Contract
   // =========================================================================
-  const migrationsDir = path.resolve(process.cwd(), 'supabase', 'migrations');
+  const migrationsDir = path.resolve(process.cwd(), '..', 'supabase', 'migrations');
   const migrationFiles = fs
     .readdirSync(migrationsDir)
     .filter((f) => f.endsWith('.sql'))
