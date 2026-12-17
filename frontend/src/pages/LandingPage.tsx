@@ -165,12 +165,9 @@ export const LandingPage: React.FC = () => {
           />
 
           {/* Top Bar inside Hero Frame */}
-          <div className="relative z-10 px-5 sm:px-8 pt-5 sm:pt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="relative z-10 px-5 sm:px-8 pt-5 sm:pt-6 flex flex-wrap items-center justify-center gap-3">
             <span className="inline-flex items-center px-3 py-1 rounded-xl sm:rounded-full bg-white/90 text-[#141814] text-xs font-medium text-center">
               {t('hero_network_tag')}
-            </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#141814]/65 text-white/95 text-xs font-medium backdrop-blur-sm">
-              SURAKSHA · {t('hero_simulated_tag')}
             </span>
           </div>
 
