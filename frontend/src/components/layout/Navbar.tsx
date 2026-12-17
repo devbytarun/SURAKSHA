@@ -30,10 +30,12 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [intakeMenuOpen, setIntakeMenuOpen] = useState(false);
+  const [operationsMenuOpen, setOperationsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [storeTick, setStoreTick] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const intakeMenuRef = useRef<HTMLDivElement>(null);
+  const operationsMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => subscribeStoreUpdates(() => setStoreTick((t) => t + 1)), []);
 
@@ -60,6 +62,7 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
     setRoleSwitcherOpen(false);
     setIntakeMenuOpen(false);
+    setOperationsMenuOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -76,6 +79,9 @@ export const Navbar: React.FC = () => {
       }
       if (intakeMenuRef.current && !intakeMenuRef.current.contains(e.target as Node)) {
         setIntakeMenuOpen(false);
+      }
+      if (operationsMenuRef.current && !operationsMenuRef.current.contains(e.target as Node)) {
+        setOperationsMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -104,6 +110,11 @@ export const Navbar: React.FC = () => {
       isActive(path)
         ? 'bg-[#1d3310] text-white'
         : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f0efe8]'
+    }`;
+
+  const navDropdownItemClass = (active: boolean) =>
+    `block px-3.5 py-2 text-[13px] transition-colors ${
+      active ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold' : 'text-[#363c34] hover:bg-[#f6f5f0]'
     }`;
 
   return (
@@ -144,17 +155,49 @@ export const Navbar: React.FC = () => {
             <Link to="/ngo" className={navLinkClass('/ngo')}>
               NGO Ops
             </Link>
-            <Link to="/csr" className={navLinkClass('/csr')}>
-              CSR Impact
-            </Link>
-            <Link to="/command" className={navLinkClass('/command')}>
-              Command
-            </Link>
-            {(!profile || canViewCases) && (
-              <Link to="/cases" className={navLinkClass('/cases')}>
-                Cases
-              </Link>
-            )}
+            <div className="relative" ref={operationsMenuRef}>
+              <button
+                type="button"
+                onClick={() => setOperationsMenuOpen(!operationsMenuOpen)}
+                className={`whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
+                  isActive('/csr') || isActive('/command') || isActive('/cases')
+                    ? 'bg-[#1d3310] text-white'
+                    : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f0efe8]'
+                }`}
+                aria-expanded={operationsMenuOpen}
+              >
+                <span>Operations</span>
+                <ChevronDown className="w-3 h-3 opacity-70" aria-hidden="true" />
+              </button>
+
+              {operationsMenuOpen && (
+                <div className="absolute left-0 mt-2 w-44 rounded-xl shadow-dropdown py-1.5 z-50 border border-[#dadcd2] bg-white text-[#141814]">
+                  <Link
+                    to="/csr"
+                    onClick={() => setOperationsMenuOpen(false)}
+                    className={navDropdownItemClass(isActive('/csr'))}
+                  >
+                    CSR Impact
+                  </Link>
+                  <Link
+                    to="/command"
+                    onClick={() => setOperationsMenuOpen(false)}
+                    className={navDropdownItemClass(isActive('/command'))}
+                  >
+                    Command
+                  </Link>
+                  {(!profile || canViewCases) && (
+                    <Link
+                      to="/cases"
+                      onClick={() => setOperationsMenuOpen(false)}
+                      className={navDropdownItemClass(isActive('/cases'))}
+                    >
+                      Cases
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Case Intake & Verification Audit Dropdown when logged into operational/family roles */}
             {profile && (canReportMissing || canReportFound || canReportHospital || canVoice || canReview || canDossier) && (
