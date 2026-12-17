@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Lock, FileCheck2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { listDisasters } from '../services/disasterService.ts';
-import { getCsrImpactSummaries } from '../services/csrService.ts';
+import { getHydratedCsrImpact } from '../services/backendSync.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import { Badge } from '../components/ui/Badge.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { LiveActivityStrip } from '../components/ecosystem/LiveActivityStrip.tsx';
@@ -12,15 +13,24 @@ export const CsrImpactPage: React.FC = () => {
   const { profile, switchDemoRole } = useAuth();
   const [disasterFilter, setDisasterFilter] = useState('ALL');
   const [periodFilter, setPeriodFilter] = useState('ALL');
+  const [storeTick, setStoreTick] = useState(0);
 
-  const disasters = useMemo(() => listDisasters(), []);
+  useEffect(() => subscribeStoreUpdates(() => setStoreTick((t) => t + 1)), []);
+
+  const disasters = useMemo(() => {
+    void storeTick;
+    return listDisasters();
+  }, [storeTick]);
+
   const summaries = useMemo(
-    () =>
-      getCsrImpactSummaries(profile, {
+    () => {
+      void storeTick;
+      return getHydratedCsrImpact(profile, {
         disasterId: disasterFilter,
         reportingPeriod: periodFilter,
-      }),
-    [profile, disasterFilter, periodFilter]
+      });
+    },
+    [profile, disasterFilter, periodFilter, storeTick]
   );
 
   const totals = useMemo(() => {
@@ -60,7 +70,7 @@ export const CsrImpactPage: React.FC = () => {
 
         <div className="flex flex-wrap gap-2.5 shrink-0">
           {profile?.role !== 'CSR' && (
-            <Button variant="brand" size="md" onClick={() => switchDemoRole('CSR')}>
+            <Button variant="brand" size="md" onClick={() => void switchDemoRole('CSR')}>
               Switch to CSR Sponsor Role
             </Button>
           )}
