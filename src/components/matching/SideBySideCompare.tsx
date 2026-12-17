@@ -31,7 +31,7 @@ export const SideBySideCompare: React.FC<SideBySideCompareProps> = ({
 }) => {
   const [selectedAction, setSelectedAction] = useState<'VERIFIED' | 'REJECTED' | 'MORE_INFO_NEEDED'>('VERIFIED');
   const [reason, setReason] = useState(
-    'Strong multi-attribute alignment on distinct physical scars, clothing clues, and facial identifiers. Confirmed positive match.'
+    'Strong multi-attribute alignment on distinct physical scars, clothing clues, and identifiers. Confirmed positive match.'
   );
   const [guardianProofVerified, setGuardianProofVerified] = useState(false);
 
@@ -94,207 +94,183 @@ export const SideBySideCompare: React.FC<SideBySideCompareProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-modal bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white border border-slate-200/90 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150">
-        {/* Header (Airtable dark surface) */}
-        <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+    <div
+      className="fixed inset-0 z-50 bg-[#141814]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto overscroll-contain"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="side-compare-title"
+    >
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-dropdown overflow-hidden my-auto">
+        <div className="p-5 sm:p-6 bg-[#141814] text-white flex items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-orange-400">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#c9d7ba]">
               <span>{sourceCase.case.case_uid} (Missing)</span>
               <span>↔</span>
               <span>{candidateCase.case.case_uid} (Found)</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+            <h2 id="side-compare-title" className="text-xl sm:text-2xl font-medium text-white mt-1">
               Side-by-Side Verification Audit
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+            aria-label="Close comparison dialog"
+            className="p-2 text-white/75 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content Scrollable Area */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
-          {/* Match Score Banner */}
-          <div className="p-5 bg-slate-50/80 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-6">
+          <div className="p-4 sm:p-5 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+              <div className="text-xs font-semibold text-[#141814]">
                 Algorithmic Confidence Assessment
               </div>
-              <p className="text-xs text-slate-600 mt-1">
-                {matchResult.explanation}
-              </p>
+              <p className="text-xs text-[#646a63] mt-1">{matchResult.explanation}</p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <Badge
-                variant={matchResult.confidenceTier === 'HIGH' ? 'verified' : matchResult.confidenceTier === 'MEDIUM' ? 'pending' : 'shade'}
+                variant={
+                  matchResult.confidenceTier === 'HIGH'
+                    ? 'verified'
+                    : matchResult.confidenceTier === 'MEDIUM'
+                    ? 'pending'
+                    : 'shade'
+                }
                 size="sm"
               >
-                {matchResult.confidenceTier} CONFIDENCE
+                {matchResult.confidenceTier} Confidence
               </Badge>
               <div className="text-right">
-                <div className="text-2xl font-bold text-slate-900 font-mono">
-                  {matchResult.score}%
-                </div>
-                <div className="text-[10px] uppercase font-semibold text-slate-400">Confidence Score</div>
+                <div className="text-2xl font-medium text-[#141814] tabular-nums">{matchResult.score}%</div>
+                <div className="text-[11px] text-[#646a63]">Score</div>
               </div>
             </div>
           </div>
 
-          {/* Child Safeguard Banner (if minor detected) */}
           {isMinor && (
-            <div className="p-4 rounded-xl bg-rose-50/80 border border-rose-200 text-xs text-rose-900 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-rose-800">
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>ANTI-TRAFFICKING CHILD SAFEGUARD ENGAGED (MINOR UNDER 18)</span>
+            <div className="p-4 rounded-xl bg-[#fdf0f0] border border-[#ebc2c2] text-xs text-[#a32424] space-y-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Anti-Trafficking Child Safeguard Engaged (Minor Under 18)</span>
               </div>
-              <p className="leading-relaxed text-rose-700">
-                National SOP mandates that unaccompanied minors cannot be discharged without verified government identification of the claimant guardian and anti-trafficking clearance.
+              <p className="leading-relaxed text-[#7c1b1b]">
+                National SOP requires verified government ID of the claimant guardian and dual-officer clearance before any minor handover.
               </p>
-              <label className="flex items-center gap-2 font-semibold pt-1 cursor-pointer select-none text-rose-900">
+              <label className="flex items-center gap-2 font-medium pt-1 cursor-pointer select-none text-[#141814]">
                 <input
                   type="checkbox"
                   checked={guardianProofVerified}
                   onChange={(e) => setGuardianProofVerified(e.target.checked)}
-                  className="rounded border-rose-300 text-rose-600 focus:ring-rose-500"
+                  className="rounded border-[#ebc2c2] accent-[#2d3f18]"
                 />
-                <span>I confirm that valid guardian identity proof and biometric/photo alignment have been audited.</span>
+                <span>I confirm guardian identity proof and photo alignment have been audited.</span>
               </label>
             </div>
           )}
 
-          {/* Comparison Table */}
-          <div className="border border-slate-200/90 rounded-xl overflow-hidden shadow-xs">
+          <div className="border border-[#e4e6e2] rounded-xl overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-[#f6f7f5] text-[#646a63] font-medium border-b border-[#e4e6e2]">
                 <tr>
                   <th className="p-3.5 w-1/4">Attribute</th>
-                  <th className="p-3.5 w-[37.5%] border-l border-r border-slate-200 bg-orange-50/40 text-slate-900 font-bold">
-                    Family Missing Report ({sourceCase.case.case_uid})
+                  <th className="p-3.5 w-[37.5%] border-l border-r border-[#e4e6e2] text-[#141814]">
+                    Family Report ({sourceCase.case.case_uid})
                   </th>
-                  <th className="p-3.5 w-[37.5%] bg-slate-50 text-slate-900 font-bold">
-                    Rescue Intake Report ({candidateCase.case.case_uid})
+                  <th className="p-3.5 w-[37.5%] text-[#141814]">
+                    Rescue Intake ({candidateCase.case.case_uid})
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e4e6e2]">
                 {rows.map((r) => (
-                  <tr
-                    key={r.label}
-                    className={r.highlight ? 'bg-orange-50/30 font-medium' : 'hover:bg-slate-50/60 transition-colors'}
-                  >
-                    <td className="p-3.5 font-bold text-slate-900">
-                      {r.label}
-                      {r.highlight && (
-                        <span className="block text-[10px] text-orange-600 font-semibold">
-                          ★ High Weight Feature
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3.5 text-slate-800 border-l border-r border-slate-200">
-                      {r.source}
-                    </td>
-                    <td className="p-3.5 text-slate-800">
-                      {r.candidate}
-                    </td>
+                  <tr key={r.label} className={r.highlight ? 'bg-[#eef3e8]' : ''}>
+                    <td className="p-3.5 font-medium text-[#141814]">{r.label}</td>
+                    <td className="p-3.5 text-[#3f453f] border-l border-r border-[#e4e6e2]">{r.source}</td>
+                    <td className="p-3.5 text-[#3f453f]">{r.candidate}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          {/* Reviewer Action Box */}
-          <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <FileCheck className="w-4 h-4 text-orange-600" />
+          <div className="bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-[#141814] flex items-center gap-2">
+              <FileCheck className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
               Coordinator Verification Decision
             </h3>
 
-            {/* Action Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => setSelectedAction('VERIFIED')}
-                className={`p-3.5 rounded-xl border text-left transition-colors flex items-center justify-between ${
-                  selectedAction === 'VERIFIED'
-                    ? 'bg-slate-900 text-white border-slate-900 font-semibold shadow-sm'
-                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-              >
-                <div>
-                  <div className="text-xs font-bold">VERIFY MATCH</div>
-                  <div className={`text-[10px] ${selectedAction === 'VERIFIED' ? 'text-white/70' : 'text-slate-400'}`}>
-                    Confirmed positive reunion
-                  </div>
-                </div>
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedAction('REJECTED')}
-                className={`p-3.5 rounded-xl border text-left transition-colors flex items-center justify-between ${
-                  selectedAction === 'REJECTED'
-                    ? 'bg-rose-700 text-white border-rose-700 font-semibold shadow-sm'
-                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-              >
-                <div>
-                  <div className="text-xs font-bold">REJECT MATCH</div>
-                  <div className={`text-[10px] ${selectedAction === 'REJECTED' ? 'text-white/70' : 'text-slate-400'}`}>
-                    False positive candidate
-                  </div>
-                </div>
-                <XCircle className="w-4 h-4 shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedAction('MORE_INFO_NEEDED')}
-                className={`p-3.5 rounded-xl border text-left transition-colors flex items-center justify-between ${
-                  selectedAction === 'MORE_INFO_NEEDED'
-                    ? 'bg-amber-600 text-white border-amber-600 font-semibold shadow-sm'
-                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-              >
-                <div>
-                  <div className="text-xs font-bold">REQUEST MORE INFO</div>
-                  <div className={`text-[10px] ${selectedAction === 'MORE_INFO_NEEDED' ? 'text-white/80' : 'text-slate-400'}`}>
-                    Require shelter photo/call
-                  </div>
-                </div>
-                <HelpCircle className="w-4 h-4 shrink-0" />
-              </button>
+              {[
+                {
+                  id: 'VERIFIED' as const,
+                  title: 'Verify Match',
+                  sub: 'Confirmed positive reunion',
+                  icon: CheckCircle2,
+                  activeClass: 'bg-[#2d3f18] text-white border-[#2d3f18]',
+                },
+                {
+                  id: 'REJECTED' as const,
+                  title: 'Reject Match',
+                  sub: 'False positive candidate',
+                  icon: XCircle,
+                  activeClass: 'bg-[#a32424] text-white border-[#a32424]',
+                },
+                {
+                  id: 'MORE_INFO_NEEDED' as const,
+                  title: 'Request Info',
+                  sub: 'Require shelter photo/call',
+                  icon: HelpCircle,
+                  activeClass: 'bg-[#855200] text-white border-[#855200]',
+                },
+              ].map((opt) => {
+                const Icon = opt.icon;
+                const active = selectedAction === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSelectedAction(opt.id)}
+                    aria-pressed={active}
+                    className={`p-3.5 rounded-xl border text-left transition-colors flex items-center justify-between ${
+                      active
+                        ? opt.activeClass
+                        : 'bg-white hover:bg-[#eceeed] border-[#e4e6e2] text-[#141814]'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs font-semibold">{opt.title}</div>
+                      <div className={`text-[11px] ${active ? 'text-white/80' : 'text-[#646a63]'}`}>
+                        {opt.sub}
+                      </div>
+                    </div>
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Audit Notes */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                Evidentiary Audit Justification <span className="text-orange-600">*</span>
+              <label htmlFor="audit-reason" className="block text-xs font-medium text-[#3f453f]">
+                Evidentiary Audit Justification
               </label>
               <textarea
+                id="audit-reason"
                 rows={2}
                 required
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Explain the evidentiary justification for this verification decision..."
-                className="w-full px-3.5 py-2.5 text-xs text-slate-900 border border-slate-200 rounded-xl outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 bg-white transition-all"
+                placeholder="Explain the evidentiary justification for this decision…"
+                className="w-full px-3.5 py-2.5 text-xs text-[#141814] border border-[#e4e6e2] rounded-xl bg-white"
               />
             </div>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-4 bg-white border-t border-slate-200/90 flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={onClose}
-          >
+        <div className="p-4 bg-white border-t border-[#e4e6e2] flex items-center justify-end gap-3">
+          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
             Cancel
           </Button>
           <Button
@@ -304,7 +280,6 @@ export const SideBySideCompare: React.FC<SideBySideCompareProps> = ({
             disabled={isMinor && selectedAction === 'VERIFIED' && !guardianProofVerified}
             onClick={() => onConfirmAction(selectedAction, reason)}
             leftIcon={<ShieldCheck className="w-4 h-4" />}
-            className="shadow-sm"
           >
             Confirm Decision in Audit Log
           </Button>

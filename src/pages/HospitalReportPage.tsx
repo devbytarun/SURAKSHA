@@ -17,7 +17,7 @@ import { DemoAutoFillBar } from '../components/forms/DemoAutoFillBar.tsx';
 import { DEMO_PRESETS, DemoPresetKey } from '../data/demoPresets.ts';
 
 const HOSPITAL_STEPS: FormStep[] = [
-  { id: 'triage', title: 'Hospital Referral & Triage', subtitle: 'Link existing Milan UID or register new clinical patient' },
+  { id: 'triage', title: 'Hospital Referral & Triage', subtitle: 'Link existing Suraksha UID or register new clinical patient' },
   { id: 'clinical', title: 'Medical & Anatomical Observations', subtitle: 'Blood group, trauma marks, scars and clinical status' },
   { id: 'review', title: 'Review & Medical Privacy Lock', subtitle: 'Confirm clinical intake under HIPAA / Disaster Medical Privacy' },
 ];
@@ -158,28 +158,28 @@ export const HospitalReportPage: React.FC = () => {
 
   if (submittedUid) {
     return (
-      <div className="max-w-2xl mx-auto my-8 bg-white border border-slate-200/90 rounded-2xl p-8 shadow-card text-center space-y-6 font-body">
-        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto border border-emerald-200 shadow-sm">
-          <CheckCircle2 className="w-8 h-8" />
+      <div className="max-w-2xl mx-auto my-8 bg-white border border-[#e4e6e2] rounded-2xl p-8 shadow-card text-center space-y-6 font-body">
+        <div className="w-14 h-14 bg-[#eef6f0] text-[#1d5e2c] rounded-2xl flex items-center justify-center mx-auto border border-[#c3dfc9]">
+          <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
         </div>
 
         <div>
-          <span className="inline-flex items-center text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-200">
+          <span className="inline-flex items-center text-xs font-medium text-[#1d5e2c] bg-[#eef6f0] px-3 py-1 rounded-full border border-[#c3dfc9]">
             Clinical Patient Registered
           </span>
-          <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight mt-3">
+          <h2 className="font-display text-2xl font-medium text-[#141814] tracking-[-0.02em] mt-3">
             Hospital Case Synchronized
           </h2>
-          <p className="text-xs text-slate-600 mt-1">
+          <p className="text-xs text-[#646a63] mt-1">
             Patient record created with privacy protection for clinical diagnostics.
           </p>
         </div>
 
-        <div className="p-6 bg-slate-900 text-white rounded-xl shadow-sm max-w-sm mx-auto space-y-1 border border-slate-800">
-          <div className="text-[10px] font-mono font-semibold text-slate-400 uppercase tracking-widest">
+        <div className="p-6 bg-[#141814] text-white rounded-xl max-w-sm mx-auto space-y-1">
+          <div className="text-xs text-white/70">
             Case Clinical UID
           </div>
-          <div className="text-3xl font-mono font-bold tracking-wider text-orange-400">
+          <div className="text-3xl font-mono font-semibold tracking-wider text-[#c9d7ba] tabular-nums">
             {submittedUid}
           </div>
         </div>
@@ -259,17 +259,17 @@ export const HospitalReportPage: React.FC = () => {
       {/* STEP 1: Referral & Triage */}
       {currentStep === 0 && (
         <div className="space-y-4">
-          <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-slate-700 font-medium">
-              Did patient arrive with an existing Milan UID (from NGO or Army referral)?
+          <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-[#3f453f] font-medium">
+              Did patient arrive with an existing Suraksha UID (from NGO or Army referral)?
             </div>
             <button
               type="button"
               onClick={() => setHasExistingUid(!hasExistingUid)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 ${
+              className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
                 hasExistingUid
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shadow-sm'
+                  ? 'bg-[#2d3f18] text-white'
+                  : 'bg-white text-[#3f453f] border border-[#e4e6e2] hover:bg-[#eceeed]'
               }`}
             >
               {hasExistingUid ? 'Yes, Link UID' : 'No, New Case'}
@@ -278,15 +278,16 @@ export const HospitalReportPage: React.FC = () => {
 
           {hasExistingUid && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Existing Milan UID
+              <label htmlFor="existing-uid" className="block text-xs font-medium text-[#3f453f] mb-1">
+                Existing Suraksha UID
               </label>
               <input
+                id="existing-uid"
                 type="text"
                 value={existingUid}
                 onChange={(e) => setExistingUid(e.target.value)}
-                placeholder="e.g. MILAN-2026-094"
-                className="w-full px-3.5 py-2 text-sm font-mono border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500"
+                placeholder="SURAKSHA-2026-094…"
+                className="w-full px-3.5 py-2 text-sm font-mono border border-[#e4e6e2] rounded-lg"
               />
             </div>
           )}
@@ -448,8 +449,8 @@ export const HospitalReportPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-900 flex items-start gap-2.5">
-            <Lock className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+          <div className="p-4 bg-[#eef4fb] border border-[#c3d6ec] rounded-xl text-xs text-[#1c4f82] flex items-start gap-2.5">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <strong>Role-Based Privacy:</strong> Clinical findings are secured under role-based authorization. Only Hospital and Reviewer/Admin accounts can inspect medical data.
             </div>

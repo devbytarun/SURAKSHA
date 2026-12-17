@@ -11,43 +11,43 @@ export interface DemoUser {
 
 export const DEMO_USERS: Record<UserRole, DemoUser> = {
   FAMILY: {
-    email: 'family@milan.demo',
+    email: 'family@suraksha.demo',
     role: 'FAMILY',
     fullName: 'Anita Sharma',
     orgName: 'Independent Citizen',
   },
   NGO: {
-    email: 'ngo@milan.demo',
+    email: 'ngo@suraksha.demo',
     role: 'NGO',
     fullName: 'Rajesh Verma',
     orgName: 'Disaster Relief Alliance (NGO)',
   },
   ARMY_RESCUE: {
-    email: 'army@milan.demo',
+    email: 'army@suraksha.demo',
     role: 'ARMY_RESCUE',
     fullName: 'Major Vikram Rathore',
     orgName: 'NDRF Rescue Unit 8',
   },
   HOSPITAL: {
-    email: 'hospital@milan.demo',
+    email: 'hospital@suraksha.demo',
     role: 'HOSPITAL',
     fullName: 'Dr. Sunita Patel',
     orgName: 'Central Trauma Hospital',
   },
   REVIEWER: {
-    email: 'reviewer@milan.demo',
+    email: 'reviewer@suraksha.demo',
     role: 'REVIEWER',
     fullName: 'Kavita Nair',
     orgName: 'Disaster Coordination Cell',
   },
   ADMIN: {
-    email: 'admin@milan.demo',
+    email: 'admin@suraksha.demo',
     role: 'ADMIN',
     fullName: 'System Administrator',
-    orgName: 'MILAN HQ Command',
+    orgName: 'Suraksha HQ Command',
   },
   VOLUNTEER: {
-    email: 'volunteer@milan.demo',
+    email: 'volunteer@suraksha.demo',
     role: 'VOLUNTEER',
     fullName: 'Rohan Mehra',
     orgName: 'Community Volunteer Corps',
@@ -73,7 +73,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY = 'milan_active_profile';
+const LOCAL_STORAGE_KEY = 'suraksha_active_profile';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [profile, setProfile] = useState<Profile | null>(null);

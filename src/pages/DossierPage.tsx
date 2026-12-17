@@ -27,10 +27,9 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { hasPermission } from '../lib/permissions.ts';
 import { AccessDenied } from './AccessDenied.tsx';
 
-// Clean radial score gauge for Airtable / Editorial design
-const ScoreGauge: React.FC<{ score: number; size?: number }> = ({ score, size = 140 }) => {
+const ScoreGauge: React.FC<{ score: number; size?: number }> = ({ score, size = 136 }) => {
   const [animatedScore, setAnimatedScore] = useState(0);
-  const radius = (size - 18) / 2;
+  const radius = (size - 16) / 2;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (circumference * animatedScore) / 100;
 
@@ -39,20 +38,12 @@ const ScoreGauge: React.FC<{ score: number; size?: number }> = ({ score, size = 
     return () => clearTimeout(timer);
   }, [score]);
 
-  const color =
-    score >= 75 ? '#059669' : score >= 50 ? '#d97706' : '#dc2626';
+  const color = score >= 75 ? '#2d3f18' : score >= 50 ? '#855200' : '#a32424';
 
   return (
     <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#f1f5f9"
-          strokeWidth="7"
-        />
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#eceeed" strokeWidth="7" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -63,116 +54,119 @@ const ScoreGauge: React.FC<{ score: number; size?: number }> = ({ score, size = 
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
-          style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1)' }}
+          style={{ transition: 'stroke-dashoffset 800ms var(--ease-out)' }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold tracking-tight text-slate-900">{animatedScore}</span>
-        <span className="text-[10px] font-mono font-semibold text-slate-400 uppercase tracking-wider">/ 100</span>
+        <span className="text-3xl font-medium text-[#141814] tabular-nums">{animatedScore}</span>
+        <span className="text-[11px] text-[#646a63]">/ 100</span>
       </div>
     </div>
   );
 };
 
-// Evidence bar chart row in clean editorial styling
 const EvidenceBar: React.FC<{ field: FieldComparison }> = ({ field }) => {
   const pct = Math.round(field.score * 100);
   const barColor =
-    field.status === 'match' ? 'bg-emerald-600' :
-    field.status === 'partial' ? 'bg-amber-500' :
-    field.status === 'mismatch' ? 'bg-rose-600' : 'bg-slate-400';
+    field.status === 'match'
+      ? 'bg-[#2d3f18]'
+      : field.status === 'partial'
+      ? 'bg-[#855200]'
+      : field.status === 'mismatch'
+      ? 'bg-[#a32424]'
+      : 'bg-[#8d938b]';
   const textColor =
-    field.status === 'match' ? 'text-emerald-700' :
-    field.status === 'partial' ? 'text-amber-700' :
-    field.status === 'mismatch' ? 'text-rose-700' : 'text-slate-500';
+    field.status === 'match'
+      ? 'text-[#1d5e2c]'
+      : field.status === 'partial'
+      ? 'text-[#855200]'
+      : field.status === 'mismatch'
+      ? 'text-[#a32424]'
+      : 'text-[#646a63]';
   const StatusIcon =
-    field.status === 'match' ? CheckCircle2 :
-    field.status === 'partial' ? AlertTriangle :
-    field.status === 'mismatch' ? XCircle : HelpCircle;
+    field.status === 'match'
+      ? CheckCircle2
+      : field.status === 'partial'
+      ? AlertTriangle
+      : field.status === 'mismatch'
+      ? XCircle
+      : HelpCircle;
 
   return (
-    <div className="p-3.5 hover:bg-slate-50/80 rounded-xl transition-colors border-b border-slate-100 last:border-b-0 space-y-1.5">
+    <div className="p-3.5 rounded-xl border-b border-[#e4e6e2] last:border-b-0 space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
-          <StatusIcon className={`w-3.5 h-3.5 ${textColor} shrink-0`} />
-          <span className="font-mono text-xs font-semibold text-slate-800 uppercase tracking-wide">
+          <StatusIcon className={`w-3.5 h-3.5 ${textColor} shrink-0`} aria-hidden="true" />
+          <span className="font-medium text-[#141814] capitalize">
             {field.field.replace(/_/g, ' ')}
           </span>
         </div>
-        <span className={`font-mono text-xs font-bold ${textColor}`}>{pct}%</span>
+        <span className={`font-mono text-xs font-semibold tabular-nums ${textColor}`}>{pct}%</span>
       </div>
-      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div
-          className={`h-full rounded-full ${barColor} transition-all duration-1000 ease-out`}
-          style={{ width: `${pct}%` }}
-        />
+      <div className="h-2 bg-[#f6f7f5] rounded-full overflow-hidden border border-[#e4e6e2]">
+        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
       </div>
       {(field.sourceValue || field.candidateValue) && (
-        <div className="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
-          <span className="truncate max-w-[48%]">
-            <span className="text-slate-400 font-mono text-[10px] uppercase">Source:</span> {field.sourceValue || '—'}
-          </span>
-          <span className="truncate max-w-[48%] text-right">
-            <span className="text-slate-400 font-mono text-[10px] uppercase">Candidate:</span> {field.candidateValue || '—'}
-          </span>
+        <div className="flex items-center justify-between text-[11px] text-[#646a63] pt-0.5 gap-3">
+          <span className="truncate max-w-[48%]">Source: {field.sourceValue || '—'}</span>
+          <span className="truncate max-w-[48%] text-right">Candidate: {field.candidateValue || '—'}</span>
         </div>
       )}
     </div>
   );
 };
 
-// Discrepancy alert card in clean editorial styling
 const AlertCard: React.FC<{ alert: DiscrepancyAlert }> = ({ alert }) => {
   const isCritical = alert.severity === 'CRITICAL_CONFLICT';
   const isGap = alert.severity === 'DATA_GAP';
 
   return (
     <div
-      className={`p-4 rounded-xl border transition-colors ${
+      className={`p-4 rounded-xl border ${
         isCritical
-          ? 'bg-rose-50/70 border-rose-200'
+          ? 'bg-[#fdf0f0] border-[#ebc2c2]'
           : isGap
-          ? 'bg-slate-50/80 border-slate-200/90'
-          : 'bg-amber-50/70 border-amber-200'
+          ? 'bg-[#f6f7f5] border-[#e4e6e2]'
+          : 'bg-[#fdf6e7] border-[#ebd4a4]'
       }`}
     >
       <div className="flex items-start gap-3">
-        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-          isCritical ? 'bg-rose-100 text-rose-700' : isGap ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-700'
-        }`}>
+        <div
+          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+            isCritical
+              ? 'bg-white text-[#a32424] border border-[#ebc2c2]'
+              : isGap
+              ? 'bg-white text-[#646a63] border border-[#e4e6e2]'
+              : 'bg-white text-[#855200] border border-[#ebd4a4]'
+          }`}
+        >
           {isCritical ? (
-            <AlertOctagon className="w-4 h-4" />
+            <AlertOctagon className="w-4 h-4" aria-hidden="true" />
           ) : isGap ? (
-            <HelpCircle className="w-4 h-4" />
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
           ) : (
-            <AlertTriangle className="w-4 h-4" />
+            <AlertTriangle className="w-4 h-4" aria-hidden="true" />
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-              isCritical ? 'bg-rose-100 text-rose-800' :
-              isGap ? 'bg-slate-200 text-slate-700' :
-              'bg-amber-100 text-amber-800'
-            }`}>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <Badge variant={isCritical ? 'critical' : isGap ? 'shade' : 'pending'} size="sm">
               {alert.severity.replace(/_/g, ' ')}
-            </span>
-            <span className="text-[10px] font-mono text-slate-400 uppercase">{alert.field}</span>
+            </Badge>
+            <span className="text-[11px] text-[#646a63]">{alert.field}</span>
           </div>
-          <h4 className="text-sm font-semibold text-slate-900">{alert.title}</h4>
-          <p className="text-xs text-slate-600 mt-1 leading-relaxed">{alert.description}</p>
+          <h4 className="text-sm font-medium text-[#141814]">{alert.title}</h4>
+          <p className="text-xs text-[#3f453f] mt-1 leading-relaxed">{alert.description}</p>
           {(alert.sourceValue || alert.candidateValue) && (
             <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
               {alert.sourceValue && (
-                <span className="text-[11px] bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-700 shadow-xs">
-                  <span className="text-slate-400 font-mono text-[10px] uppercase">Source:</span>{' '}
-                  <strong className="text-slate-900 font-medium">{alert.sourceValue}</strong>
+                <span className="text-[11px] bg-white px-2 py-0.5 rounded-md border border-[#e4e6e2] text-[#3f453f]">
+                  Source: <strong className="text-[#141814] font-medium">{alert.sourceValue}</strong>
                 </span>
               )}
               {alert.candidateValue && (
-                <span className="text-[11px] bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-700 shadow-xs">
-                  <span className="text-slate-400 font-mono text-[10px] uppercase">Candidate:</span>{' '}
-                  <strong className="text-slate-900 font-medium">{alert.candidateValue}</strong>
+                <span className="text-[11px] bg-white px-2 py-0.5 rounded-md border border-[#e4e6e2] text-[#3f453f]">
+                  Candidate: <strong className="text-[#141814] font-medium">{alert.candidateValue}</strong>
                 </span>
               )}
             </div>
@@ -190,11 +184,13 @@ export const DossierPage: React.FC = () => {
   const [showRawDossier, setShowRawDossier] = useState(false);
 
   useEffect(() => {
-    if (!sourceId || !candidateId) return;
-
     const allCases = getLocalCases();
-    const sourceCase = allCases.find((c) => c.case.id === sourceId);
-    const candidateCase = allCases.find((c) => c.case.id === candidateId);
+    const sourceCase = sourceId
+      ? allCases.find((c) => c.case.id === sourceId)
+      : allCases.find((c) => c.case.case_type === 'MISSING' && c.case.status === 'POSSIBLE_MATCH');
+    const candidateCase = candidateId
+      ? allCases.find((c) => c.case.id === candidateId)
+      : allCases.find((c) => c.case.case_type === 'FOUND' && c.case.status === 'POSSIBLE_MATCH');
 
     if (!sourceCase || !candidateCase) return;
 
@@ -239,62 +235,11 @@ export const DossierPage: React.FC = () => {
     setDossier(generatedDossier);
   }, [sourceId, candidateId]);
 
-  // Demo fallback if no route params provided
-  useEffect(() => {
-    if (sourceId && candidateId) return;
-
-    const allCases = getLocalCases();
-    const missing = allCases.find((c) => c.case.case_type === 'MISSING' && c.case.status === 'POSSIBLE_MATCH');
-    const found = allCases.find((c) => c.case.case_type === 'FOUND' && c.case.status === 'POSSIBLE_MATCH');
-
-    if (!missing || !found) return;
-
-    const candidateRow: CandidateRow = {
-      report_id: found.report.id,
-      case_id: found.case.id,
-      case_uid: found.case.case_uid,
-      case_type: found.case.case_type,
-      found_location: found.report.found_location,
-      full_name: found.attributes.full_name,
-      alternative_names: found.attributes.alternative_names,
-      age: found.attributes.age,
-      approximate_age: found.attributes.approximate_age,
-      gender: found.attributes.gender,
-      blood_group: found.attributes.blood_group,
-      height_cm: found.attributes.height_cm,
-      weight_kg: found.attributes.weight_kg,
-      build: found.attributes.build,
-      hair_description: found.attributes.hair_description,
-      hair_colour: found.attributes.hair_colour,
-      eye_colour: found.attributes.eye_colour,
-      skin_description: found.attributes.skin_description,
-      birthmarks: found.attributes.birthmarks,
-      scars: found.attributes.scars,
-      tattoos: found.attributes.tattoos,
-      anatomical_features: found.attributes.anatomical_features,
-      clothing: found.attributes.clothing,
-      footwear: found.attributes.footwear,
-      accessories: found.attributes.accessories,
-      belongings: found.attributes.belongings,
-      identifying_clue: found.attributes.identifying_clue,
-      condition_status: found.attributes.condition_status,
-    };
-
-    const matchResult = scoreCandidate(missing.attributes, candidateRow, missing.report.found_location);
-    const generatedDossier = generateVerificationDossier(
-      matchResult,
-      missing.case.case_uid || missing.case.id,
-      found.case.case_uid || found.case.id
-    );
-
-    setDossier(generatedDossier);
-  }, [sourceId, candidateId]);
-
   if (!hasPermission(profile?.role, 'VIEW_FORENSIC_DOSSIER')) {
     return (
       <AccessDenied
         moduleName="Forensic Verification Dossier"
-        reason="Forensic similarity dossiers and algorithmic matrices are strictly restricted to humanitarian verification reviewers and system administrators."
+        reason="Forensic similarity dossiers and algorithmic matrices are restricted to verification reviewers and system administrators."
       />
     );
   }
@@ -303,8 +248,10 @@ export const DossierPage: React.FC = () => {
     if (!dossier) return;
     const w = window.open('', '_blank');
     if (!w) return;
-    w.document.write(`<pre style="font-family:monospace;font-size:12px;white-space:pre-wrap;max-width:800px;margin:40px auto;">${dossier.officialDossierText}</pre>`);
-    w.document.title = 'MILAN Verification Dossier';
+    w.document.write(
+      `<pre style="font-family:monospace;font-size:12px;white-space:pre-wrap;max-width:800px;margin:40px auto;">${dossier.officialDossierText}</pre>`
+    );
+    w.document.title = 'Suraksha Verification Dossier';
     w.document.close();
     w.print();
   };
@@ -315,7 +262,7 @@ export const DossierPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `MILAN_Dossier_${new Date().toISOString().slice(0, 10)}.txt`;
+    a.download = `Suraksha_Dossier_${new Date().toISOString().slice(0, 10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -323,11 +270,11 @@ export const DossierPage: React.FC = () => {
   if (!dossier) {
     return (
       <div className="max-w-3xl mx-auto py-16 text-center space-y-4">
-        <div className="w-16 h-16 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center mx-auto">
-          <ShieldCheck className="w-8 h-8 text-slate-400" />
+        <div className="w-14 h-14 bg-[#f6f7f5] border border-[#e4e6e2] rounded-2xl flex items-center justify-center mx-auto">
+          <ShieldCheck className="w-7 h-7 text-[#2d3f18]" aria-hidden="true" />
         </div>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900">Generating Forensic Dossier...</h2>
-        <p className="text-sm text-slate-600">Retrieving case records and calculating attribute matrix.</p>
+        <h2 className="text-xl font-medium text-[#141814]">Generating Forensic Dossier…</h2>
+        <p className="text-sm text-[#646a63]">Retrieving case records and calculating attribute matrix.</p>
       </div>
     );
   }
@@ -335,29 +282,26 @@ export const DossierPage: React.FC = () => {
   const recConfig =
     dossier.recommendation === 'APPROVE_RECOMMENDED'
       ? {
-          bg: 'bg-emerald-50/80',
-          border: 'border-emerald-200',
-          text: 'text-emerald-900',
-          badgeText: 'RECOMMENDED FOR APPROVAL',
+          bg: 'bg-[#eef6f0]',
+          border: 'border-[#c3dfc9]',
+          text: 'text-[#1d5e2c]',
+          badgeText: 'Recommended for Approval',
           icon: CheckCircle2,
-          iconColor: 'text-emerald-600',
         }
       : dossier.recommendation === 'REJECT_RECOMMENDED'
       ? {
-          bg: 'bg-rose-50/80',
-          border: 'border-rose-200',
-          text: 'text-rose-900',
-          badgeText: 'REJECT RECOMMENDED',
+          bg: 'bg-[#fdf0f0]',
+          border: 'border-[#ebc2c2]',
+          text: 'text-[#a32424]',
+          badgeText: 'Reject Recommended',
           icon: XCircle,
-          iconColor: 'text-rose-600',
         }
       : {
-          bg: 'bg-amber-50/80',
-          border: 'border-amber-200',
-          text: 'text-amber-900',
-          badgeText: 'MANUAL REVIEW REQUIRED',
+          bg: 'bg-[#fdf6e7]',
+          border: 'border-[#ebd4a4]',
+          text: 'text-[#855200]',
+          badgeText: 'Manual Review Required',
           icon: Clock,
-          iconColor: 'text-amber-600',
         };
 
   const RecIcon = recConfig.icon;
@@ -366,105 +310,82 @@ export const DossierPage: React.FC = () => {
   const gapCount = dossier.discrepancyAlerts.filter((a) => a.severity === 'DATA_GAP').length;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-12 text-slate-700">
-      {/* Top Breadcrumb Navigation */}
-      <div className="flex items-center justify-between">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12 text-[#3f453f] font-body">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/review"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#646a63] hover:text-[#141814]"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Back to Match Review Queue</span>
         </Link>
-        <div className="text-xs font-mono text-slate-400">
-          CASE ID: <strong className="text-slate-900">{dossier.sourceCaseId}</strong> ⟷ <strong className="text-slate-900">{dossier.candidateCaseId}</strong>
+        <div className="text-xs font-mono text-[#646a63]">
+          <strong className="text-[#141814]">{dossier.sourceCaseId}</strong> ↔{' '}
+          <strong className="text-[#141814]">{dossier.candidateCaseId}</strong>
         </div>
       </div>
 
-      {/* 01. Hero Dossier Summary Card */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#e4e6e2] gap-2">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-orange-600" />
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <ShieldCheck className="w-5 h-5 text-[#2d3f18]" aria-hidden="true" />
+            <h1 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#141814]">
               Forensic Verification Dossier
             </h1>
           </div>
           <Badge variant="shade" size="sm">
-            [SIMULATED DRILL / DEMO DATA]
+            Simulation Drill Data
           </Badge>
         </div>
 
         <div className="flex flex-col lg:flex-row items-center gap-8">
-          {/* Radial Score Gauge */}
           <ScoreGauge score={dossier.score} />
 
-          {/* Stats KPI Boxes */}
           <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
-            <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 text-center">
-              <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                Confidence
-              </div>
+            <div className="p-3.5 bg-[#f6f7f5] rounded-xl border border-[#e4e6e2] text-center">
+              <div className="text-[11px] text-[#646a63] mb-1">Confidence</div>
               <div
-                className={`text-lg font-bold font-mono ${
+                className={`text-lg font-medium ${
                   dossier.confidenceTier === 'HIGH'
-                    ? 'text-emerald-700'
+                    ? 'text-[#1d5e2c]'
                     : dossier.confidenceTier === 'MEDIUM'
-                    ? 'text-amber-700'
-                    : 'text-rose-700'
+                    ? 'text-[#855200]'
+                    : 'text-[#a32424]'
                 }`}
               >
                 {dossier.confidenceTier}
               </div>
             </div>
 
-            <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 text-center">
-              <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                Completeness
-              </div>
-              <div className="text-lg font-bold font-mono text-slate-900">
-                {dossier.dataCompleteness}%
-              </div>
+            <div className="p-3.5 bg-[#f6f7f5] rounded-xl border border-[#e4e6e2] text-center">
+              <div className="text-[11px] text-[#646a63] mb-1">Completeness</div>
+              <div className="text-lg font-medium text-[#141814] tabular-nums">{dossier.dataCompleteness}%</div>
             </div>
 
-            <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 text-center">
-              <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                Evidence Fields
-              </div>
-              <div className="text-lg font-bold font-mono text-slate-900">
+            <div className="p-3.5 bg-[#f6f7f5] rounded-xl border border-[#e4e6e2] text-center">
+              <div className="text-[11px] text-[#646a63] mb-1">Evidence Fields</div>
+              <div className="text-lg font-medium text-[#141814] tabular-nums">
                 {dossier.evidenceBreakdown.matched.length + dossier.evidenceBreakdown.conflicting.length}
               </div>
             </div>
 
-            <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 text-center">
-              <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">
-                Alerts
-              </div>
-              <div className="text-lg font-bold font-mono text-slate-900">
-                {dossier.discrepancyAlerts.length}
-              </div>
+            <div className="p-3.5 bg-[#f6f7f5] rounded-xl border border-[#e4e6e2] text-center">
+              <div className="text-[11px] text-[#646a63] mb-1">Alerts</div>
+              <div className="text-lg font-medium text-[#141814] tabular-nums">{dossier.discrepancyAlerts.length}</div>
             </div>
           </div>
         </div>
 
-        {/* Operational Recommendation Banner */}
         <div className={`p-4 rounded-xl border ${recConfig.bg} ${recConfig.border} flex items-start gap-3`}>
-          <RecIcon className={`w-5 h-5 ${recConfig.iconColor} shrink-0 mt-0.5`} />
+          <RecIcon className={`w-5 h-5 ${recConfig.text} shrink-0 mt-0.5`} aria-hidden="true" />
           <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <strong className={`text-sm font-semibold ${recConfig.text}`}>
-                {recConfig.badgeText}
-              </strong>
-            </div>
-            <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-              {dossier.summaryRationale}
-            </p>
+            <strong className={`text-sm font-semibold ${recConfig.text}`}>{recConfig.badgeText}</strong>
+            <p className="text-xs text-[#3f453f] mt-0.5 leading-relaxed">{dossier.summaryRationale}</p>
           </div>
         </div>
 
-        {/* Action Controls & Metadata */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-100 gap-3">
-          <div className="text-xs font-mono text-slate-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-[#e4e6e2] gap-3">
+          <div className="text-xs text-[#646a63] tabular-nums">
             Generated: {new Date(dossier.generatedAt).toLocaleString()}
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -482,7 +403,7 @@ export const DossierPage: React.FC = () => {
               size="sm"
               onClick={handleDownload}
               leftIcon={<Download className="w-3.5 h-3.5" />}
-              className="flex-1 sm:flex-none shadow-sm"
+              className="flex-1 sm:flex-none"
             >
               Download (.txt)
             </Button>
@@ -490,21 +411,19 @@ export const DossierPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 02. Evidence Breakdown Matrix */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between pb-3 border-b border-[#e4e6e2] gap-2">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-orange-600" />
-            <h2 className="text-base font-semibold text-slate-900">
-              Deterministic Evidence Matrix
-            </h2>
+            <TrendingUp className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+            <h2 className="text-base font-medium text-[#141814]">Deterministic Evidence Matrix</h2>
           </div>
-          <span className="text-xs font-mono text-slate-400">
-            {dossier.evidenceBreakdown.matched.length} matched • {dossier.evidenceBreakdown.conflicting.length} conflicting • {dossier.evidenceBreakdown.missing.length} data gaps
+          <span className="text-xs text-[#646a63] tabular-nums">
+            {dossier.evidenceBreakdown.matched.length} matched · {dossier.evidenceBreakdown.conflicting.length} conflicting ·{' '}
+            {dossier.evidenceBreakdown.missing.length} data gaps
           </span>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div>
           {[...dossier.evidenceBreakdown.matched, ...dossier.evidenceBreakdown.conflicting]
             .sort((a, b) => b.score - a.score)
             .map((field, idx) => (
@@ -512,17 +431,16 @@ export const DossierPage: React.FC = () => {
             ))}
         </div>
 
-        {/* Missing Fields Note */}
         {dossier.evidenceBreakdown.missing.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-slate-100 space-y-2">
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
-              Unavailable Fields (Normalized Weight Redistribution):
+          <div className="mt-4 pt-4 border-t border-[#e4e6e2] space-y-2">
+            <div className="text-xs font-medium text-[#646a63]">
+              Unavailable Fields (Weight Redistributed):
             </div>
             <div className="flex flex-wrap gap-1.5">
               {dossier.evidenceBreakdown.missing.map((f) => (
                 <span
                   key={f}
-                  className="text-xs font-mono px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md border border-slate-200/80"
+                  className="text-xs px-2.5 py-1 bg-[#f6f7f5] text-[#3f453f] rounded-md border border-[#e4e6e2]"
                 >
                   {f.replace(/_/g, ' ')}
                 </span>
@@ -532,32 +450,17 @@ export const DossierPage: React.FC = () => {
         )}
       </div>
 
-      {/* 03. Investigation Alerts */}
       {dossier.discrepancyAlerts.length > 0 && (
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between pb-3 border-b border-[#e4e6e2] gap-2">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-600" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Investigation Alerts & Safeguard Gates
-              </h2>
+              <AlertTriangle className="w-4 h-4 text-[#855200]" aria-hidden="true" />
+              <h2 className="text-base font-medium text-[#141814]">Investigation Alerts & Safeguard Gates</h2>
             </div>
             <div className="flex items-center gap-2">
-              {criticalCount > 0 && (
-                <span className="text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">
-                  {criticalCount} CRITICAL
-                </span>
-              )}
-              {benignCount > 0 && (
-                <span className="text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md">
-                  {benignCount} BENIGN
-                </span>
-              )}
-              {gapCount > 0 && (
-                <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-md">
-                  {gapCount} GAPS
-                </span>
-              )}
+              {criticalCount > 0 && <Badge variant="critical" size="sm">{criticalCount} Critical</Badge>}
+              {benignCount > 0 && <Badge variant="pending" size="sm">{benignCount} Benign</Badge>}
+              {gapCount > 0 && <Badge variant="shade" size="sm">{gapCount} Gaps</Badge>}
             </div>
           </div>
           <div className="space-y-3">
@@ -568,38 +471,36 @@ export const DossierPage: React.FC = () => {
         </div>
       )}
 
-      {/* 04. Official Printable Verification Certificate Preview */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
         <button
           type="button"
           onClick={() => setShowRawDossier(!showRawDossier)}
-          className="flex items-center justify-between w-full text-left transition-colors group"
+          className="flex items-center justify-between w-full text-left"
+          aria-expanded={showRawDossier}
         >
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-slate-700 group-hover:text-orange-600 transition-colors" />
-            <h3 className="text-sm font-semibold text-slate-900 group-hover:text-orange-600 transition-colors">
+            <Lock className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-[#141814]">
               Official Handover Certificate & Forensic Audit Log
             </h3>
           </div>
-          <span className="text-xs font-mono text-slate-400 flex items-center gap-1 group-hover:text-slate-600 transition-colors">
+          <span className="text-xs text-[#646a63] flex items-center gap-1">
             {showRawDossier ? (
               <>
-                Collapse <ChevronUp className="w-3.5 h-3.5" />
+                Collapse <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
               </>
             ) : (
               <>
-                Expand Raw Certificate <ChevronDown className="w-3.5 h-3.5" />
+                Expand Raw Certificate <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
               </>
             )}
           </span>
         </button>
 
         {showRawDossier && (
-          <div className="pt-2 animate-fade-in">
-            <pre className="p-4 bg-slate-900 text-slate-100 border border-slate-800 rounded-xl text-[11px] font-mono leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-auto shadow-inner">
-              {dossier.officialDossierText}
-            </pre>
-          </div>
+          <pre className="p-4 bg-[#141814] text-[#eceeed] rounded-xl text-[11px] font-mono leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-auto">
+            {dossier.officialDossierText}
+          </pre>
         )}
       </div>
     </div>

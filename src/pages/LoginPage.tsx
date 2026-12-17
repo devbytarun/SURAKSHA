@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, DEMO_USERS } from '../context/AuthContext.tsx';
 import type { UserRole } from '../types/index.ts';
-import { 
-  LogIn, 
-  AlertCircle,
-} from 'lucide-react';
+import { LogIn, AlertCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button.tsx';
 import { Input } from '../components/ui/Input.tsx';
 import { Badge } from '../components/ui/Badge.tsx';
@@ -30,7 +27,7 @@ export const LoginPage: React.FC = () => {
     if (res.success) {
       navigate('/dashboard');
     } else {
-      setError(res.error || 'Failed to sign in. Please verify your credentials.');
+      setError(res.error || 'Failed to sign in. Verify your email and password.');
     }
   };
 
@@ -38,27 +35,30 @@ export const LoginPage: React.FC = () => {
     switchDemoRole(role);
     setTimeout(() => {
       navigate('/dashboard');
-    }, 200);
+    }, 150);
   };
 
   return (
-    <div className="max-w-md mx-auto my-12 space-y-6 pb-12">
+    <div className="max-w-md mx-auto my-6 sm:my-10 space-y-6 pb-10">
       <div className="text-center space-y-2">
-        <Badge variant="shade" size="sm">
+        <Badge variant="brand" size="sm">
           Authorized Agency & Family Access
         </Badge>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight mt-2">
-          Sign In to MILAN
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#141814] tracking-[-0.02em]">
+          Sign in to Suraksha
         </h1>
-        <p className="text-xs text-slate-600">
-          Enter your authorized credentials or select an evaluation demo account below.
+        <p className="text-xs sm:text-sm text-[#646a63]">
+          Enter your credentials or launch an evaluation role below.
         </p>
       </div>
 
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
         {error && (
-          <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-700">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div
+            role="alert"
+            className="p-3.5 bg-[#fdf0f0] border border-[#ebc2c2] rounded-xl flex items-start gap-2.5 text-xs text-[#a32424]"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -66,22 +66,27 @@ export const LoginPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             label="Authorized Email"
+            name="email"
             type="email"
+            autoComplete="email"
+            spellCheck={false}
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="e.g. family@milan.demo or your@email.com"
+            placeholder="family@suraksha.demo…"
           />
 
           <Input
-            label="Security Password"
+            label="Password"
+            name="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
           />
 
-          <div className="pt-2">
+          <div className="pt-1">
             <Button
               type="submit"
               variant="brand"
@@ -90,57 +95,55 @@ export const LoginPage: React.FC = () => {
               leftIcon={<LogIn className="w-4 h-4" />}
               className="w-full"
             >
-              Sign In to Portal
+              Sign in to portal
             </Button>
           </div>
         </form>
 
         <div className="relative my-4">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200"></div>
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-[#e4e6e2]" />
           </div>
-          <div className="relative flex justify-center text-[10px] uppercase">
-            <span className="bg-white px-3 text-slate-400 font-semibold tracking-wider font-mono">
-              1-Click Evaluation Personas
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-3 text-[#646a63] font-medium">
+              Simulation Evaluation Roles
             </span>
           </div>
         </div>
 
-        {/* Quick Demo Logins */}
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2.5">
           <div className="grid grid-cols-2 gap-2.5">
-            {(Object.keys(DEMO_USERS) as UserRole[]).filter((r) => r !== 'VOLUNTEER').map((role) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() => handleQuickLogin(role)}
-                className="p-3 bg-white border border-slate-200/90 hover:border-orange-500/80 hover:bg-orange-50/30 active:bg-orange-50/50 rounded-xl text-left transition-all duration-150 group shadow-sm hover:shadow-card"
-              >
-                <div className="text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider group-hover:text-orange-700 transition-colors">
-                  {role.replace('_', ' ')}
-                </div>
-                <div className="text-xs font-semibold text-slate-900 truncate mt-0.5">
-                  {DEMO_USERS[role].fullName.split(' ')[0]}
-                </div>
-              </button>
-            ))}
+            {(Object.keys(DEMO_USERS) as UserRole[])
+              .filter((r) => r !== 'VOLUNTEER')
+              .map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => handleQuickLogin(role)}
+                  className="p-3 bg-[#f6f7f5] border border-[#e4e6e2] hover:border-[#2d3f18] hover:bg-[#eef3e8] rounded-xl text-left transition-colors duration-150 active:scale-[0.98]"
+                >
+                  <div className="text-[11px] font-medium text-[#646a63]">
+                    {role.replace('_', ' ')}
+                  </div>
+                  <div className="text-xs font-semibold text-[#141814] truncate mt-0.5">
+                    {DEMO_USERS[role].fullName}
+                  </div>
+                </button>
+              ))}
           </div>
-          <div className="text-[10px] text-center text-slate-400 font-mono pt-1">
-            [SIMULATED DRILL / DEMO DATA]
+          <div className="text-[11px] text-center text-[#646a63] pt-1">
+            Simulation Drill Data · Offline Queue Enabled
           </div>
         </div>
       </div>
 
-      <div className="text-center text-xs text-slate-600 space-y-1">
+      <div className="text-center text-xs text-[#646a63] space-y-1">
         <div>
-          Don't have an account?{' '}
-          <Link to="/signup" className="text-orange-600 font-semibold hover:text-orange-700 hover:underline">
-            Register new account
+          New responder or family member?{' '}
+          <Link to="/signup" className="text-[#2d3f18] font-semibold hover:underline">
+            Register an account
           </Link>
         </div>
-        <p className="text-[10px] text-slate-400 font-mono">
-          MILAN Disaster Portal • Offline Sync & IndexedDB Enabled
-        </p>
       </div>
     </div>
   );

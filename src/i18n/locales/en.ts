@@ -2,8 +2,8 @@ import { TranslationDictionary } from '../types.ts';
 
 export const en: TranslationDictionary = {
   // Navigation & Brand
-  nav_brand_title: 'MILAN',
-  nav_brand_sub: 'Disaster Coordination',
+  nav_brand_title: 'Suraksha',
+  nav_brand_sub: 'Disaster Command & Reunification',
   nav_grid_live: 'Relief Grid Live',
   nav_grid_syncing: 'Syncing Queue',
   nav_grid_offline: 'Offline Blackout Active',
@@ -29,17 +29,17 @@ export const en: TranslationDictionary = {
 
   // Emergency Notice Banner
   notice_banner_title: 'IMMEDIATE DANGER & FIRST RESPONDERS NOTICE:',
-  notice_banner_desc: 'MILAN complements disaster coordination but does not dispatch rescue boats. For life-threatening emergencies, call national emergency desks.',
+  notice_banner_desc: 'Suraksha complements disaster coordination but does not dispatch rescue boats. For life-threatening emergencies, call national emergency desks.',
   notice_ndrf: 'NDRF: 1078',
   notice_police: 'POLICE: 112',
   notice_ambulance: 'AMBULANCE: 108',
   notice_childline: 'CHILDLINE: 1098',
 
   // Hero Section
-  hero_network_tag: 'MILAN // DISASTER RECONCILIATION NETWORK',
-  hero_simulated_tag: '[SIMULATED DRILL / DEMO DATA]',
-  hero_title: 'Reuniting Families When Names & Faces Aren\'t Enough.',
-  hero_subtitle: 'Information about a missing person arrives in fragmented pieces across rescue boats, relief camps, and trauma hospitals. MILAN deterministically cross-matches physical evidence to guide human verification.',
+  hero_network_tag: 'Climate Disaster Resource Allocation and Family Reunification OS',
+  hero_simulated_tag: 'Simulation Drill Data',
+  hero_title: 'Calm coordination when families and relief teams must reconnect.',
+  hero_subtitle: 'Suraksha unifies missing person reports, field shelter intakes, and hospital triage across India with offline-first sync and human-verified matching.',
   hero_cta_missing: 'Report Missing Person',
   hero_cta_found: 'Register Rescued Person',
   hero_cta_search: 'Search Registry',
@@ -48,10 +48,10 @@ export const en: TranslationDictionary = {
   hero_trust_safeguard: 'Section 370 IPC Child Safeguard',
 
   // Candidate Dossier Card
-  dossier_title: 'IDENTITY RECONCILIATION',
-  dossier_uid: 'CROSS-NODE MATCH ENGINE',
-  dossier_source_a: 'REPORT A: MISSING PERSON',
-  dossier_source_b: 'REPORT B: SHELTER INTAKE',
+  dossier_title: 'Identity Reconciliation',
+  dossier_uid: 'Cross-Node Match Engine',
+  dossier_source_a: 'Report A: Missing Person',
+  dossier_source_b: 'Report B: Shelter Intake',
   dossier_confidence_label: 'Signal Alignment:',
   dossier_confidence_val: 'Multiple Signals Align (Potential Match)',
   dossier_scars_label: 'Physical Scars',
@@ -90,8 +90,8 @@ export const en: TranslationDictionary = {
   problem_field_desc: 'Write rapid intake logs on paper sheets with handwriting variations and phonetic name spellings.',
   problem_hospital_label: 'Trauma Emergency Wards',
   problem_hospital_desc: 'Treat unidentified, unconscious or intubated patients marked only as "John Doe / Unknown".',
-  problem_milan_core: 'MILAN Deterministic Mesh',
-  problem_milan_desc: 'Reconciles physical evidence across independent databases with full mathematical explainability.',
+  problem_milan_core: 'Suraksha Reconciliation Grid',
+  problem_milan_desc: 'Reconciles physical evidence across independent relief databases with transparent mathematical scoring.',
 
   // Section 2: Data Transformation
   trans_tag: '02 / NORMALIZATION ENGINE',
@@ -111,7 +111,7 @@ export const en: TranslationDictionary = {
 
   // Section 3: Reconciliation Pipeline
   pipeline_tag: '03 / SYSTEM PIPELINE',
-  pipeline_title: 'How MILAN Resolves Separated Cases',
+  pipeline_title: 'How Suraksha Resolves Separated Cases',
   pipeline_desc: 'A 5-stage deterministic workflow connecting fragmented emergency intakes to verified physical handovers.',
   pipeline_s1_title: 'Multi-Source Intake',
   pipeline_s1_desc: 'Simultaneous report collection across family portals, offline rescue tablets, and hospital desks.',
@@ -127,7 +127,7 @@ export const en: TranslationDictionary = {
   // Section 4: Human Verification & Anti-Trafficking
   safeguards_tag: '04 / LEGAL & ETHICAL GUARDRAILS',
   safeguards_title: 'Zero Automated Releases: Section 370 IPC Child Safeguards',
-  safeguards_desc: 'Disaster chaos is an epicenter of child trafficking risk. MILAN enforces rigid forensic safeguards to protect vulnerable minors.',
+  safeguards_desc: 'Disaster chaos raises child trafficking risk. Suraksha enforces mandatory minor protection and guardian proof before any handover.',
   safeguards_r1_title: 'Mandatory Dual-Signoff for Minors',
   safeguards_r1_desc: 'No child under 18 can be discharged without in-person confirmation from an authorized district welfare officer.',
   safeguards_r2_title: 'Permanent Tamper-Proof Audit Trail',
@@ -138,7 +138,7 @@ export const en: TranslationDictionary = {
   // Section 5: Three Operational Domains
   domains_tag: '05 / TAILORED WORKFLOWS',
   domains_title: 'Built Specifically for the Reality of Each Frontline Responder',
-  domains_desc: 'Different stakeholders have radically different constraints. MILAN provides optimized interfaces for each.',
+  domains_desc: 'Different responders work under different constraints. Suraksha provides focused workspaces for each role.',
   domains_family_title: 'For Anxious Families',
   domains_family_desc: 'Gentle, clear multi-step reporting in Hindi and English with transparent tracking status.',
   domains_family_cta: 'File Family Missing Report',
@@ -151,7 +151,7 @@ export const en: TranslationDictionary = {
 
   // Section 6: Persona Strip
   personas_tag: '06 / INTERFACE EVALUATION',
-  personas_title: 'Experience MILAN from Any Frontline Perspective',
+  personas_title: 'Preview Suraksha from Any Frontline Role',
   personas_desc: 'Switch active simulation roles instantly to review workflows and authority boundaries.',
   personas_family_badge: 'PUBLIC CITIZEN',
   personas_family_action: 'Test Family Intake Flow',
@@ -200,9 +200,9 @@ export const en: TranslationDictionary = {
   cases_empty_desc: 'Try broadening your search query or adjusting active filter criteria.',
 
   // Footer
-  footer_tagline: 'Multi-Agency Incident Linking & Reconciliation Network',
-  footer_disclaimer: 'MILAN is a disaster coordination tool developed for humanitarian emergency assistance. All simulated records conform to ethical data protection standards.',
+  footer_tagline: 'Climate Disaster Resource Allocation and Family Reunification OS. PS EN2-05.',
+  footer_disclaimer: 'Suraksha is an offline-first disaster coordination platform for Indian humanitarian relief. All demo records use simulated drill data.',
   footer_quick_links: 'Operational Portals',
   footer_emergency_contacts: 'National Emergency Desks',
-  footer_copyright: '© 2026 MILAN Coordination System. All rights reserved.',
+  footer_copyright: '© 2026 Suraksha Coordination OS. PS EN2-05.',
 };

@@ -10,7 +10,7 @@ import type { UserRole, Profile } from '../src/types/index.ts';
 import type { FullCaseData } from '../src/services/caseService.ts';
 
 function runRBACTests() {
-  console.log('🔒 Running MILAN Role-Based Access Control (RBAC) Verification Tests...\n');
+  console.log('🔒 Running Suraksha Role-Based Access Control (RBAC) Verification Tests...\n');
 
   let totalErrors = 0;
 
@@ -180,7 +180,7 @@ function runRBACTests() {
   const mockCaseWithSensitiveData: FullCaseData = {
     case: {
       id: 'case-test-1',
-      case_uid: 'MILAN-TEST-001',
+      case_uid: 'SURAKSHA-TEST-001',
       case_type: 'FOUND',
       status: 'SEARCHING',
       created_by: 'army-demo',

@@ -2,15 +2,28 @@ import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar.tsx';
 import { Footer } from './Footer.tsx';
+import { OfflineSyncBanner } from '../common/OfflineSyncBanner.tsx';
 
 export const AppLayout: React.FC = () => {
   const location = useLocation();
   const isHomepage = location.pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col font-body antialiased bg-white text-[#333840] overflow-x-hidden w-full max-w-full">
+    <div className="min-h-screen flex flex-col font-body antialiased bg-white text-[#3f453f] overflow-x-clip w-full">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#141814] focus:text-white focus:rounded-lg focus:text-xs"
+      >
+        Skip to main content
+      </a>
       <Navbar />
-      <main className={`flex-1 w-full max-w-full ${isHomepage ? '' : 'max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-8'}`}>
+      <OfflineSyncBanner />
+      <main
+        id="main-content"
+        className={`flex-1 w-full ${
+          isHomepage ? '' : 'container-suraksha py-8 sm:py-10'
+        }`}
+      >
         <Outlet />
       </main>
       <Footer />

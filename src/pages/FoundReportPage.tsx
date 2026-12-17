@@ -22,7 +22,7 @@ const FOUND_STEPS: FormStep[] = [
   { id: 'comm', title: 'Communication Status', subtitle: 'Determine if survivor can provide their own details' },
   { id: 'details', title: 'Survivor Attributes', subtitle: 'Identity or observational physical characteristics' },
   { id: 'shelter', title: 'Camp / Shelter Location', subtitle: 'Intake location, date/time, and rescue unit' },
-  { id: 'review', title: 'Review & Submit', subtitle: 'Confirm details and generate Milan Found UID' },
+  { id: 'review', title: 'Review & Submit', subtitle: 'Confirm details and generate Suraksha Found UID' },
 ];
 
 export const FoundReportPage: React.FC = () => {
@@ -173,32 +173,31 @@ export const FoundReportPage: React.FC = () => {
 
   if (submittedUid) {
     return (
-      <div className="max-w-2xl mx-auto my-8 bg-white border border-slate-200/90 rounded-2xl p-8 shadow-card text-center space-y-6 font-body">
-        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto border border-emerald-200 shadow-sm">
-          <CheckCircle2 className="w-8 h-8" />
+      <div className="max-w-2xl mx-auto my-8 bg-white border border-[#e4e6e2] rounded-2xl p-8 shadow-card text-center space-y-6 font-body">
+        <div className="w-14 h-14 bg-[#eef6f0] text-[#1d5e2c] rounded-2xl flex items-center justify-center mx-auto border border-[#c3dfc9]">
+          <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
         </div>
 
         <div>
-          <span className="inline-flex items-center text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-200">
+          <span className="inline-flex items-center text-xs font-medium text-[#1d5e2c] bg-[#eef6f0] px-3 py-1 rounded-full border border-[#c3dfc9]">
             Found Person Intake Registered
           </span>
-          <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight mt-3">
+          <h2 className="font-display text-2xl font-medium text-[#141814] tracking-[-0.02em] mt-3">
             Case Assigned to Shelter Registry
           </h2>
-          <p className="text-xs text-slate-600 mt-1">
+          <p className="text-xs text-[#646a63] mt-1">
             The record is live and actively matched against missing person inquiries from family members.
           </p>
         </div>
 
-        {/* UID Box */}
-        <div className="p-6 bg-slate-900 text-white rounded-xl shadow-sm max-w-sm mx-auto space-y-1 border border-slate-800">
-          <div className="text-[10px] font-mono font-semibold text-slate-400 uppercase tracking-widest">
-            Milan Found UID
+        <div className="p-6 bg-[#141814] text-white rounded-xl max-w-sm mx-auto space-y-1">
+          <div className="text-xs text-white/70">
+            Suraksha Found UID
           </div>
-          <div className="text-3xl font-mono font-bold tracking-wider text-orange-400">
+          <div className="text-3xl font-mono font-semibold tracking-wider text-[#c9d7ba] tabular-nums">
             {submittedUid}
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-xs text-white/70">
             Reference this UID on camp identification badges and triage logs.
           </div>
         </div>
@@ -296,32 +295,34 @@ export const FoundReportPage: React.FC = () => {
                   badge: 'Hybrid Intake',
                 },
               ].map((opt) => (
-                <div
+                <button
                   key={opt.id}
+                  type="button"
                   onClick={() => setCommStatus(opt.id as CommunicationStatus)}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
+                  aria-pressed={commStatus === opt.id}
+                  className={`p-4 rounded-xl border text-left transition-colors flex flex-col justify-between ${
                     commStatus === opt.id
-                      ? 'border-orange-500 bg-orange-50/40 ring-2 ring-orange-500/20 shadow-sm'
-                      : 'border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/60 bg-white'
+                      ? 'border-[#2d3f18] bg-[#eef3e8] ring-1 ring-[#2d3f18]'
+                      : 'border-[#e4e6e2] hover:border-[#c8ccc5] hover:bg-[#f6f7f5] bg-white'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-slate-900">{opt.title}</span>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-xs font-semibold text-[#141814]">{opt.title}</span>
                       {commStatus === opt.id ? (
-                        <CheckCircle2 className="w-4 h-4 text-orange-600 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#2d3f18] shrink-0" aria-hidden="true" />
                       ) : (
-                        <span className="w-4 h-4 rounded-full border border-slate-300"></span>
+                        <span className="w-4 h-4 rounded-full border border-[#c8ccc5] shrink-0" aria-hidden="true" />
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">{opt.desc}</p>
+                    <p className="text-xs text-[#646a63] leading-relaxed">{opt.desc}</p>
                   </div>
                   <div className="mt-3">
-                    <Badge variant={commStatus === opt.id ? 'coral' : 'shade'} size="sm">
+                    <Badge variant={commStatus === opt.id ? 'brand' : 'shade'} size="sm">
                       {opt.badge}
                     </Badge>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -527,10 +528,10 @@ export const FoundReportPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 bg-orange-50/60 border border-orange-200/80 rounded-xl text-xs text-slate-700 flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
-            <div className="text-slate-600">
-              This report creates an official <strong className="text-orange-950 font-semibold">FOUND</strong> case. The matching pipeline will cross-match it against missing child and family records immediately.
+          <div className="p-4 bg-[#eef3e8] border border-[#c9d7ba] rounded-xl text-xs text-[#3f453f] flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[#2d3f18] shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              This report creates an official <strong className="text-[#141814] font-semibold">FOUND</strong> case. The matching pipeline will cross-match it against missing child and family records immediately.
             </div>
           </div>
         </div>

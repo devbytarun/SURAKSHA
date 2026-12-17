@@ -26,7 +26,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-semibold text-slate-700"
+          className="block text-xs font-medium text-[#3f453f]"
         >
           {label}
         </label>
@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
 
       <div className="relative flex items-center">
         {leftIcon && (
-          <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center justify-center">
+          <div className="absolute left-3.5 text-[#646a63] pointer-events-none flex items-center justify-center">
             {leftIcon}
           </div>
         )}
@@ -43,29 +43,29 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           ref={ref}
           id={inputId}
           disabled={disabled}
-          className={`w-full min-h-[42px] px-3.5 py-2 text-sm font-normal text-slate-900 bg-white border rounded-lg transition-all duration-150 outline-none placeholder:text-slate-400 shadow-sm disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${
+          className={`w-full min-h-[42px] px-3.5 py-2 text-sm font-normal text-[#141814] bg-white border rounded-[10px] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] outline-none placeholder:text-[#8d938b] disabled:bg-[#f6f7f5] disabled:text-[#8d938b] disabled:cursor-not-allowed ${
             leftIcon ? '!pl-10' : ''
           } ${
             rightIcon ? '!pr-10' : ''
           } ${
             error
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10'
-              : 'border-slate-200 hover:border-slate-300 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10'
+              ? 'border-[#ebc2c2] focus-visible:border-[#a32424] focus-visible:ring-2 focus-visible:ring-[#a32424]/15'
+              : 'border-[#e4e6e2] hover:border-[#c8ccc5] focus-visible:border-[#2d3f18] focus-visible:ring-2 focus-visible:ring-[#2d3f18]/15'
           } ${className}`}
           {...props}
         />
 
         {rightIcon && (
-          <div className="absolute right-3.5 text-slate-400 flex items-center justify-center">
+          <div className="absolute right-3.5 text-[#646a63] flex items-center justify-center">
             {rightIcon}
           </div>
         )}
       </div>
 
       {error ? (
-        <p className="text-xs text-rose-600 font-medium">{error}</p>
+        <p className="text-xs text-[#a32424] font-medium">{error}</p>
       ) : helperText ? (
-        <p className="text-xs text-slate-500">{helperText}</p>
+        <p className="text-xs text-[#646a63]">{helperText}</p>
       ) : null}
     </div>
   );

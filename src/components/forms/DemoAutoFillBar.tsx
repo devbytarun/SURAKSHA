@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Zap, FastForward, CheckCircle2 } from 'lucide-react';
+import { Zap, FastForward, CheckCircle2, Sparkles } from 'lucide-react';
 import { Button } from '../ui/Button.tsx';
 import { DEMO_PRESETS, DemoPresetKey } from '../../data/demoPresets.ts';
 
@@ -40,70 +40,71 @@ export const DemoAutoFillBar: React.FC<DemoAutoFillBarProps> = ({
     family: 'Missing Person Report',
     found: 'Rescued Survivor Intake',
     hospital: 'Trauma Ward Registry',
-    voice: 'Voice / Radio AI Parser',
+    voice: 'Voice / Radio Parser',
   };
 
   return (
-    <div className="bg-gradient-to-r from-orange-50/90 via-amber-50/70 to-orange-50/90 border border-orange-200/90 rounded-2xl p-4 shadow-sm space-y-3 mb-6 animate-fade-in">
+    <div className="bg-[#eef3e8] border border-[#c9d7ba] rounded-2xl p-4 space-y-3 mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Left: Indicator & Preset Selector */}
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-            <Zap className="w-4 h-4 fill-white" />
+          <div className="w-9 h-9 rounded-xl bg-[#2d3f18] text-white flex items-center justify-center shrink-0">
+            <Zap className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                Pitch Presentation Demo Mode
+              <span className="text-xs font-semibold text-[#141814]">
+                Simulation Demo Mode
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-orange-100 text-orange-900 border border-orange-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white text-[#2d3f18] border border-[#c9d7ba]">
                 {formTypeLabels[formType] || 'Intake Form'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-600 mt-0.5">
-              Instantly populate all required fields with coordinated disaster case details for live judging.
+            <p className="text-xs text-[#3f453f] mt-0.5">
+              Populate realistic coordinated disaster case details for evaluation.
             </p>
           </div>
         </div>
 
-        {/* Preset Selector Dropdown */}
         <div className="flex items-center gap-2 self-stretch sm:self-auto">
+          <label htmlFor={`demo-preset-${formType}`} className="sr-only">
+            Select demo preset
+          </label>
           <select
+            id={`demo-preset-${formType}`}
             value={selectedKey}
             onChange={(e) => setSelectedKey(e.target.value as DemoPresetKey)}
-            className="w-full sm:w-auto h-9 px-3 text-xs font-semibold text-slate-800 bg-white border border-orange-300 rounded-xl shadow-xs outline-none focus:ring-2 focus:ring-orange-500/20 cursor-pointer"
+            className="w-full sm:w-auto h-9 px-3 text-xs font-medium text-[#141814] bg-white border border-[#c9d7ba] rounded-xl cursor-pointer"
           >
-            <option value="aarav_child">⚡ Aarav Sharma (Child, 6) — Alaknanda Flood</option>
-            <option value="veer_adult">⚡ Veer Kumar (Adult, 24) — Bhimtal Landslide</option>
+            <option value="aarav_child">Aarav Sharma (Child, 6) - Alaknanda Flood</option>
+            <option value="veer_adult">Veer Kumar (Adult, 24) - Bhimtal Landslide</option>
           </select>
         </div>
       </div>
 
-      {/* Action Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-orange-200/70">
-        <div className="flex items-center gap-2 text-[11px] text-slate-600">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2.5 border-t border-[#c9d7ba]">
+        <div className="flex items-center gap-2 text-xs text-[#3f453f]">
           {filledFeedback ? (
-            <span className="flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 animate-fade-in">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="flex items-center gap-1.5 font-medium text-[#1d5e2c] bg-[#eef6f0] px-2.5 py-1 rounded-lg border border-[#c3dfc9]">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
               {filledFeedback} (Ready to proceed)
             </span>
           ) : (
-            <span className="text-slate-500">
-              Scenario: <strong className="text-slate-800">{activePreset.description}</strong>
+            <span>
+              Scenario: <strong className="text-[#141814] font-medium">{activePreset.description}</strong>
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="brand"
             size="sm"
             onClick={() => handleApply(false)}
             leftIcon={<Sparkles className="w-3.5 h-3.5" />}
-            className="flex-1 sm:flex-initial shadow-sm whitespace-nowrap"
+            className="flex-1 sm:flex-initial"
           >
-            ⚡ Auto-Fill Demo Details
+            Auto-Fill Demo Details
           </Button>
 
           {onFillAndFastForward && currentStep < totalSteps - 1 && (
@@ -112,8 +113,8 @@ export const DemoAutoFillBar: React.FC<DemoAutoFillBarProps> = ({
               variant="secondary"
               size="sm"
               onClick={() => handleApply(true)}
-              leftIcon={<FastForward className="w-3.5 h-3.5 text-orange-600" />}
-              className="flex-1 sm:flex-initial whitespace-nowrap"
+              leftIcon={<FastForward className="w-3.5 h-3.5 text-[#2d3f18]" />}
+              className="flex-1 sm:flex-initial"
               title="Auto-fills all fields and skips directly to final review step"
             >
               Fill & Skip to Review

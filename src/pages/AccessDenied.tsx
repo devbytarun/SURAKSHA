@@ -25,44 +25,40 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({
   const effectiveMessage = reason || message;
 
   return (
-    <div className="max-w-xl mx-auto my-16 p-8 bg-white border border-slate-200/90 rounded-2xl shadow-card text-center space-y-5 font-body">
-      <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center mx-auto text-rose-600 shadow-sm">
-        <ShieldAlert className="w-7 h-7 text-rose-600" />
+    <div className="max-w-xl mx-auto my-12 p-8 bg-white border border-[#e4e6e2] rounded-2xl shadow-card text-center space-y-5 font-body">
+      <div className="w-12 h-12 rounded-xl bg-[#fdf0f0] border border-[#ebc2c2] flex items-center justify-center mx-auto text-[#a32424]">
+        <ShieldAlert className="w-6 h-6" aria-hidden="true" />
       </div>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-center mb-1">
+      <div className="space-y-2">
+        <div className="flex justify-center">
           <Badge variant={isFamily ? 'critical' : 'shade'} size="sm">
             {isFamily ? 'Operational Quarantine' : 'Access Restricted'}
           </Badge>
         </div>
-        <h1 className="font-display text-2xl font-semibold text-slate-900 tracking-tight">
+        <h1 className="font-display text-2xl font-medium text-[#141814] tracking-[-0.02em]">
           {isFamily ? 'Operational Module Restricted' : 'Restricted Access Module'}
         </h1>
       </div>
 
-      <div className="text-xs text-slate-600 leading-relaxed max-w-md mx-auto">
+      <div className="text-xs sm:text-sm text-[#646a63] leading-relaxed max-w-md mx-auto">
         {effectiveMessage ? (
           <p>{effectiveMessage}</p>
         ) : isFamily ? (
           <p>
-            This section ({effectiveModule || 'the requested module'}) contains internal operational tools reserved for trained field rescue teams and forensic auditors. If you are searching for your loved one, your case progress and verified updates are displayed safely on your Family Dashboard.
+            This section ({effectiveModule || 'the requested module'}) contains internal tools reserved for rescue teams and verification officers. Verified updates for your family case appear on your dashboard.
           </p>
         ) : (
           <p>
-            Your current authenticated role (
-            <span className="font-semibold text-slate-900">{profile?.role || 'Guest'}</span>
-            ) does not hold authorization credentials to access {requiredModule ? `the ${requiredModule}` : 'this module'}. If this is required for field operations, contact your nodal coordinator.
+            Your active role (<span className="font-semibold text-[#141814]">{profile?.role || 'Guest'}</span>) does not permit access to {requiredModule || 'this module'}. Contact your nodal coordinator if field access is required.
           </p>
         )}
       </div>
 
-      <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 text-left text-xs text-slate-600 space-y-1.5">
-        <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-          <span>Security & Privacy Protocol</span>
-        </div>
-        <p className="text-[11px] text-slate-500 leading-normal">
-          MILAN enforces strict role-based data quarantine to protect vulnerable disaster survivors from unauthorized data harvesting, trafficking risks, and misinformation.
+      <div className="p-4 bg-[#f6f7f5] rounded-xl border border-[#e4e6e2] text-left text-xs text-[#646a63] space-y-1">
+        <div className="font-semibold text-[#141814]">Security & Privacy Protocol</div>
+        <p className="leading-relaxed">
+          Suraksha enforces role-based data quarantine to protect disaster survivors from unauthorized data harvesting, trafficking risks, and unverified disclosures.
         </p>
       </div>
 

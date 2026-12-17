@@ -36,9 +36,9 @@ export const CaseDetailPage: React.FC = () => {
 
   if (!caseData) {
     return (
-      <div className="max-w-2xl mx-auto my-12 p-8 bg-white border border-slate-200/90 rounded-2xl text-center space-y-4 shadow-card">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Case Record Not Found</h2>
-        <p className="text-sm text-slate-600">
+      <div className="max-w-2xl mx-auto my-12 p-8 bg-white border border-[#e4e6e2] rounded-2xl text-center space-y-4 shadow-card">
+        <h2 className="text-2xl font-medium text-[#141814]">Case Record Not Found</h2>
+        <p className="text-sm text-[#646a63]">
           The requested case identifier does not exist in the active disaster shelter registry.
         </p>
         <Button
@@ -46,7 +46,6 @@ export const CaseDetailPage: React.FC = () => {
           size="sm"
           onClick={() => navigate('/cases')}
           leftIcon={<ArrowLeft className="w-4 h-4" />}
-          className="shadow-sm"
         >
           Back to Cases Registry
         </Button>
@@ -54,7 +53,6 @@ export const CaseDetailPage: React.FC = () => {
     );
   }
 
-  // Role-based case access check
   if (!canViewCase(profile, caseData)) {
     return (
       <AccessDenied
@@ -77,20 +75,20 @@ export const CaseDetailPage: React.FC = () => {
 
   const timelineSteps = [
     {
-      title: 'Report Registered in MILAN',
+      title: 'Report Registered in Suraksha',
       date: new Date(c.created_at).toLocaleDateString(),
       desc: `Case created with UID ${c.case_uid} via ${r.source_type} intake.`,
       done: true,
     },
     {
       title: 'Distributed to Relief Shelters',
-      date: 'Instant Broadcast',
-      desc: 'Physical identifiers synchronized across all active relief shelter nodes.',
+      date: 'Synchronized',
+      desc: 'Physical identifiers shared across active relief shelter nodes.',
       done: true,
     },
     {
       title: 'Multi-Attribute Algorithmic Sweep',
-      date: 'Continuous Pipeline',
+      date: 'Continuous',
       desc:
         c.status === 'POSSIBLE_MATCH' || c.status === 'VERIFIED_MATCH'
           ? 'High-confidence candidate surfaced through weighted similarity scoring.'
@@ -102,16 +100,15 @@ export const CaseDetailPage: React.FC = () => {
       date: c.status === 'VERIFIED_MATCH' ? 'Audit Verified' : 'Pending',
       desc:
         c.status === 'VERIFIED_MATCH'
-          ? 'Relief coordinator reviewed physical scar, clothing, and biometric evidence.'
+          ? 'Relief coordinator reviewed physical scar, clothing, and identity evidence.'
           : 'Awaiting candidate discovery or reviewer verification decision.',
       done: c.status === 'VERIFIED_MATCH',
     },
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-16">
-      {/* Top Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto space-y-6 pb-16 font-body">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           variant="secondary"
           size="sm"
@@ -121,14 +118,10 @@ export const CaseDetailPage: React.FC = () => {
           Back
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(isFamily || isOwner) && (
             <Link to={`/cases/${c.id}/status`}>
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={<FileText className="w-3.5 h-3.5" />}
-              >
+              <Button variant="secondary" size="sm" leftIcon={<FileText className="w-3.5 h-3.5" />}>
                 Family Status View
               </Button>
             </Link>
@@ -136,11 +129,7 @@ export const CaseDetailPage: React.FC = () => {
 
           {canViewDossier && (
             <Link to="/dossier">
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={<FileText className="w-3.5 h-3.5" />}
-              >
+              <Button variant="secondary" size="sm" leftIcon={<FileText className="w-3.5 h-3.5" />}>
                 Forensic Dossier
               </Button>
             </Link>
@@ -148,12 +137,7 @@ export const CaseDetailPage: React.FC = () => {
 
           {canReview && c.status === 'POSSIBLE_MATCH' && (
             <Link to="/review">
-              <Button
-                variant="brand"
-                size="sm"
-                leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}
-                className="shadow-sm"
-              >
+              <Button variant="brand" size="sm" leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}>
                 Review Match
               </Button>
             </Link>
@@ -161,40 +145,38 @@ export const CaseDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Header Dossier Card */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Badge variant={c.case_type === 'MISSING' ? 'brand' : 'verified'} size="sm">
-                {c.case_type} PERSON DOSSIER
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#e4e6e2] pb-6">
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={c.case_type === 'MISSING' ? 'critical' : 'verified'} size="sm">
+                {c.case_type === 'MISSING' ? 'Missing Person' : 'Rescued Person'}
               </Badge>
-              <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200/80">
+              <span className="font-mono text-xs font-semibold text-[#141814] bg-[#f6f7f5] px-2.5 py-0.5 rounded-md border border-[#e4e6e2]">
                 {c.case_uid}
               </span>
               {childSafeguards.isMinor && (
-                <Badge variant="brand" size="sm" icon={<Lock className="w-3 h-3 text-orange-600" />}>
-                  PROTECTED MINOR
+                <Badge variant="brand" size="sm" icon={<Lock className="w-3 h-3" />}>
+                  Protected Minor
                 </Badge>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#141814]">
               {a.full_name || (c.case_type === 'FOUND' ? 'Unidentified Survivor' : 'Name Withheld')}
             </h1>
 
-            <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-              <span>Reported via {r.source_type} intake</span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" /> {r.found_location || 'Location not recorded'}
+            <p className="text-xs text-[#646a63] flex flex-wrap items-center gap-2">
+              <span>Reported via {r.source_type}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {r.found_location || 'Location not recorded'}
               </span>
-              <span>•</span>
-              <span className="text-[11px] text-slate-400 font-mono">[SIMULATED DRILL / DEMO DATA]</span>
+              <span aria-hidden="true">·</span>
+              <span>Simulation Data</span>
             </p>
           </div>
 
-          {/* Status Badge */}
           <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0">
             <Badge
               variant={
@@ -207,203 +189,139 @@ export const CaseDetailPage: React.FC = () => {
               size="md"
               icon={
                 c.status === 'VERIFIED_MATCH' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 ) : (
-                  <Clock className="w-4 h-4 text-amber-500" />
+                  <Clock className="w-4 h-4" aria-hidden="true" />
                 )
               }
             >
               {c.status.replace('_', ' ')}
             </Badge>
-            <span className="text-[11px] text-slate-400 font-mono">
+            <span className="text-[11px] text-[#646a63] tabular-nums">
               Updated {new Date(c.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
         </div>
 
-        {/* Child Anti-Trafficking Safeguards Alert */}
         {childSafeguards.isMinor && (
-          <div className="p-4 bg-rose-50/80 border border-rose-200 rounded-xl flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          <div className="p-4 bg-[#fdf0f0] border border-[#ebc2c2] rounded-xl flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-[#a32424] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs space-y-1">
-              <div className="font-semibold text-rose-900">
+              <div className="font-semibold text-[#a32424]">
                 Anti-Trafficking & Child Protection Protocol Active
               </div>
-              <p className="text-rose-800 leading-relaxed">
-                The individual is identified as a minor (approximate age {a.age || a.approximate_age || 'under 18'}).
-                Under Section 370 IPC disaster emergency safeguards, dual-officer photo ID authorization and verified guardian custody verification are required before shelter release.
+              <p className="text-[#7c1b1b] leading-relaxed">
+                Individual is identified as a minor (approximate age {a.age || a.approximate_age || 'under 18'}). Under Section 370 IPC safeguards, dual-officer photo ID authorization and guardian custody proof are required before discharge.
               </p>
             </div>
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 gap-6 text-xs font-semibold">
-          <button
-            onClick={() => setActiveTab('OVERVIEW')}
-            className={`pb-3 border-b-2 transition-colors duration-150 ${
-              activeTab === 'OVERVIEW'
-                ? 'border-orange-500 text-orange-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Case Overview
-          </button>
-          <button
-            onClick={() => setActiveTab('ATTRIBUTES')}
-            className={`pb-3 border-b-2 transition-colors duration-150 ${
-              activeTab === 'ATTRIBUTES'
-                ? 'border-orange-500 text-orange-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Physical Attributes
-          </button>
-          <button
-            onClick={() => setActiveTab('RECONCILIATION')}
-            className={`pb-3 border-b-2 transition-colors duration-150 ${
-              activeTab === 'RECONCILIATION'
-                ? 'border-orange-500 text-orange-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Reconciliation & Shelter Info
-          </button>
+        <div className="flex border-b border-[#e4e6e2] gap-6 text-xs font-medium overflow-x-auto">
+          {(
+            [
+              { id: 'OVERVIEW', label: 'Case Overview' },
+              { id: 'ATTRIBUTES', label: 'Physical Attributes' },
+              { id: 'RECONCILIATION', label: 'Reconciliation & Shelter' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`pb-3 border-b-2 whitespace-nowrap transition-colors duration-150 ${
+                activeTab === tab.id
+                  ? 'border-[#2d3f18] text-[#141814] font-semibold'
+                  : 'border-transparent text-[#646a63] hover:text-[#141814]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* TAB 1: OVERVIEW */}
         {activeTab === 'OVERVIEW' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-1">
-                <div className="text-slate-500 font-medium">Age & Demographics</div>
-                <div className="font-bold text-slate-900 text-sm">
-                  {a.age || a.approximate_age || 'Unknown'} Years • {a.gender || 'Not specified'}
+              <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl space-y-1">
+                <div className="text-[#646a63]">Age & Demographics</div>
+                <div className="font-semibold text-[#141814] text-sm">
+                  {a.age || a.approximate_age || 'Unknown'} Years · {a.gender || 'Not specified'}
                 </div>
-                <div className="text-slate-500">
-                  Blood Group: <strong className="text-slate-900">{a.blood_group || 'Unknown'}</strong>
+                <div className="text-[#646a63]">
+                  Blood Group: <strong className="text-[#141814]">{a.blood_group || 'Unknown'}</strong>
                 </div>
               </div>
 
-              <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-1">
-                <div className="text-slate-500 font-medium">Reporting Channel</div>
-                <div className="font-bold text-slate-900 text-sm">
-                  {r.source_type} Intake
-                </div>
-                <div className="text-slate-500">
-                  Communication Status: <strong className="text-slate-900">{r.comm_status || 'Unknown'}</strong>
+              <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl space-y-1">
+                <div className="text-[#646a63]">Reporting Channel</div>
+                <div className="font-semibold text-[#141814] text-sm">{r.source_type} Intake</div>
+                <div className="text-[#646a63]">
+                  Communication: <strong className="text-[#141814]">{r.comm_status || 'Unknown'}</strong>
                 </div>
               </div>
             </div>
 
-            {/* Notes */}
             {r.report_notes && (
-              <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl text-xs space-y-1">
-                <div className="font-bold text-slate-900">Intake Notes:</div>
-                <p className="text-slate-600 leading-relaxed">{r.report_notes}</p>
+              <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl text-xs space-y-1">
+                <div className="font-semibold text-[#141814]">Intake Notes</div>
+                <p className="text-[#3f453f] leading-relaxed">{r.report_notes}</p>
               </div>
             )}
 
-            {/* Timeline */}
-            <div className="p-5 sm:p-6 bg-white border border-slate-200/90 rounded-2xl shadow-xs space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div className="p-5 sm:p-6 bg-white border border-[#e4e6e2] rounded-2xl space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e4e6e2] pb-4">
                 <div>
-                  <h3 className="text-base font-bold tracking-tight text-slate-900">
-                    Case Reconciliation Milestones
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    End-to-end audit tracking across shelter nodes and verification desks.
+                  <h3 className="text-base font-medium text-[#141814]">Case Reconciliation Milestones</h3>
+                  <p className="text-xs text-[#646a63] mt-0.5">
+                    Audit tracking across shelter nodes and verification desks.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200/60">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba] tabular-nums">
                   {timelineSteps.filter((s) => s.done).length} of {timelineSteps.length} Completed
                 </span>
               </div>
 
-              <div className="space-y-0">
+              <div>
                 {timelineSteps.map((step, idx) => {
                   const isLast = idx === timelineSteps.length - 1;
                   const isCurrent = !step.done && (idx === 0 || timelineSteps[idx - 1].done);
 
                   return (
-                    <div key={idx} className="flex gap-4 group">
-                      {/* Node indicator & connecting line */}
+                    <div key={step.title} className="flex gap-4">
                       <div className="flex flex-col items-center">
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                             step.done
-                              ? 'bg-orange-600 text-white shadow-xs ring-4 ring-orange-100/60'
+                              ? 'bg-[#2d3f18] text-white'
                               : isCurrent
-                              ? 'border-2 border-orange-500 bg-white text-orange-600 ring-4 ring-orange-50 shadow-xs'
-                              : 'border-2 border-slate-200 bg-white text-slate-300'
+                              ? 'border-2 border-[#2d3f18] bg-[#eef3e8] text-[#2d3f18]'
+                              : 'border border-[#e4e6e2] bg-[#f6f7f5] text-[#8d938b]'
                           }`}
                         >
                           {step.done ? (
-                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          ) : isCurrent ? (
-                            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
                           ) : (
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+                            <span className="w-2 h-2 rounded-full bg-current" />
                           )}
                         </div>
                         {!isLast && (
                           <div
-                            className={`w-0.5 my-1.5 flex-1 min-h-[36px] transition-colors ${
-                              step.done && timelineSteps[idx + 1].done
-                                ? 'bg-orange-500'
-                                : step.done
-                                ? 'bg-gradient-to-b from-orange-400 to-slate-200'
-                                : 'bg-slate-200'
+                            className={`w-0.5 my-1.5 flex-1 min-h-[32px] ${
+                              step.done && timelineSteps[idx + 1].done ? 'bg-[#2d3f18]' : 'bg-[#e4e6e2]'
                             }`}
                           />
                         )}
                       </div>
 
-                      {/* Content block */}
-                      <div className={`flex-1 pb-6 ${isLast ? 'pb-0' : ''}`}>
+                      <div className={`flex-1 ${isLast ? '' : 'pb-6'}`}>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`text-sm font-semibold tracking-tight ${
-                                step.done
-                                  ? 'text-slate-900'
-                                  : isCurrent
-                                  ? 'text-orange-950 font-bold'
-                                  : 'text-slate-500'
-                              }`}
-                            >
-                              {step.title}
-                            </span>
-                            {isCurrent && (
-                              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">
-                                In Progress
-                              </span>
-                            )}
-                          </div>
-                          <span
-                            className={`inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-full text-xs font-medium font-sans ${
-                              step.done
-                                ? 'bg-orange-50 text-orange-700 border border-orange-200/60'
-                                : isCurrent
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200/80 font-semibold'
-                                : 'bg-slate-100 text-slate-500 border border-slate-200/60'
-                            }`}
-                          >
-                            {step.date}
+                          <span className={`text-sm font-medium ${step.done || isCurrent ? 'text-[#141814]' : 'text-[#646a63]'}`}>
+                            {step.title}
                           </span>
+                          <span className="text-xs text-[#646a63]">{step.date}</span>
                         </div>
-                        <p
-                          className={`text-xs mt-1 leading-relaxed ${
-                            step.done
-                              ? 'text-slate-600'
-                              : isCurrent
-                              ? 'text-slate-700 font-medium'
-                              : 'text-slate-400'
-                          }`}
-                        >
-                          {step.desc}
-                        </p>
+                        <p className="text-xs text-[#646a63] mt-1 leading-relaxed">{step.desc}</p>
                       </div>
                     </div>
                   );
@@ -413,141 +331,111 @@ export const CaseDetailPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 2: ATTRIBUTES */}
         {activeTab === 'ATTRIBUTES' && (
-          <div className="space-y-4 text-xs">
-            <div className="border border-slate-200/90 rounded-xl overflow-hidden divide-y divide-slate-100 shadow-xs">
-              <div className="grid grid-cols-3 p-3.5 bg-slate-50/80 font-semibold text-slate-900">
-                <div>Physical Feature</div>
-                <div className="col-span-2">Recorded Intake Attributes</div>
+          <div className="border border-[#e4e6e2] rounded-xl overflow-hidden divide-y divide-[#e4e6e2] text-xs">
+            <div className="grid grid-cols-3 p-3.5 bg-[#f6f7f5] font-semibold text-[#141814]">
+              <div>Physical Feature</div>
+              <div className="col-span-2">Recorded Intake Attributes</div>
+            </div>
+            {[
+              ['Alternative Names', a.alternative_names || '—'],
+              ['Height & Weight', `${a.height_cm ? `${a.height_cm} cm` : '—'} · ${a.weight_kg ? `${a.weight_kg} kg` : '—'} (Build: ${a.build || '—'})`],
+              ['Hair & Eyes', `Hair: ${a.hair_colour || '—'} (${a.hair_description || '—'}), Eyes: ${a.eye_colour || '—'}`],
+              ['Clothing Recorded', a.clothing || '—'],
+              ['Footwear', a.footwear || '—'],
+              ['Accessories / Items', a.accessories || '—'],
+              ['Scars & Marks', a.scars || 'None recorded'],
+              ['Birthmarks & Tattoos', a.birthmarks || a.tattoos || 'None recorded'],
+            ].map(([label, val]) => (
+              <div key={label} className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-3.5">
+                <div className="font-medium text-[#646a63]">{label}</div>
+                <div className="sm:col-span-2 text-[#141814]">{val}</div>
               </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Alternative Names</div>
-                <div className="col-span-2 text-slate-900">{a.alternative_names || '—'}</div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Height & Weight</div>
-                <div className="col-span-2 text-slate-900">
-                  {a.height_cm ? `${a.height_cm} cm` : '—'} • {a.weight_kg ? `${a.weight_kg} kg` : '—'} (Build: {a.build || '—'})
-                </div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Hair & Eyes</div>
-                <div className="col-span-2 text-slate-900">
-                  Hair: {a.hair_colour || '—'} ({a.hair_description || '—'}), Eyes: {a.eye_colour || '—'}
-                </div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Clothing Recorded</div>
-                <div className="col-span-2 text-slate-900">{a.clothing || '—'}</div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Footwear</div>
-                <div className="col-span-2 text-slate-900">{a.footwear || '—'}</div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Accessories / Items</div>
-                <div className="col-span-2 text-slate-900">{a.accessories || '—'}</div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Scars & Marks</div>
-                <div className="col-span-2 text-slate-900 font-semibold">{a.scars || 'None recorded'}</div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5">
-                <div className="font-medium text-slate-500">Birthmarks & Tattoos</div>
-                <div className="col-span-2 text-slate-900">{a.birthmarks || a.tattoos || 'None recorded'}</div>
-              </div>
-              <div className="grid grid-cols-3 p-3.5 bg-orange-50/40">
-                <div className="font-bold text-slate-900">Key Distinguishing Clue</div>
-                <div className="col-span-2 font-bold text-orange-700">{a.identifying_clue || 'None'}</div>
-              </div>
+            ))}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-3.5 bg-[#eef3e8]">
+              <div className="font-semibold text-[#141814]">Key Distinguishing Clue</div>
+              <div className="sm:col-span-2 font-semibold text-[#2d3f18]">{a.identifying_clue || 'None'}</div>
             </div>
           </div>
         )}
 
-        {/* TAB 3: RECONCILIATION */}
         {activeTab === 'RECONCILIATION' && (
           <div className="space-y-6">
             {c.status === 'VERIFIED_MATCH' ? (
-              <div className="p-6 bg-emerald-50/80 border border-emerald-200 rounded-2xl space-y-4">
-                <div className="flex items-center gap-2.5 text-emerald-900 font-bold text-base">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              <div className="p-6 bg-[#eef6f0] border border-[#c3dfc9] rounded-2xl space-y-4">
+                <div className="flex items-center gap-2 text-[#1d5e2c] font-semibold text-base">
+                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   Verified Positive Match Confirmed
                 </div>
-                <p className="text-xs text-emerald-800 leading-relaxed">
-                  Relief coordinators have audited the evidence and verified that this case matches active rescue intake records. The person is safe and accounted for in the relief shelter network.
+                <p className="text-xs text-[#1d5e2c] leading-relaxed">
+                  Relief coordinators have audited the evidence and confirmed this record matches an active rescue intake.
                 </p>
 
-                <div className="p-5 bg-white border border-emerald-200/80 rounded-xl space-y-3 text-xs text-slate-900 shadow-xs">
-                  <div className="font-semibold text-sm text-slate-900 border-b border-slate-100 pb-2 flex items-center justify-between">
+                <div className="p-5 bg-white border border-[#c3dfc9] rounded-xl space-y-3 text-xs text-[#141814]">
+                  <div className="font-semibold text-sm border-b border-[#e4e6e2] pb-2 flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <Building className="w-4 h-4 text-slate-500" /> Designated Reunion Location
+                      <Building className="w-4 h-4 text-[#646a63]" aria-hidden="true" /> Designated Reunion Location
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">CONFIDENTIAL</span>
+                    <span className="text-[11px] font-mono text-[#646a63]">Protected</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div>
-                      <span className="text-slate-500 block">Shelter Camp:</span>
-                      <strong className="text-sm text-slate-900">Camp Relief Zone 2 (NDRF Battalion 4 Intake)</strong>
+                      <span className="text-[#646a63] block">Shelter Camp</span>
+                      <strong className="text-sm">Camp Relief Zone 2 (NDRF Battalion 4 Intake)</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Designated Coordinator:</span>
-                      <strong className="text-sm text-slate-900">Major Vikram Rathore</strong>
+                      <span className="text-[#646a63] block">Designated Coordinator</span>
+                      <strong className="text-sm">Major Vikram Rathore</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Helpline Verification PIN:</span>
-                      <span className="font-mono font-bold bg-slate-100 border border-slate-200 px-2 py-0.5 rounded text-slate-900 inline-block mt-0.5">
+                      <span className="text-[#646a63] block">Verification UID</span>
+                      <span className="font-mono font-semibold bg-[#f6f7f5] border border-[#e4e6e2] px-2 py-0.5 rounded inline-block mt-0.5">
                         {c.case_uid}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Emergency Desk Helpline:</span>
-                      <strong className="text-sm flex items-center gap-1.5 mt-0.5 text-emerald-700">
-                        <Phone className="w-3.5 h-3.5" /> +91 98765 43210 (24/7)
+                      <span className="text-[#646a63] block">Emergency Helpline</span>
+                      <strong className="text-sm flex items-center gap-1.5 mt-0.5 text-[#1d5e2c]">
+                        <Phone className="w-3.5 h-3.5" aria-hidden="true" /> +91 98765 43210 (24/7)
                       </strong>
                     </div>
                   </div>
 
                   {childSafeguards.isMinor && (
-                    <div className="mt-3 p-3 bg-rose-50/70 border border-rose-200 rounded-lg text-xs space-y-1">
-                      <span className="font-semibold text-rose-800 flex items-center gap-1.5">
-                        <Lock className="w-3.5 h-3.5 text-rose-600" /> Chain of Custody Guardian Requirement
+                    <div className="mt-3 p-3 bg-[#fdf0f0] border border-[#ebc2c2] rounded-lg text-xs space-y-1">
+                      <span className="font-semibold text-[#a32424] flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" /> Chain of Custody Guardian Requirement
                       </span>
-                      <p className="text-rose-700">
-                        In-person custody handover requires claimant Aadhaar/Voter ID matching the registered next of kin records, co-signed by the on-site Camp Magistrate.
+                      <p className="text-[#7c1b1b]">
+                        In-person custody handover requires claimant Aadhaar/Voter ID matching next-of-kin records, co-signed by the Camp Magistrate.
                       </p>
                     </div>
                   )}
                 </div>
               </div>
             ) : c.status === 'POSSIBLE_MATCH' ? (
-              <div className="p-6 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-4">
-                <div className="flex items-center gap-2.5 text-amber-900 font-bold text-base">
-                  <Clock className="w-5 h-5 text-amber-600" />
-                  Potential Algorithmic Candidate Under Review
+              <div className="p-6 bg-[#fdf6e7] border border-[#ebd4a4] rounded-2xl space-y-4">
+                <div className="flex items-center gap-2 text-[#855200] font-semibold text-base">
+                  <Clock className="w-5 h-5" aria-hidden="true" />
+                  Potential Candidate Under Review
                 </div>
-                <p className="text-xs text-amber-800 leading-relaxed">
-                  Our weighted matching engine has flagged a high-similarity candidate record matching key physical clues. Coordinators are currently auditing evidence side-by-side.
+                <p className="text-xs text-[#855200] leading-relaxed">
+                  The matching engine flagged a candidate record sharing key physical clues. Coordinators are auditing evidence side by side.
                 </p>
                 {canReview ? (
                   <Link to="/review">
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      leftIcon={<ShieldCheck className="w-4 h-4" />}
-                      className="shadow-sm"
-                    >
+                    <Button variant="brand" size="sm" leftIcon={<ShieldCheck className="w-4 h-4" />}>
                       Open Match Reviewer Audit
                     </Button>
                   </Link>
                 ) : isFamily ? (
-                  <div className="p-4 bg-white rounded-xl border border-amber-200/80 text-xs space-y-2 shadow-xs">
-                    <div className="font-semibold text-slate-900">Status of Verification:</div>
-                    <p className="text-slate-600 leading-relaxed">
-                      A trained humanitarian reviewer is actively verifying the physical clues with shelter officers. You will be notified immediately when identity verification is complete.
+                  <div className="p-4 bg-white rounded-xl border border-[#ebd4a4] text-xs space-y-2">
+                    <div className="font-semibold text-[#141814]">Verification Status</div>
+                    <p className="text-[#646a63] leading-relaxed">
+                      A verification officer is cross-checking physical clues with shelter staff. Updates will appear automatically.
                     </p>
                     <Link to={`/cases/${c.id}/status`}>
-                      <Button variant="brand" size="sm" leftIcon={<Heart className="w-4 h-4" />} className="shadow-sm">
+                      <Button variant="brand" size="sm" leftIcon={<Heart className="w-4 h-4" />}>
                         Open Family Status Tracker
                       </Button>
                     </Link>
@@ -555,10 +443,10 @@ export const CaseDetailPage: React.FC = () => {
                 ) : null}
               </div>
             ) : (
-              <div className="p-6 bg-slate-50/80 border border-slate-200/80 rounded-2xl space-y-2 text-xs text-slate-600">
-                <div className="font-semibold text-slate-900 text-sm">Active Algorithmic Sweep</div>
+              <div className="p-6 bg-[#f6f7f5] border border-[#e4e6e2] rounded-2xl space-y-2 text-xs text-[#646a63]">
+                <div className="font-semibold text-[#141814] text-sm">Active Algorithmic Sweep</div>
                 <p className="leading-relaxed">
-                  This case is continuously checked against all incoming survivor admissions from rescue boats, shelters, and medical intake desks.
+                  Continuously checked against incoming survivor admissions from rescue boats, shelters, and medical intake desks.
                 </p>
               </div>
             )}

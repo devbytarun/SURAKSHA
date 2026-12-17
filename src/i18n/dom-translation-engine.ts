@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — Autonomous Live Hindi & English Neural Localization Engine
+// Suraksha — Autonomous Live Hindi & English Neural Localization Engine
 // Deep DOM Scanner & High-Precision Hindi Transformer
 // Guarantees 100% of visible text transforms into pure, natural Hindi
 // ZERO English words left out: Full Vocabulary, Tokenizer & Phonetic Engine
@@ -66,14 +66,15 @@ const KNOWN_INDIAN_PROPER_NOUNS: Record<string, string> = {
   'guddu': 'गुड्डू',
   'chintu': 'चिंटू',
   'milan': 'मिलन',
+  'suraksha': 'सुरक्षा',
 };
 
 export function transliterateToHindi(englishWord: string): string {
   const clean = englishWord.toLowerCase().trim();
   if (!clean) return englishWord;
 
-  // Preserve technical IDs like MILAN-2026-924, 1078, 112, etc.
-  if (/^(milan|uid|rpc|id|c-|r-|pa-|v-)/i.test(clean) || /^[0-9.:\-_/+]+$/.test(clean)) {
+  // Preserve technical IDs like SURAKSHA-2026-924, 1078, 112, etc.
+  if (/^(suraksha|milan|uid|rpc|id|c-|r-|pa-|v-)/i.test(clean) || /^[0-9.:\-_/+]+$/.test(clean)) {
     return englishWord;
   }
 
@@ -209,6 +210,7 @@ export function transliterateToHindi(englishWord: string): string {
 // ------------------------------------------------------------
 const HINDI_PHRASE_DICTIONARY: Record<string, string> = {
   // Navigation & Branding
+  'suraksha': 'सुरक्षा (Suraksha)',
   'milan': 'मिलन (MILAN)',
   'disaster grid': 'आपदा ग्रिड',
   'relief grid live': 'राहत ग्रिड सक्रिय',
@@ -386,6 +388,7 @@ const HINDI_PHRASE_DICTIONARY: Record<string, string> = {
   'e.g. 9': 'उदा. 9',
   'dd-mm-yyyy': 'दिन-माह-वर्ष',
   'search by uid, name, district, marks or camp...': 'यूआईडी, नाम, जिला, शारीरिक निशान या शिविर से खोजें...',
+  'e.g. family@suraksha.demo or your@email.com': 'उदा. family@suraksha.demo या आपका ईमेल',
   'e.g. family@milan.demo or your@email.com': 'उदा. family@milan.demo या आपका ईमेल',
   '••••••••': '••••••••',
 };
@@ -857,6 +860,8 @@ const EXPLICIT_REVERSE_PHRASES: Record<string, string> = {
   'हाल की गतिविधि': 'Recent Activity',
   'त्वरित कार्रवाई': 'Quick Actions',
   'राहत ग्रिड सक्रिय': 'Relief Grid Live',
+  'सुरक्षा (suraksha)': 'Suraksha',
+  'सुरक्षा': 'Suraksha',
   'मिलन (milan)': 'MILAN',
   'मिलन': 'MILAN',
   'रद्द करें': 'Cancel',

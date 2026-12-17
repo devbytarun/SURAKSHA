@@ -32,30 +32,31 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center gap-1.5 font-mono font-semibold uppercase tracking-wider rounded-md select-none transition-colors';
+  const baseStyles =
+    'inline-flex items-center gap-1.5 font-body font-medium rounded-full select-none transition-colors duration-150';
 
   const variantStyles: Record<BadgeVariant, string> = {
-    'brand': 'bg-orange-50 text-orange-700 border border-orange-200',
-    'mint': 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-    'verified': 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-    'pending': 'bg-amber-50 text-amber-800 border border-amber-200',
-    'critical': 'bg-rose-50 text-rose-700 border border-rose-200',
-    'coral': 'bg-orange-50 text-orange-700 border border-orange-200',
-    'info': 'bg-blue-50 text-blue-700 border border-blue-200',
-    'offline': 'bg-slate-100 text-slate-600 border border-slate-200',
-    'shade': 'bg-slate-50 text-slate-700 border border-slate-200',
-    'outline': 'bg-transparent text-slate-700 border border-slate-200',
-    'dark': 'bg-slate-900 text-white border border-slate-900',
-    'rescue': 'bg-orange-50 text-orange-800 border border-orange-200',
-    'hospital': 'bg-blue-50 text-blue-800 border border-blue-200',
-    'forest': 'bg-slate-900 text-white border border-slate-900',
-    'cream': 'bg-amber-50 text-amber-900 border border-amber-200',
-    'peach': 'bg-orange-50 text-orange-800 border border-orange-200',
+    brand: 'bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba]',
+    mint: 'bg-[#eef6f0] text-[#1d5e2c] border border-[#c3dfc9]',
+    verified: 'bg-[#eef6f0] text-[#1d5e2c] border border-[#c3dfc9]',
+    pending: 'bg-[#fdf6e7] text-[#855200] border border-[#ebd4a4]',
+    critical: 'bg-[#fdf0f0] text-[#a32424] border border-[#ebc2c2]',
+    coral: 'bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba]',
+    info: 'bg-[#eef4fb] text-[#1c4f82] border border-[#c3d6ec]',
+    offline: 'bg-[#f6f7f5] text-[#646a63] border border-[#e4e6e2]',
+    shade: 'bg-[#f6f7f5] text-[#3f453f] border border-[#e4e6e2]',
+    outline: 'bg-white text-[#3f453f] border border-[#e4e6e2]',
+    dark: 'bg-[#141814] text-white border border-[#141814]',
+    rescue: 'bg-[#eef3e8] text-[#2d3f18] border border-[#c9d7ba]',
+    hospital: 'bg-[#eef4fb] text-[#1c4f82] border border-[#c3d6ec]',
+    forest: 'bg-[#2d3f18] text-white border border-[#2d3f18]',
+    cream: 'bg-[#f6f7f5] text-[#3f453f] border border-[#e4e6e2]',
+    peach: 'bg-[#fdf6e7] text-[#855200] border border-[#ebd4a4]',
   };
 
   const sizeStyles = {
-    'sm': 'text-[10px] py-0.5 px-2 rounded',
-    'md': 'text-[11px] py-0.5 px-2.5 rounded-md',
+    sm: 'text-[11px] py-0.5 px-2.5',
+    md: 'text-xs py-1 px-3',
   };
 
   return (

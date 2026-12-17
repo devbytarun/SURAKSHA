@@ -21,7 +21,7 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<LanguageCode>(() => {
     try {
-      const saved = (localStorage.getItem('milan_locale') || localStorage.getItem('milan_language')) as LanguageCode;
+      const saved = (localStorage.getItem('suraksha_locale') || localStorage.getItem('suraksha_language')) as LanguageCode;
       if (saved && locales[saved]) {
         return saved;
       }
@@ -40,8 +40,8 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (locales[lang]) {
       setLanguageState(lang);
       try {
-        localStorage.setItem('milan_locale', lang);
-        localStorage.setItem('milan_language', lang);
+        localStorage.setItem('suraksha_locale', lang);
+        localStorage.setItem('suraksha_language', lang);
       } catch {
         // ignore
       }

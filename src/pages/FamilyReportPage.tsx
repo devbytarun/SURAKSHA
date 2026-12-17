@@ -23,7 +23,7 @@ const FAMILY_STEPS: FormStep[] = [
   { id: 'clothing', title: 'Clothing & Belongings', subtitle: 'What the missing person was wearing' },
   { id: 'incident', title: 'Last Known Location', subtitle: 'Date, time, and last observed location' },
   { id: 'clues', title: 'Identifying Clues', subtitle: 'Scars, birthmarks, tattoos, distinguishing features' },
-  { id: 'review', title: 'Review & Submit', subtitle: 'Confirm all details before generating Milan UID' },
+  { id: 'review', title: 'Review & Submit', subtitle: 'Confirm all details before generating Suraksha UID' },
 ];
 
 export const FamilyReportPage: React.FC = () => {
@@ -191,44 +191,43 @@ export const FamilyReportPage: React.FC = () => {
   // Success Confirmation Screen
   if (submittedUid) {
     return (
-      <div className="max-w-2xl mx-auto my-8 bg-white border border-slate-200/90 rounded-2xl p-8 shadow-card text-center space-y-6 font-body">
-        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto border border-emerald-200 shadow-sm">
-          <CheckCircle2 className="w-8 h-8" />
+      <div className="max-w-2xl mx-auto my-8 bg-white border border-[#e4e6e2] rounded-2xl p-8 shadow-card text-center space-y-6 font-body">
+        <div className="w-14 h-14 bg-[#eef6f0] text-[#1d5e2c] rounded-2xl flex items-center justify-center mx-auto border border-[#c3dfc9]">
+          <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
         </div>
 
         <div>
-          <span className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-200 font-mono">
+          <span className="inline-flex items-center text-xs font-medium text-[#1d5e2c] bg-[#eef6f0] px-3 py-1 rounded-full border border-[#c3dfc9]">
             Report Successfully Filed
           </span>
-          <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight mt-3">
+          <h2 className="font-display text-2xl font-medium text-[#141814] tracking-[-0.02em] mt-3">
             Missing Person Case Created
           </h2>
-          <p className="text-xs text-slate-600 mt-1">
+          <p className="text-xs text-[#646a63] mt-1">
             Your report has been broadcast to all active camp rescue shelters and hospital triage registries.
           </p>
         </div>
 
-        {/* UID Box */}
-        <div className="p-6 bg-slate-900 text-white rounded-xl shadow-sm max-w-sm mx-auto space-y-1 border border-slate-800">
-          <div className="text-[10px] font-mono font-semibold text-slate-400 uppercase tracking-widest">
+        <div className="p-6 bg-[#141814] text-white rounded-xl max-w-sm mx-auto space-y-1">
+          <div className="text-xs text-white/70">
             Case Identification UID
           </div>
-          <div className="text-3xl font-mono font-bold tracking-wider text-orange-400">
+          <div className="text-3xl font-mono font-semibold tracking-wider text-[#c9d7ba] tabular-nums">
             {submittedUid}
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-xs text-white/70">
             Save this UID to track case status or quote to relief officers.
           </div>
         </div>
 
-        <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-xl text-left text-xs text-slate-700 space-y-2">
-          <div className="font-semibold flex items-center gap-1.5 text-slate-900">
-            <Sparkles className="w-4 h-4 text-orange-600" /> What Happens Next:
+        <div className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl text-left text-xs text-[#3f453f] space-y-2">
+          <div className="font-semibold flex items-center gap-1.5 text-[#141814]">
+            <Sparkles className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" /> What Happens Next
           </div>
-          <ul className="list-disc pl-5 space-y-1 text-slate-600">
+          <ul className="list-disc pl-5 space-y-1 text-[#646a63]">
             <li>The algorithmic matching engine is actively cross-referencing field rescue intakes.</li>
             <li>If a high-confidence candidate is found, human reviewers will audit evidence before notifying you.</li>
-            <li>You can check real-time progress anytime in the Cases Registry.</li>
+            <li>You can check progress anytime in the Cases Registry.</li>
           </ul>
         </div>
 
@@ -609,8 +608,8 @@ export const FamilyReportPage: React.FC = () => {
       {/* STEP 5: Identifying Clues */}
       {currentStep === 4 && (
         <div className="space-y-4">
-          <div className="p-4 bg-orange-50/60 border border-orange-200/80 rounded-xl text-xs text-slate-700 leading-relaxed">
-            <strong className="text-orange-900 font-semibold">Key Matching Feature:</strong> Physical clues (scars, birthmarks, accessories) are weighted highest in our algorithm when persons cannot speak their names.
+          <div className="p-4 bg-[#eef3e8] border border-[#c9d7ba] rounded-xl text-xs text-[#3f453f] leading-relaxed">
+            <strong className="text-[#2d3f18] font-semibold">Key Matching Feature:</strong> Physical clues (scars, birthmarks, accessories) are weighted highest in our algorithm when persons cannot speak their names.
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -701,10 +700,10 @@ export const FamilyReportPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-900">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-4 bg-[#fdf6e7] border border-[#ebd4a4] rounded-xl flex items-start gap-2.5 text-xs text-[#855200]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <strong>Submission Verification:</strong> By submitting, this case will be registered in MILAN under your account. A tracking UID will be assigned and matched against live rescue intakes.
+              <strong>Submission Verification:</strong> By submitting, this case will be registered in Suraksha under your account. A tracking UID will be assigned and matched against live rescue intakes.
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — Anti-Trafficking & Safe Child Handover Protocol
+// Suraksha — Anti-Trafficking & Safe Child Handover Protocol
 // HackX 4.0 Innovation 4: Child Protection & Chain of Custody
 // Enforces dual-authorization handovers, biological age gating,
 // and tamper-proof cryptographic audit certificates.
@@ -46,7 +46,7 @@ function computeAuditHash(input: string): string {
     hash = (hash * 0x01000193) >>> 0;
   }
   const hex = hash.toString(16).padStart(8, '0');
-  return `MILAN-SAFE-${hex.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+  return `SURAKSHA-SAFE-${hex.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
 }
 
 /**

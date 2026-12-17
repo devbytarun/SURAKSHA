@@ -39,38 +39,31 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
   disabled,
   ...props
 }, ref) => {
-  // Production grade: restrained typography, crisp boundary, subtle micro-scale on active
-  const baseStyles = 'inline-flex items-center justify-center font-body font-medium transition-all duration-150 ease-out select-none whitespace-nowrap cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
+  const baseStyles =
+    'inline-flex items-center justify-center font-body font-medium select-none whitespace-nowrap cursor-pointer touch-manipulation transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d3f18] focus-visible:ring-offset-2';
 
   const variantStyles: Record<ButtonVariant, string> = {
-    // Primary Action: Deep Slate/Ink with white text and clean hover
-    'primary': 'bg-[#0f172a] text-white hover:bg-[#1e293b] active:bg-[#020617] shadow-sm focus-visible:ring-[#0f172a]',
-    // Brand Action: Warm Orange Accent with white text
-    'brand': 'bg-[#ea580c] text-white hover:bg-[#c2410c] active:bg-[#9a3412] shadow-sm focus-visible:ring-[#ea580c]',
-    // Secondary Action: Clean white background with crisp 1px slate-200 border
-    'secondary': 'bg-white text-[#0f172a] border border-slate-200 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 active:bg-slate-100 shadow-sm focus-visible:ring-slate-400',
-    // Tertiary Action: Minimal, transparent with subtle hover pill
-    'tertiary': 'bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-slate-400',
-    // Secondary on dark surfaces
-    'secondary-on-dark': 'bg-white text-[#0f172a] hover:bg-slate-100 active:bg-slate-200 shadow-sm focus-visible:ring-white',
-    'outline-dark': 'bg-white text-[#0f172a] hover:bg-slate-100 active:bg-slate-200 shadow-sm focus-visible:ring-white',
-    'outline-light': 'bg-white text-[#0f172a] border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 shadow-sm focus-visible:ring-slate-400',
-    // Danger / Critical Action: Rose-600
-    'critical': 'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm focus-visible:ring-rose-500',
-    'coral': 'bg-[#ea580c] text-white hover:bg-[#c2410c] active:bg-[#9a3412] shadow-sm focus-visible:ring-[#ea580c]',
-    // Legacy aliases mapped to primary ink
-    'forest': 'bg-[#0f172a] text-white hover:bg-[#1e293b] active:bg-[#020617] shadow-sm focus-visible:ring-[#0f172a]',
-    'aloe': 'bg-[#0f172a] text-white hover:bg-[#1e293b] active:bg-[#020617] shadow-sm focus-visible:ring-[#0f172a]',
-    'rescue': 'bg-[#0f172a] text-white hover:bg-[#1e293b] active:bg-[#020617] shadow-sm focus-visible:ring-[#0f172a]',
-    'ghost': 'bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-slate-400',
-    'ghost-dark': 'bg-transparent text-white hover:bg-white/10 active:bg-white/20 focus-visible:ring-white',
-    'pill': 'bg-white text-[#0f172a] border border-slate-200 rounded-full hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 shadow-sm focus-visible:ring-slate-400',
+    primary: 'bg-[#141814] text-white hover:bg-[#252b25] active:bg-[#0b0e0b]',
+    brand: 'bg-[#2d3f18] text-white hover:bg-[#233212] active:bg-[#1a260d]',
+    secondary: 'bg-white text-[#141814] border border-[#e4e6e2] hover:bg-[#f6f7f5] hover:border-[#c8ccc5] active:bg-[#eceeed]',
+    tertiary: 'bg-transparent text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] active:bg-[#eceeed]',
+    'secondary-on-dark': 'bg-white text-[#141814] hover:bg-[#f6f7f5] active:bg-[#eceeed]',
+    'outline-dark': 'bg-white text-[#141814] hover:bg-[#f6f7f5] active:bg-[#eceeed]',
+    'outline-light': 'bg-white text-[#141814] border border-[#e4e6e2] hover:bg-[#f6f7f5] hover:border-[#c8ccc5]',
+    critical: 'bg-[#a32424] text-white hover:bg-[#881d1d] active:bg-[#701616]',
+    coral: 'bg-[#2d3f18] text-white hover:bg-[#233212]',
+    forest: 'bg-[#2d3f18] text-white hover:bg-[#233212]',
+    aloe: 'bg-[#2d3f18] text-white hover:bg-[#233212]',
+    rescue: 'bg-[#141814] text-white hover:bg-[#252b25]',
+    ghost: 'bg-transparent text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]',
+    'ghost-dark': 'bg-transparent text-white hover:bg-white/10 active:bg-white/20',
+    pill: 'bg-white text-[#141814] border border-[#e4e6e2] rounded-full hover:bg-[#f6f7f5] hover:border-[#c8ccc5]',
   };
 
   const sizeStyles: Record<ButtonSize, string> = {
-    'sm': 'text-xs h-9 px-3.5 gap-1.5 rounded-lg',
-    'md': 'text-sm h-10 px-4 gap-2 rounded-lg',
-    'lg': 'text-base h-12 px-6 gap-2.5 rounded-xl',
+    sm: 'text-xs h-9 px-3.5 gap-1.5 rounded-[10px]',
+    md: 'text-sm h-10 px-4 gap-2 rounded-[10px]',
+    lg: 'text-sm h-11 px-5 gap-2.5 rounded-[12px]',
   };
 
   return (
@@ -81,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
       {...props}
     >
       {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
       ) : leftIcon ? (
         <span className="shrink-0">{leftIcon}</span>
       ) : null}

@@ -21,6 +21,138 @@ import {
 import { Button } from '../components/ui/Button.tsx';
 import { Badge } from '../components/ui/Badge.tsx';
 
+interface MetricItem {
+  label: string;
+  value: string;
+  sub: string;
+  tone?: 'default' | 'olive' | 'pending' | 'critical';
+}
+
+interface ModuleItem {
+  title: string;
+  desc: string;
+  to?: string;
+  ctaLabel?: string;
+  meta?: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const MetricGrid: React.FC<{ items: MetricItem[] }> = ({ items }) => (
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    {items.map((m) => {
+      const valColor =
+        m.tone === 'olive'
+          ? 'text-[#1d5e2c]'
+          : m.tone === 'pending'
+          ? 'text-[#855200]'
+          : m.tone === 'critical'
+          ? 'text-[#a32424]'
+          : 'text-[#141814]';
+      return (
+        <div
+          key={m.label}
+          className="bg-white border border-[#e4e6e2] rounded-2xl p-5 sm:p-6 shadow-card"
+        >
+          <div className="text-xs font-medium text-[#646a63]">{m.label}</div>
+          <div className={`text-3xl font-medium tracking-tight mt-2 tabular-nums ${valColor}`}>
+            {m.value}
+          </div>
+          <div className="text-xs text-[#646a63] mt-1">{m.sub}</div>
+        </div>
+      );
+    })}
+  </div>
+);
+
+const ModuleGrid: React.FC<{ items: ModuleItem[] }> = ({ items }) => (
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+    {items.map((mod) => {
+      const Icon = mod.icon;
+      return (
+        <div
+          key={mod.title}
+          className="bg-white border border-[#e4e6e2] rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-4"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-medium text-sm text-[#141814]">
+              <Icon className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+              <span>{mod.title}</span>
+            </div>
+            <p className="text-xs text-[#646a63] leading-relaxed">{mod.desc}</p>
+          </div>
+          {mod.to && mod.ctaLabel ? (
+            <Link
+              to={mod.to}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2d3f18] hover:underline pt-1"
+            >
+              <span>{mod.ctaLabel}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          ) : mod.meta ? (
+            <div className="text-[11px] text-[#646a63] pt-2 border-t border-[#e4e6e2]">{mod.meta}</div>
+          ) : null}
+        </div>
+      );
+    })}
+  </div>
+);
+
+const HelplineGrid: React.FC<{ title: string; subtitle?: string }> = ({ title, subtitle }) => (
+  <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
+    <div className="flex items-center gap-2 text-[#141814] font-medium text-base">
+      <Phone className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+      <span>{title}</span>
+    </div>
+    {subtitle && <p className="text-xs text-[#646a63]">{subtitle}</p>}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+      {[
+        { href: 'tel:1078', num: '1078', name: 'NDMA Helpline', sub: 'National Disaster Management' },
+        { href: 'tel:112', num: '112', name: 'National Emergency', sub: 'Police, Fire & Rescue' },
+        { href: 'tel:1098', num: '1098', name: 'Childline India', sub: 'Unaccompanied Children' },
+        { href: 'tel:+919876543210', num: '+91 98765 43210', name: 'Family Reunion Desk', sub: 'NDRF Central Coordination' },
+      ].map((h) => (
+        <a
+          key={h.name}
+          href={h.href}
+          className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl hover:border-[#2d3f18] hover:bg-[#eef3e8] transition-colors block text-center"
+        >
+          <div className="font-mono text-lg font-semibold text-[#141814] tabular-nums truncate">
+            {h.num}
+          </div>
+          <div className="text-xs font-medium text-[#141814] mt-1">{h.name}</div>
+          <div className="text-[11px] text-[#646a63]">{h.sub}</div>
+        </a>
+      ))}
+    </div>
+  </div>
+);
+
+const DashboardHeader: React.FC<{
+  roleLabel: string;
+  scopeBadge: string;
+  welcomeName: string;
+  subtitle: string;
+  actions: React.ReactNode;
+}> = ({ roleLabel, scopeBadge, welcomeName, subtitle, actions }) => (
+  <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div className="space-y-2 min-w-0">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="shade" size="sm">
+          {roleLabel}
+        </Badge>
+        <Badge variant="brand" size="sm">
+          {scopeBadge}
+        </Badge>
+      </div>
+      <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#141814]">
+        Welcome, {welcomeName}
+      </h1>
+      <p className="text-xs sm:text-sm text-[#646a63]">{subtitle}</p>
+    </div>
+    <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">{actions}</div>
+  </div>
+);
+
 export const DashboardPage: React.FC = () => {
   const { profile } = useAuth();
   const navigate = useNavigate();
@@ -40,9 +172,7 @@ export const DashboardPage: React.FC = () => {
     VOLUNTEER: 'Community Volunteer',
   };
 
-  // -------------------------------------------------------------------------
-  // 1. FAMILY DASHBOARD VIEW
-  // -------------------------------------------------------------------------
+  // 1. FAMILY DASHBOARD
   if (role === 'FAMILY') {
     const familyCases = userCases.filter(
       (c) =>
@@ -52,51 +182,34 @@ export const DashboardPage: React.FC = () => {
     );
 
     return (
-      <div className="space-y-8 pb-12 max-w-5xl mx-auto">
-        {/* Header Banner */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <Badge variant="shade" size="sm">
-                {roleLabels.FAMILY}
-              </Badge>
-              <Badge variant="brand" size="sm" icon={<Heart className="w-3 h-3 text-orange-600" />}>
-                Family Support Portal
-              </Badge>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Welcome, {profile?.full_name || 'Anita Sharma'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              Live status tracking for your reported missing relatives across all emergency relief nodes.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 w-full md:w-auto">
+      <div className="space-y-8 pb-12 max-w-5xl mx-auto font-body">
+        <DashboardHeader
+          roleLabel={roleLabels.FAMILY}
+          scopeBadge="Family Support Portal"
+          welcomeName={profile?.full_name || 'Anita Sharma'}
+          subtitle="Live status tracking for your reported missing relatives across emergency relief nodes."
+          actions={
             <Button
               variant="brand"
               size="md"
               onClick={() => navigate('/report/missing')}
               leftIcon={<PlusCircle className="w-4 h-4" />}
-              className="w-full md:w-auto whitespace-nowrap shadow-sm"
+              className="w-full md:w-auto"
             >
               Report Another Missing Person
             </Button>
-          </div>
-        </div>
+          }
+        />
 
-        {/* My Registered Cases (Empathetic Status Cards) */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                My Missing Person Case Reports
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-xl font-medium text-[#141814]">My Missing Person Case Reports</h2>
+              <p className="text-xs text-[#646a63] mt-0.5">
                 Continuously monitored by humanitarian search teams
               </p>
             </div>
-            <span className="text-xs text-slate-500 font-mono font-medium">
+            <span className="text-xs text-[#646a63] font-medium tabular-nums">
               {familyCases.length} Registered Report{familyCases.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -110,24 +223,24 @@ export const DashboardPage: React.FC = () => {
               return (
                 <div
                   key={c.id}
-                  className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-4"
+                  className="bg-white border border-[#e4e6e2] rounded-2xl p-6 shadow-card space-y-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/60 flex items-center justify-center text-orange-600 shrink-0">
-                        <Heart className="w-5 h-5 text-orange-600" />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e4e6e2] pb-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#eef3e8] border border-[#c9d7ba] flex items-center justify-center text-[#2d3f18] shrink-0">
+                        <Heart className="w-5 h-5" aria-hidden="true" />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900 text-base">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-[#141814] text-base">
                             {a.full_name || 'Missing Relative'}
                           </span>
-                          <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200/80">
+                          <span className="font-mono text-xs font-semibold text-[#141814] bg-[#f6f7f5] px-2.5 py-0.5 rounded-md border border-[#e4e6e2]">
                             {c.case_uid}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-500 mt-0.5">
-                          {a.age ? `Age ${a.age}` : 'Age Unknown'} • {a.gender || 'Unknown'} • Last seen: {r.found_location || 'Incident zone'}
+                        <div className="text-xs text-[#646a63] mt-0.5">
+                          {a.age ? `Age ${a.age}` : 'Age Unknown'} · {a.gender || 'Unknown'} · Last seen: {r.found_location || 'Incident zone'}
                         </div>
                       </div>
                     </div>
@@ -135,54 +248,60 @@ export const DashboardPage: React.FC = () => {
                     <Badge
                       variant={isVerified ? 'verified' : isPossible ? 'pending' : 'shade'}
                       size="md"
-                      icon={isVerified ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <Clock className="w-4 h-4 text-amber-500" />}
+                      icon={
+                        isVerified ? (
+                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        )
+                      }
                     >
-                      {isVerified ? 'VERIFIED MATCH' : isPossible ? 'POTENTIAL MATCH UNDER AUDIT' : 'SEARCHING'}
+                      {isVerified ? 'Verified Match' : isPossible ? 'Match Under Audit' : 'Searching'}
                     </Badge>
                   </div>
 
-                  {/* Empathetic Progress Status Note */}
-                  <div className={`p-4 rounded-xl text-xs leading-relaxed ${
-                    isVerified
-                      ? 'bg-emerald-50/80 border border-emerald-200 text-emerald-900'
-                      : isPossible
-                      ? 'bg-amber-50/80 border border-amber-200 text-amber-900'
-                      : 'bg-slate-50 border border-slate-200/80 text-slate-700'
-                  }`}>
+                  <div
+                    className={`p-4 rounded-xl text-xs leading-relaxed border ${
+                      isVerified
+                        ? 'bg-[#eef6f0] border-[#c3dfc9] text-[#1d5e2c]'
+                        : isPossible
+                        ? 'bg-[#fdf6e7] border-[#ebd4a4] text-[#855200]'
+                        : 'bg-[#f6f7f5] border-[#e4e6e2] text-[#3f453f]'
+                    }`}
+                  >
                     {isVerified ? (
                       <div className="space-y-1">
-                        <strong className="block text-sm text-emerald-800 flex items-center gap-1.5 font-semibold">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Good News: Match Confirmed by Relief Coordinators!
+                        <strong className="flex items-center gap-1.5 text-sm font-semibold">
+                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Match Confirmed by Relief Coordinators
                         </strong>
-                        <p className="text-emerald-700">
-                          Your relative has been verified and is safe at Camp Relief Zone 2. Please open the Status Tracker to view reunion desk coordination and contact details.
+                        <p>
+                          Your relative has been verified at Camp Relief Zone 2. Open the Status Tracker for reunion desk details.
                         </p>
                       </div>
                     ) : isPossible ? (
                       <div className="space-y-1">
-                        <strong className="block text-sm text-amber-900 flex items-center gap-1.5 font-semibold">
-                          <Clock className="w-4 h-4 text-amber-600" /> Potential Match Under Active Verification
+                        <strong className="flex items-center gap-1.5 text-sm font-semibold">
+                          <Clock className="w-4 h-4" aria-hidden="true" /> Potential Match Under Verification
                         </strong>
-                        <p className="text-amber-800">
-                          A rescue camp intake shares physical characteristics with your report. Humanitarian officers are actively verifying identifying marks with shelter staff. You will receive direct updates as soon as verification completes.
+                        <p>
+                          A rescue camp intake shares physical characteristics with your report. Officers are verifying identifying marks with shelter staff.
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-1">
-                        <strong className="block text-sm text-slate-900 flex items-center gap-1.5 font-semibold">
-                          <RefreshCw className="w-4 h-4 text-slate-600" /> Active Search in Progress
+                        <strong className="flex items-center gap-1.5 text-sm font-semibold text-[#141814]">
+                          <RefreshCw className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" /> Active Search in Progress
                         </strong>
-                        <p className="text-slate-600">
-                          Your report is active across all relief shelter networks and is continuously matched against incoming boat rescues and medical registrations.
+                        <p>
+                          Your report is active across relief shelters and checked against incoming boat rescues and medical registrations.
                         </p>
                       </div>
                     )}
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <div className="text-xs text-slate-500">
-                      Identifying clue: <strong className="text-slate-800 font-semibold">{a.identifying_clue || a.scars || 'Recorded'}</strong>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="text-xs text-[#646a63]">
+                      Identifying clue: <strong className="text-[#141814] font-medium">{a.identifying_clue || a.scars || 'Recorded'}</strong>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -204,255 +323,143 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Transparency Counters */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card text-center hover:shadow-card-hover transition-all duration-200">
-            <div className="text-2xl font-bold tracking-tight text-slate-900">94</div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mt-1">
-              Rescue Intakes Cross-Checked
+          {[
+            { num: '94', label: 'Rescue Intakes Checked', sub: 'Shelter & camp arrivals' },
+            { num: '6', label: 'Active Relief Zones', sub: 'Sector 4, NDRF Camps 1-5' },
+            { num: '24/7', label: 'Reconciliation Sweep', sub: 'Continuous attribute matching' },
+          ].map((stat) => (
+            <div key={stat.label} className="bg-white border border-[#e4e6e2] rounded-2xl p-5 shadow-card text-center">
+              <div className="text-2xl font-medium text-[#141814] tabular-nums">{stat.num}</div>
+              <div className="text-xs font-medium text-[#141814] mt-1">{stat.label}</div>
+              <div className="text-[11px] text-[#646a63] mt-0.5">{stat.sub}</div>
             </div>
-            <div className="text-[11px] text-slate-600 mt-1">Shelter & camp arrivals</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card text-center hover:shadow-card-hover transition-all duration-200">
-            <div className="text-2xl font-bold tracking-tight text-slate-900">6</div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mt-1">
-              Active Relief Zones
-            </div>
-            <div className="text-[11px] text-slate-600 mt-1">Sector 4, NDRF Camps 1-5</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card text-center hover:shadow-card-hover transition-all duration-200">
-            <div className="text-2xl font-bold tracking-tight text-slate-900">24 / 7</div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mt-1">
-              Live Reconciliation Sweep
-            </div>
-            <div className="text-[11px] text-slate-600 mt-1">Continuous multi-factor matching</div>
-          </div>
+          ))}
         </div>
 
-        {/* Emergency & Official Helplines */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
-          <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
-            <Phone className="w-5 h-5 text-orange-600" />
-            Official Emergency Helpline Directory
-          </div>
-          <p className="text-xs text-slate-600">
-            Need immediate assistance or have urgent information about a missing person? Call authorized disaster helplines:
-          </p>
+        <HelplineGrid
+          title="Official Emergency Helpline Directory"
+          subtitle="Call national disaster desks for urgent assistance or updates on a missing relative."
+        />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-            <a
-              href="tel:1078"
-              className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group"
-            >
-              <div className="font-mono text-xl font-black text-slate-900 group-hover:text-orange-600 transition-colors">1078</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">NDMA Helpline</div>
-              <div className="text-[11px] text-slate-500">National Disaster Management (Toll Free)</div>
-            </a>
-
-            <a
-              href="tel:112"
-              className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group"
-            >
-              <div className="font-mono text-xl font-black text-slate-900 group-hover:text-orange-600 transition-colors">112</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">National Emergency</div>
-              <div className="text-[11px] text-slate-500">Police, Fire & Rescue Dispatch</div>
-            </a>
-
-            <a
-              href="tel:1098"
-              className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group"
-            >
-              <div className="font-mono text-xl font-black text-slate-900 group-hover:text-orange-600 transition-colors">1098</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">Childline India</div>
-              <div className="text-[11px] text-slate-500">24/7 Missing & Unaccompanied Children</div>
-            </a>
-
-            <a
-              href="tel:+919876543210"
-              className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group"
-            >
-              <div className="font-mono text-base font-bold text-emerald-700 group-hover:text-orange-600 transition-colors truncate">+91 98765 43210</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">Family Reunion Desk</div>
-              <div className="text-[11px] text-slate-500">NDRF Central Camp Coordination Desk</div>
-            </a>
-          </div>
-        </div>
-
-        {/* Protection & Privacy Notice */}
-        <div className="p-5 bg-slate-50/80 border border-slate-200/80 rounded-2xl text-xs space-y-2">
-          <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-            <Lock className="w-4 h-4 text-slate-400" />
+        <div className="p-5 bg-[#f6f7f5] border border-[#e4e6e2] rounded-2xl text-xs space-y-1.5">
+          <div className="font-semibold text-[#141814] flex items-center gap-1.5">
+            <Lock className="w-4 h-4 text-[#646a63]" aria-hidden="true" />
             Victim Protection & Data Safeguards
           </div>
-          <p className="text-slate-600 leading-relaxed">
-            To prevent fraud, exploitation, and unauthorized approaches, detailed shelter rosters, confidential clinical records, and algorithmic match scores are restricted to vetted humanitarian personnel. All identity verifications are performed by authorized officers in person before public reunion notifications.
+          <p className="text-[#646a63] leading-relaxed">
+            Detailed shelter rosters, clinical records, and internal match scores are restricted to vetted humanitarian personnel to protect vulnerable survivors.
           </p>
         </div>
       </div>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // 2. REVIEWER DASHBOARD VIEW
-  // -------------------------------------------------------------------------
+  // 2. REVIEWER DASHBOARD
   if (role === 'REVIEWER') {
     return (
-      <div className="space-y-8 pb-12">
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <Badge variant="shade" size="sm">
-                {roleLabels.REVIEWER}
-              </Badge>
-              <Badge variant="verified" size="sm" icon={<ShieldCheck className="w-3 h-3 text-emerald-600" />}>
-                Humanitarian Audit Authority
-              </Badge>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Welcome, {profile?.full_name || 'Kavita Nair'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              {profile?.organization_name || 'Disaster Coordination Cell'} • Multi-Attribute Verification Audit Active
-            </p>
-          </div>
+      <div className="space-y-8 pb-12 font-body">
+        <DashboardHeader
+          roleLabel={roleLabels.REVIEWER}
+          scopeBadge="Humanitarian Audit Authority"
+          welcomeName={profile?.full_name || 'Kavita Nair'}
+          subtitle={`${profile?.organization_name || 'Disaster Coordination Cell'} · Multi-attribute verification audit active`}
+          actions={
+            <>
+              <Button
+                variant="brand"
+                size="md"
+                onClick={() => navigate('/review')}
+                leftIcon={<ShieldCheck className="w-4 h-4" />}
+              >
+                Open Verification Queue
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/dossier')}
+                leftIcon={<FileText className="w-4 h-4" />}
+              >
+                Forensic Dossiers
+              </Button>
+            </>
+          }
+        />
 
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <Button
-              variant="brand"
-              size="md"
-              onClick={() => navigate('/review')}
-              leftIcon={<ShieldCheck className="w-4 h-4" />}
-              className="w-full md:w-auto shadow-sm"
-            >
-              Open Verification Queue
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => navigate('/dossier')}
-              leftIcon={<FileText className="w-4 h-4" />}
-              className="w-full md:w-auto"
-            >
-              Forensic Dossiers
-            </Button>
-          </div>
-        </div>
+        <MetricGrid
+          items={[
+            { label: 'Awaiting Verification', value: '17', sub: 'High-similarity candidate pairs', tone: 'pending' },
+            { label: 'Minor Protection Alerts', value: '3', sub: 'Dual-officer custody required', tone: 'critical' },
+            { label: 'Conflicting Clues', value: '5', sub: 'Field officer clarification pending' },
+            { label: 'Verified Reunions', value: '32', sub: 'Audited and certified by team', tone: 'olive' },
+          ]}
+        />
 
-        {/* Reviewer Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Awaiting Verification</div>
-            <div className="text-3xl font-bold tracking-tight text-amber-600 mt-2">17</div>
-            <div className="text-xs text-slate-600 mt-1">High-similarity candidate pairs</div>
-          </div>
+        <ModuleGrid
+          items={[
+            {
+              title: 'Side-by-Side Audit',
+              desc: 'Compare deterministic matrices, physical scars, clothing, and field notes side by side.',
+              to: '/review',
+              ctaLabel: 'Audit Candidates',
+              icon: ShieldCheck,
+            },
+            {
+              title: 'Forensic Verification Dossiers',
+              desc: 'Inspect multi-factor confidence ratings, breakdown scores, and discrepancy alerts.',
+              to: '/dossier',
+              ctaLabel: 'View Dossier Engine',
+              icon: FileText,
+            },
+            {
+              title: 'Disaster Case Registry',
+              desc: 'Browse operational logs across missing, found, and hospitalized intakes.',
+              to: '/cases',
+              ctaLabel: 'Browse Directory',
+              icon: Search,
+            },
+          ]}
+        />
 
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Minor Protection Alerts</div>
-            <div className="text-3xl font-bold tracking-tight text-rose-600 mt-2">3</div>
-            <div className="text-xs text-slate-600 mt-1">Dual-officer custody requirement</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Conflicting Clues Flagged</div>
-            <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">5</div>
-            <div className="text-xs text-slate-600 mt-1">Field officer clarification pending</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Verified Reunions</div>
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 mt-2">32</div>
-            <div className="text-xs text-slate-600 mt-1">Audited and certified by team</div>
-          </div>
-        </div>
-
-        {/* Verification Shortcuts */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <ShieldCheck className="w-4 h-4 text-orange-600" />
-                Side-by-Side Audit
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Compare deterministic matrices, physical scars, clothing, and field notes side by side.
-              </p>
-            </div>
-            <Link to="/review" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Audit Candidates <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <FileText className="w-4 h-4 text-orange-600" />
-                Forensic Verification Dossiers
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Inspect multi-factor confidence ratings, breakdown scores, and field telemetry data.
-              </p>
-            </div>
-            <Link to="/dossier" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              View Dossier Engine <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Search className="w-4 h-4 text-orange-600" />
-                Disaster Case Registry
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Browse full operational logs across missing, found, and hospitalized intakes.
-              </p>
-            </div>
-            <Link to="/cases" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Browse Directory <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Priority Audit Table */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 shadow-card space-y-4">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-bold tracking-tight text-slate-900">Candidates Requiring Human Audit</h3>
-              <p className="text-xs text-slate-500 mt-0.5">High-confidence candidates matching physical clues</p>
+              <h3 className="text-lg font-medium text-[#141814]">Candidates Requiring Human Audit</h3>
+              <p className="text-xs text-[#646a63] mt-0.5">High-confidence candidates matching physical clues</p>
             </div>
-            <Link to="/review" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1">
-              View Full Queue <ArrowRight className="w-3.5 h-3.5" />
+            <Link to="/review" className="text-xs font-semibold text-[#2d3f18] hover:underline flex items-center gap-1 shrink-0">
+              View Full Queue <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50/80 text-slate-600 font-semibold text-[11px] uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-[#f6f7f5] text-[#646a63] font-medium border-b border-[#e4e6e2]">
                 <tr>
                   <th className="p-3.5">Candidate Match Pair</th>
                   <th className="p-3.5">Matched Physical Features</th>
                   <th className="p-3.5">Score</th>
-                  <th className="p-3.5">Special Protocol</th>
+                  <th className="p-3.5">Protocol</th>
                   <th className="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="p-3.5 font-medium text-slate-900">
-                    Aarav Sharma (9) <span className="text-slate-400">↔</span> Unidentified Minor (Boy, ~9)
-                    <div className="font-mono text-[10px] text-slate-400">MILAN-2026-081 ↔ MILAN-2026-094</div>
+              <tbody className="divide-y divide-[#e4e6e2]">
+                <tr className="hover:bg-[#f6f7f5]/70 transition-colors">
+                  <td className="p-3.5 font-medium text-[#141814]">
+                    Aarav Sharma (9) vs Unidentified Minor (~9)
+                    <div className="font-mono text-[11px] text-[#646a63] mt-0.5">
+                      SURAKSHA-2026-081 vs SURAKSHA-2026-094
+                    </div>
                   </td>
-                  <td className="p-3.5 text-slate-600">Left forearm scar, red polo shirt, black wrist thread</td>
-                  <td className="p-3.5 font-mono font-bold text-amber-600">88%</td>
+                  <td className="p-3.5 text-[#3f453f]">Left forearm scar, red polo shirt, black wrist thread</td>
+                  <td className="p-3.5 font-mono font-semibold text-[#855200] tabular-nums">88%</td>
                   <td className="p-3.5">
-                    <Badge variant="brand" size="sm" icon={<Lock className="w-3 h-3 text-orange-600" />}>
+                    <Badge variant="brand" size="sm" icon={<Lock className="w-3 h-3" />}>
                       Protected Minor
                     </Badge>
                   </td>
                   <td className="p-3.5 text-right">
-                    <Link to="/review" className="text-orange-600 font-semibold hover:text-orange-700 hover:underline">
+                    <Link to="/review" className="text-[#2d3f18] font-semibold hover:underline">
                       Audit Candidate
                     </Link>
                   </td>
@@ -465,618 +472,324 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  // -------------------------------------------------------------------------
-  // 3. HOSPITAL DASHBOARD VIEW
-  // -------------------------------------------------------------------------
+  // 3. HOSPITAL DASHBOARD
   if (role === 'HOSPITAL') {
     return (
-      <div className="space-y-8 pb-12">
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <Badge variant="shade" size="sm">
-                {roleLabels.HOSPITAL}
-              </Badge>
-              <Badge variant="verified" size="sm" icon={<CheckCircle2 className="w-3 h-3 text-emerald-600" />}>
-                Clinical Triage Center
-              </Badge>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Welcome, {profile?.full_name || 'Dr. Sunita Patel'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              {profile?.organization_name || 'Central Trauma Hospital'} • Emergency Inpatient Reconciliation
-            </p>
-          </div>
+      <div className="space-y-8 pb-12 font-body">
+        <DashboardHeader
+          roleLabel={roleLabels.HOSPITAL}
+          scopeBadge="Clinical Triage Center"
+          welcomeName={profile?.full_name || 'Dr. Sunita Patel'}
+          subtitle={`${profile?.organization_name || 'Central Trauma Hospital'} · Emergency inpatient reconciliation`}
+          actions={
+            <>
+              <Button
+                variant="brand"
+                size="md"
+                onClick={() => navigate('/report/hospital')}
+                leftIcon={<PlusCircle className="w-4 h-4" />}
+              >
+                Hospital Patient Intake
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/report/voice')}
+                leftIcon={<Radio className="w-4 h-4" />}
+              >
+                Voice Intake
+              </Button>
+            </>
+          }
+        />
 
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <Button
-              variant="brand"
-              size="md"
-              onClick={() => navigate('/report/hospital')}
-              leftIcon={<PlusCircle className="w-4 h-4" />}
-              className="w-full md:w-auto shadow-sm"
-            >
-              Hospital Patient Intake
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => navigate('/report/voice')}
-              leftIcon={<Radio className="w-4 h-4" />}
-              className="w-full md:w-auto"
-            >
-              Voice Intake
-            </Button>
-          </div>
-        </div>
+        <MetricGrid
+          items={[
+            { label: 'Unidentified Patients', value: '14', sub: 'Non-verbal / ICU / Unconscious' },
+            { label: 'Trauma Registrations', value: '38', sub: 'Total disaster admissions' },
+            { label: 'Family Identified', value: '9', sub: 'Next of kin verified', tone: 'olive' },
+            { label: 'Pending Referrals', value: '4', sub: 'Ambulance intake transfers', tone: 'pending' },
+          ]}
+        />
 
-        {/* Hospital Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Unidentified Patients</div>
-            <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">14</div>
-            <div className="text-xs text-slate-600 mt-1">Non-verbal / ICU / Unconscious</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Trauma Registrations</div>
-            <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">38</div>
-            <div className="text-xs text-slate-600 mt-1">Total disaster admissions</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Family Identified</div>
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 mt-2">9</div>
-            <div className="text-xs text-slate-600 mt-1">Next of kin verified</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Pending Referrals</div>
-            <div className="text-3xl font-bold tracking-tight text-amber-600 mt-2">4</div>
-            <div className="text-xs text-slate-600 mt-1">Ambulance intake transfers</div>
-          </div>
-        </div>
-
-        {/* Action Modules */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Building2 className="w-4 h-4 text-orange-600" />
-                Unidentified Inpatient Intake
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Log physical scars, surgical marks, tattoos, and clothing for non-communicative trauma patients.
-              </p>
-            </div>
-            <Link to="/report/hospital" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              New Hospital Intake <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Radio className="w-4 h-4 text-orange-600" />
-                Radio & Voice Parser
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Dictate physician triage notes and intake audio directly into structured attributes.
-              </p>
-            </div>
-            <Link to="/report/voice" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Open Voice Parser <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Search className="w-4 h-4 text-orange-600" />
-                Case Directory
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Search missing person records filed by relatives to cross-reference patient physical marks.
-              </p>
-            </div>
-            <Link to="/cases" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Search Cases <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
+        <ModuleGrid
+          items={[
+            {
+              title: 'Unidentified Inpatient Intake',
+              desc: 'Log physical scars, surgical marks, tattoos, and clothing for non-communicative trauma patients.',
+              to: '/report/hospital',
+              ctaLabel: 'New Hospital Intake',
+              icon: Building2,
+            },
+            {
+              title: 'Radio & Voice Parser',
+              desc: 'Dictate physician triage notes and intake audio directly into structured attributes.',
+              to: '/report/voice',
+              ctaLabel: 'Open Voice Parser',
+              icon: Radio,
+            },
+            {
+              title: 'Case Directory',
+              desc: 'Search missing person records filed by relatives to cross-reference patient physical marks.',
+              to: '/cases',
+              ctaLabel: 'Search Cases',
+              icon: Search,
+            },
+          ]}
+        />
       </div>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // 4. NGO / ARMY_RESCUE DASHBOARD VIEW
-  // -------------------------------------------------------------------------
+  // 4. NGO / ARMY_RESCUE DASHBOARD
   if (role === 'NGO' || role === 'ARMY_RESCUE') {
     return (
-      <div className="space-y-8 pb-12">
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <Badge variant="shade" size="sm">
-                {roleLabels[role]}
-              </Badge>
-              <Badge variant="verified" size="sm" icon={<CheckCircle2 className="w-3 h-3 text-emerald-600" />}>
-                Field Rescue Command
-              </Badge>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Welcome, {profile?.full_name || (role === 'ARMY_RESCUE' ? 'Major Vikram Rathore' : 'Rajesh Verma')}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              {profile?.organization_name || 'NDRF Rescue Unit 8'} • Shelter Registry & Evacuation Coordination
-            </p>
-          </div>
+      <div className="space-y-8 pb-12 font-body">
+        <DashboardHeader
+          roleLabel={roleLabels[role]}
+          scopeBadge="Field Rescue Command"
+          welcomeName={profile?.full_name || (role === 'ARMY_RESCUE' ? 'Major Vikram Rathore' : 'Rajesh Verma')}
+          subtitle={`${profile?.organization_name || 'NDRF Rescue Unit 8'} · Shelter registry & evacuation coordination`}
+          actions={
+            <>
+              <Button
+                variant="brand"
+                size="md"
+                onClick={() => navigate('/report/found')}
+                leftIcon={<PlusCircle className="w-4 h-4" />}
+              >
+                Register Rescued / Found Person
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => navigate('/report/voice')}
+                leftIcon={<Radio className="w-4 h-4" />}
+              >
+                Radio / Voice Intake
+              </Button>
+            </>
+          }
+        />
 
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <Button
-              variant="brand"
-              size="md"
-              onClick={() => navigate('/report/found')}
-              leftIcon={<PlusCircle className="w-4 h-4" />}
-              className="w-full md:w-auto shadow-sm"
-            >
-              Register Rescued / Found Person
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => navigate('/report/voice')}
-              leftIcon={<Radio className="w-4 h-4" />}
-              className="w-full md:w-auto"
-            >
-              Radio / Voice Intake
-            </Button>
-          </div>
-        </div>
+        <MetricGrid
+          items={[
+            { label: 'Shelter Intakes', value: '94', sub: 'Rescued persons accommodated' },
+            { label: 'Unidentified Minors', value: '7', sub: 'Under child protective custody', tone: 'critical' },
+            { label: 'Potential Matches', value: '17', sub: 'Reviewers cross-referencing', tone: 'pending' },
+            { label: 'Completed Reunions', value: '32', sub: 'Handover protocols signed', tone: 'olive' },
+          ]}
+        />
 
-        {/* Operational Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Shelter Intakes</div>
-            <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">94</div>
-            <div className="text-xs text-slate-600 mt-1">Rescued persons accommodated</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Unidentified Minors</div>
-            <div className="text-3xl font-bold tracking-tight text-rose-600 mt-2">7</div>
-            <div className="text-xs text-slate-600 mt-1">Under child protective custody</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Potential Matches</div>
-            <div className="text-3xl font-bold tracking-tight text-amber-600 mt-2">17</div>
-            <div className="text-xs text-slate-600 mt-1">Reviewers cross-referencing</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Completed Reunions</div>
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 mt-2">32</div>
-            <div className="text-xs text-slate-600 mt-1">Handover protocols signed</div>
-          </div>
-        </div>
-
-        {/* Operational Modules */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Building2 className="w-4 h-4 text-orange-600" />
-                Shelter Intake Registration
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Log evacuated individuals and trauma survivors. Supports non-verbal and distressed victims.
-              </p>
-            </div>
-            <Link to="/report/found" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Launch Rescue Intake <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Radio className="w-4 h-4 text-orange-600" />
-                Radio Dispatch & Voice AI
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Convert tactical boat radio transmissions and field voice notes into verified case records.
-              </p>
-            </div>
-            <Link to="/report/voice" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Open Voice Parser <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Search className="w-4 h-4 text-orange-600" />
-                Disaster Case Registry
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Check active missing person reports filed by families to assist on-the-ground identification.
-              </p>
-            </div>
-            <Link to="/cases" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Browse Directory <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
+        <ModuleGrid
+          items={[
+            {
+              title: 'Shelter Intake Registration',
+              desc: 'Log evacuated individuals and trauma survivors. Supports non-verbal and distressed victims.',
+              to: '/report/found',
+              ctaLabel: 'Launch Rescue Intake',
+              icon: Building2,
+            },
+            {
+              title: 'Radio Dispatch & Voice AI',
+              desc: 'Convert tactical boat radio transmissions and field voice notes into verified case records.',
+              to: '/report/voice',
+              ctaLabel: 'Open Voice Parser',
+              icon: Radio,
+            },
+            {
+              title: 'Disaster Case Registry',
+              desc: 'Check active missing person reports filed by families to assist on-the-ground identification.',
+              to: '/cases',
+              ctaLabel: 'Browse Directory',
+              icon: Search,
+            },
+          ]}
+        />
       </div>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // 5. VOLUNTEER DASHBOARD VIEW (COMMUNITY CITIZEN RESPONSE)
-  // -------------------------------------------------------------------------
+  // 5. VOLUNTEER DASHBOARD
   if (role === 'VOLUNTEER') {
     return (
-      <div className="space-y-8 pb-12">
-        {/* Header Banner */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <Badge variant="shade" size="sm">
-                {roleLabels.VOLUNTEER}
-              </Badge>
-              <Badge variant="brand" size="sm" icon={<Users className="w-3 h-3 text-orange-600" />}>
-                Field Volunteer Support
-              </Badge>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Welcome, {profile?.full_name || 'Rahul Verma'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              {profile?.organization_name || 'Civil Defense Volunteers'} • Community Disaster Relief & Victim Support
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 w-full md:w-auto">
+      <div className="space-y-8 pb-12 font-body">
+        <DashboardHeader
+          roleLabel={roleLabels.VOLUNTEER}
+          scopeBadge="Field Volunteer Support"
+          welcomeName={profile?.full_name || 'Rohan Mehra'}
+          subtitle={`${profile?.organization_name || 'Community Volunteer Corps'} · Community disaster relief & family support`}
+          actions={
             <Button
               variant="brand"
               size="md"
               onClick={() => navigate('/cases')}
               leftIcon={<Search className="w-4 h-4" />}
-              className="w-full md:w-auto whitespace-nowrap shadow-sm"
             >
               Browse Public Directory
             </Button>
-          </div>
-        </div>
+          }
+        />
 
-        {/* Volunteer Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Public Missing Reports</div>
-            <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">128</div>
-            <div className="text-xs text-slate-600 mt-1">Reports to cross-reference</div>
-          </div>
+        <MetricGrid
+          items={[
+            { label: 'Public Missing Reports', value: '128', sub: 'Reports to cross-reference' },
+            { label: 'Shelter Arrivals', value: '94', sub: 'Accommodated in relief camps' },
+            { label: 'Active Relief Zones', value: '6', sub: 'Camp coordination centers', tone: 'olive' },
+            { label: 'Verified Reunions', value: '32', sub: 'Reunited by search teams', tone: 'olive' },
+          ]}
+        />
 
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Shelter Arrivals</div>
-            <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">94</div>
-            <div className="text-xs text-slate-600 mt-1">Accommodated in relief camps</div>
-          </div>
+        <ModuleGrid
+          items={[
+            {
+              title: 'Public Case Directory',
+              desc: 'Look up registered missing persons by name, physical marks, or district while assisting in shelters.',
+              to: '/cases',
+              ctaLabel: 'Search Cases',
+              icon: Search,
+            },
+            {
+              title: 'Family Guidance Protocol',
+              desc: 'Guide searching relatives to register official reports via the Family Portal or camp help desk.',
+              meta: 'Family Desk: NDRF Zone 2 Central Command',
+              icon: Heart,
+            },
+            {
+              title: 'Camp Assistance & Triage',
+              desc: 'Immediately escalate unaccompanied minors or injured persons to medical and child welfare officers.',
+              meta: 'Escalation: On-Site Camp Medical Unit',
+              icon: Building2,
+            },
+          ]}
+        />
 
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Active Relief Zones</div>
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 mt-2">6</div>
-            <div className="text-xs text-slate-600 mt-1">Camp coordination centers</div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Verified Reunions</div>
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 mt-2">32</div>
-            <div className="text-xs text-slate-600 mt-1">Reunited by search teams</div>
-          </div>
-        </div>
-
-        {/* Volunteer Field Action & Guidance Modules */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Search className="w-4 h-4 text-orange-600" />
-                Public Case Directory
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Look up registered missing persons by name, physical marks, or last-known district while assisting in shelters and relief distribution.
-              </p>
-            </div>
-            <Link to="/cases" className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1 pt-2">
-              Search Cases <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Heart className="w-4 h-4 text-orange-600" />
-                Family Guidance Protocol
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                When encountering searching relatives, guide them to register official reports via the Family Support Portal or at the nearest camp help desk.
-              </p>
-            </div>
-            <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-              Family Desk: NDRF Zone 2 Central Command
-            </div>
-          </div>
-
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
-                <Building2 className="w-4 h-4 text-orange-600" />
-                Camp Assistance & Triage
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Support camp officers with survivor needs. Immediately escalate unaccompanied minors or injured persons to authorized medical and child protection officers.
-              </p>
-            </div>
-            <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-              Escalation: Contact On-Site Camp Medical Unit
-            </div>
-          </div>
-        </div>
-
-        {/* Volunteer Code of Conduct & Safeguards */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
-          <div className="flex items-center gap-2 font-bold text-slate-900 text-base">
-            <ShieldCheck className="w-5 h-5 text-emerald-600" />
+        <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
+          <div className="flex items-center gap-2 font-medium text-[#141814] text-base">
+            <ShieldCheck className="w-5 h-5 text-[#1d5e2c]" aria-hidden="true" />
             Volunteer Field Protocol & Ethical Safeguards
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-1.5">
-              <strong className="text-slate-900 block font-semibold">1. Minor Protection</strong>
-              <p className="text-slate-600 leading-relaxed">
-                Never separate an unaccompanied minor from shelter coordinators. All child reunions must follow official dual-officer magistrate sign-off.
-              </p>
-            </div>
-            <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-1.5">
-              <strong className="text-slate-900 block font-semibold">2. Victim Dignity & Privacy</strong>
-              <p className="text-slate-600 leading-relaxed">
-                Strictly do not photograph distressed survivors, injured persons, or post unverified case files to personal social media accounts.
-              </p>
-            </div>
-            <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-1.5">
-              <strong className="text-slate-900 block font-semibold">3. Verified Escalation</strong>
-              <p className="text-slate-600 leading-relaxed">
-                If you recognize someone from a missing report, immediately inform the on-site NDRF or police coordinator rather than promising a reunion.
-              </p>
-            </div>
+            {[
+              {
+                title: '1. Minor Protection',
+                desc: 'Never separate an unaccompanied minor from shelter coordinators. Child reunions require dual-officer magistrate sign-off.',
+              },
+              {
+                title: '2. Victim Dignity & Privacy',
+                desc: 'Do not photograph distressed survivors or post unverified case files on personal channels.',
+              },
+              {
+                title: '3. Verified Escalation',
+                desc: 'If you recognize someone from a missing report, notify the on-site NDRF or police coordinator immediately.',
+              },
+            ].map((p) => (
+              <div key={p.title} className="p-4 bg-[#f6f7f5] border border-[#e4e6e2] rounded-xl space-y-1">
+                <strong className="text-[#141814] block font-semibold">{p.title}</strong>
+                <p className="text-[#646a63] leading-relaxed">{p.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Official Emergency & Relief Helplines */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-4">
-          <div className="flex items-center gap-2 font-bold text-slate-900 text-base">
-            <Phone className="w-5 h-5 text-orange-600" />
-            Official Emergency & Relief Helplines
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-            <a href="tel:1078" className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group">
-              <div className="font-mono text-xl font-black text-slate-900 group-hover:text-orange-600 transition-colors">1078</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">NDMA Toll Free</div>
-              <div className="text-[11px] text-slate-500">National Disaster Management</div>
-            </a>
-            <a href="tel:112" className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group">
-              <div className="font-mono text-xl font-black text-slate-900 group-hover:text-orange-600 transition-colors">112</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">National Emergency</div>
-              <div className="text-[11px] text-slate-500">Police, Fire & Rescue</div>
-            </a>
-            <a href="tel:1098" className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group">
-              <div className="font-mono text-xl font-black text-slate-900 group-hover:text-orange-600 transition-colors">1098</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">Childline India</div>
-              <div className="text-[11px] text-slate-500">Lost & Found Children</div>
-            </a>
-            <a href="tel:+919876543210" className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl hover:border-orange-500 hover:bg-orange-50/30 transition-all block text-center group">
-              <div className="font-mono text-base font-bold text-emerald-700 group-hover:text-orange-600 transition-colors truncate">+91 98765 43210</div>
-              <div className="text-xs font-semibold text-slate-900 mt-1">Reunion Desk</div>
-              <div className="text-[11px] text-slate-500">Central Camp Coordination</div>
-            </a>
-          </div>
-        </div>
+        <HelplineGrid title="Official Emergency & Relief Helplines" />
       </div>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // 6. ADMIN DASHBOARD VIEW (SYSTEM OVERVIEW & OVERSIGHT)
-  // -------------------------------------------------------------------------
+  // 6. ADMIN DASHBOARD
   return (
-    <div className="space-y-8 pb-12">
-      {/* Header Banner */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5">
-            <Badge variant="shade" size="sm">
-              {roleLabels.ADMIN}
-            </Badge>
-            <Badge variant="verified" size="sm" icon={<CheckCircle2 className="w-3 h-3 text-emerald-600" />}>
-              System Coordination Grid
-            </Badge>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Welcome, {profile?.full_name || 'Administrator'}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600">
-            {profile?.organization_name || 'MILAN Disaster Coordination HQ'} • Central Grid Operations & Oversight
-          </p>
-        </div>
+    <div className="space-y-8 pb-12 font-body">
+      <DashboardHeader
+        roleLabel={roleLabels.ADMIN}
+        scopeBadge="System Coordination Grid"
+        welcomeName={profile?.full_name || 'Administrator'}
+        subtitle={`${profile?.organization_name || 'Suraksha Disaster Coordination HQ'} · Central grid operations & oversight`}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => navigate('/cases')}
+              leftIcon={<Search className="w-4 h-4" />}
+            >
+              Case Directory
+            </Button>
+            <Button
+              variant="brand"
+              size="md"
+              onClick={() => navigate('/review')}
+              leftIcon={<ShieldCheck className="w-4 h-4" />}
+            >
+              Verification Audit
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => navigate('/dossier')}
+              leftIcon={<FileText className="w-4 h-4" />}
+            >
+              Forensic Dossiers
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => navigate('/cases')}
-            leftIcon={<Search className="w-4 h-4" />}
-          >
-            Case Directory
-          </Button>
-          <Button
-            variant="brand"
-            size="md"
-            onClick={() => navigate('/review')}
-            leftIcon={<ShieldCheck className="w-4 h-4" />}
-            className="shadow-sm"
-          >
-            Verification Audit
-          </Button>
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => navigate('/dossier')}
-            leftIcon={<FileText className="w-4 h-4" />}
-          >
-            Forensic Dossiers
-          </Button>
-        </div>
-      </div>
+      <MetricGrid
+        items={[
+          { label: 'Missing Cases', value: '128', sub: 'Active reports filed' },
+          { label: 'Found / Rescued', value: '94', sub: 'Camp & shelter intakes' },
+          { label: 'Potential Matches', value: '17', sub: 'Algorithmic candidates', tone: 'pending' },
+          { label: 'Verified Matches', value: '32', sub: 'Reunited by reviewers', tone: 'olive' },
+        ]}
+      />
 
-      {/* System Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Missing Cases</div>
-          <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">128</div>
-          <div className="text-xs text-slate-600 mt-1">Active reports filed</div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Found / Rescued</div>
-          <div className="text-3xl font-bold tracking-tight text-slate-900 mt-2">94</div>
-          <div className="text-xs text-slate-600 mt-1">Camp & shelter intakes</div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Potential Matches</div>
-          <div className="text-3xl font-bold tracking-tight text-amber-600 mt-2">17</div>
-          <div className="text-xs text-slate-600 mt-1">Algorithmic candidates</div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200">
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Verified Matches</div>
-          <div className="text-3xl font-bold tracking-tight text-emerald-600 mt-2">32</div>
-          <div className="text-xs text-slate-600 mt-1">Reunited by reviewers</div>
-        </div>
-      </div>
-
-      {/* Complete Operational Modules Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-              <Users className="w-4 h-4 text-orange-600" />
-              Family Reporting Portal
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Record comprehensive missing person details: height, hair colour, birthmarks, footwear, and personal clothing.
-            </p>
-          </div>
-          <Link
-            to="/report/missing"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline pt-3"
-          >
-            Launch Missing Intake <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-              <Building2 className="w-4 h-4 text-orange-600" />
-              Rescue Camp Intake
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Field reports for shelter arrivals. Automatically supports non-communicative and unidentified persons.
-            </p>
-          </div>
-          <Link
-            to="/report/found"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline pt-3"
-          >
-            Launch Rescue Intake <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-              <Building2 className="w-4 h-4 text-orange-600" />
-              Hospital Patient Intake
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Register trauma patients, unconscious victims, and inpatient emergency referrals under clinical privacy.
-            </p>
-          </div>
-          <Link
-            to="/report/hospital"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline pt-3"
-          >
-            Launch Hospital Intake <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-              <Radio className="w-4 h-4 text-orange-600" />
-              Radio & Voice AI Parser
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Transcribe tactical boat radio transmissions and emergency voice transcripts into structured case attributes.
-            </p>
-          </div>
-          <Link
-            to="/report/voice"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline pt-3"
-          >
-            Open Voice Parser <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Review & Verification Audit
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Side-by-side evidence inspection: view field comparisons, matched attributes, and conflict indicators.
-            </p>
-          </div>
-          <Link
-            to="/review"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline pt-3"
-          >
-            Review Candidates <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-              <FileText className="w-4 h-4 text-orange-600" />
-              Forensic Dossier Engine
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Multi-factor confidence scoring, discrepancy detection, and printable humanitarian verification certificates.
-            </p>
-          </div>
-          <Link
-            to="/dossier"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline pt-3"
-          >
-            Forensic Dossiers <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
+      <ModuleGrid
+        items={[
+          {
+            title: 'Family Reporting Portal',
+            desc: 'Record missing person details: height, hair colour, birthmarks, footwear, and personal clothing.',
+            to: '/report/missing',
+            ctaLabel: 'Launch Missing Intake',
+            icon: Users,
+          },
+          {
+            title: 'Rescue Camp Intake',
+            desc: 'Field reports for shelter arrivals. Supports non-communicative and unidentified survivors.',
+            to: '/report/found',
+            ctaLabel: 'Launch Rescue Intake',
+            icon: Building2,
+          },
+          {
+            title: 'Hospital Patient Intake',
+            desc: 'Register trauma patients, unconscious victims, and inpatient referrals under clinical privacy.',
+            to: '/report/hospital',
+            ctaLabel: 'Launch Hospital Intake',
+            icon: Building2,
+          },
+          {
+            title: 'Radio & Voice AI Parser',
+            desc: 'Transcribe tactical boat radio transmissions and emergency voice notes into structured attributes.',
+            to: '/report/voice',
+            ctaLabel: 'Open Voice Parser',
+            icon: Radio,
+          },
+          {
+            title: 'Review & Verification Audit',
+            desc: 'Side-by-side evidence inspection: view field comparisons, matched attributes, and conflict indicators.',
+            to: '/review',
+            ctaLabel: 'Review Candidates',
+            icon: ShieldCheck,
+          },
+          {
+            title: 'Forensic Dossier Engine',
+            desc: 'Multi-factor confidence scoring, discrepancy detection, and printable verification certificates.',
+            to: '/dossier',
+            ctaLabel: 'Forensic Dossiers',
+            icon: FileText,
+          },
+        ]}
+      />
     </div>
   );
 };

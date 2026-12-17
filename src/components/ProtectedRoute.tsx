@@ -26,8 +26,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-600 border-t-transparent mb-4"></div>
-        <p className="text-xs text-slate-400 font-mono">Verifying authorization credentials...</p>
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2d3f18] border-t-transparent mb-4" />
+        <p className="text-xs text-[#646a63]">Verifying authorization credentials…</p>
       </div>
     );
   }
@@ -36,36 +36,33 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/login" replace />;
   }
 
-  // Permission-based access check
   if (requiredPermission && !hasPermission(profile.role, requiredPermission)) {
     return <AccessDenied requiredModule={moduleName} />;
   }
 
-  // Role-based access check (if explicitly supplied)
   if (allowedRoles && !allowedRoles.includes(profile.role)) {
     return <AccessDenied requiredModule={moduleName} />;
   }
 
-  // Verification status check for operational roles
   if (profile.verification_status !== 'APPROVED') {
     return (
-      <div className="max-w-xl mx-auto my-16 p-8 bg-white border border-slate-200/90 rounded-2xl shadow-card text-center space-y-4 font-body">
-        <div className="inline-flex p-3 bg-amber-50 text-amber-600 rounded-2xl border border-amber-200 mb-2 shadow-sm">
-          <Clock className="w-8 h-8 text-amber-600" />
+      <div className="max-w-xl mx-auto my-12 p-8 bg-white border border-[#e4e6e2] rounded-2xl shadow-card text-center space-y-4 font-body">
+        <div className="inline-flex p-3 bg-[#fdf6e7] text-[#855200] rounded-xl border border-[#ebd4a4]">
+          <Clock className="w-7 h-7" aria-hidden="true" />
         </div>
-        <div className="space-y-1">
-          <div className="flex justify-center mb-1">
+        <div className="space-y-1.5">
+          <div className="flex justify-center">
             <Badge variant="pending" size="sm">Verification Pending</Badge>
           </div>
-          <h2 className="font-display text-xl font-semibold text-slate-900">Account Pending Verification</h2>
+          <h2 className="font-display text-xl font-medium text-[#141814]">Account Pending Verification</h2>
         </div>
-        <p className="text-xs text-slate-600 leading-relaxed">
-          Your organization credential (<span className="font-semibold text-slate-900">{profile.organization_name || profile.role}</span>) is awaiting administrative audit before you can register official disaster records.
+        <p className="text-xs text-[#646a63] leading-relaxed">
+          Your organization credential (<span className="font-semibold text-[#141814]">{profile.organization_name || profile.role}</span>) is awaiting administrative audit before you can register official disaster records.
         </p>
-        <div className="p-4 bg-slate-50 rounded-xl text-xs text-slate-600 border border-slate-200/90 text-left space-y-1">
-          <p className="font-semibold text-slate-900">Evaluation Mode:</p>
-          <p className="text-[11px] text-slate-500">
-            For rapid evaluation, switch personas from the top navigation bar or select an authorized Demo account on the login page.
+        <div className="p-4 bg-[#f6f7f5] rounded-xl text-xs text-[#646a63] border border-[#e4e6e2] text-left space-y-1">
+          <p className="font-semibold text-[#141814]">Evaluation Mode</p>
+          <p>
+            Switch personas from the top navigation bar or select a verified Demo account on the login page.
           </p>
         </div>
         <div className="pt-2 flex justify-center">
@@ -75,7 +72,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             onClick={() => signOut()}
             leftIcon={<LogOut className="w-4 h-4" />}
           >
-            Sign Out / Switch Persona
+            Sign Out / Switch Role
           </Button>
         </div>
       </div>

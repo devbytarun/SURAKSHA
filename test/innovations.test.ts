@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — HackX 4.0 Innovations Test Suite
+// Suraksha — Innovations Test Suite
 // Validates:
 // 1. Voice & Radio Natural Language Parser
 // 2. Explainable Evidence & Forensic Dossier Engine
@@ -65,7 +65,7 @@ const veerSource: PersonAttributes = {
 };
 
 const birCand: CandidateRow = {
-  report_id: 'r-b1', case_id: 'c-b1', case_uid: 'MILAN-0002', case_type: 'FOUND',
+  report_id: 'r-b1', case_id: 'c-b1', case_uid: 'SURAKSHA-0002', case_type: 'FOUND',
   found_location: 'Bhimtal camp', full_name: 'Bir Kumar', alternative_names: null,
   age: 27, approximate_age: null, gender: 'Male', blood_group: null, // missing
   height_cm: 174, weight_kg: null, build: 'Medium', hair_description: 'Short dark',
@@ -76,13 +76,13 @@ const birCand: CandidateRow = {
 };
 
 const matchRes = scoreCandidate(veerSource, birCand, 'Nainital');
-const dossier = generateVerificationDossier(matchRes, 'MILAN-0001', 'MILAN-0002');
+const dossier = generateVerificationDossier(matchRes, 'SURAKSHA-0001', 'SURAKSHA-0002');
 
 console.log('Dossier Recommendation:', dossier.recommendation);
 console.log('Dossier Discrepancy Count:', dossier.discrepancyAlerts.length);
 assert(dossier.recommendation === 'APPROVE_RECOMMENDED', 'High-confidence Veer match recommended for approval');
 assert(dossier.discrepancyAlerts.some(a => a.field === 'blood_group' && a.severity === 'DATA_GAP'), 'Missing blood group flagged as DATA_GAP');
-assert(dossier.officialDossierText.includes('MILAN DISASTER REUNIFICATION DOSSIER'), 'Generated official printable certificate text');
+assert(dossier.officialDossierText.includes('SURAKSHA DISASTER REUNIFICATION DOSSIER'), 'Generated official printable certificate text');
 
 
 console.log('\n========================================');
@@ -120,7 +120,7 @@ assert(minorCheck.alerts.some(a => a.includes('VICTIM IS A MINOR')), 'Engages ma
 
 // Test B: Authorized handover with officer sign-off
 const cert = issueHandoverCertificate({
-  caseUid: 'MILAN-0004',
+  caseUid: 'SURAKSHA-0004',
   victimName: 'Ananya Sharma',
   age: 4,
   approximateAge: null,
@@ -139,6 +139,6 @@ const cert = issueHandoverCertificate({
 
 console.log('Generated Verification Token:', cert.verificationToken);
 assert(cert.currentStage === 'REUNIFICATION_COMPLETED', 'Advances stage to REUNIFICATION_COMPLETED');
-assert(cert.verificationToken.startsWith('MILAN-SAFE-'), 'Generates cryptographic tamper-proof audit token');
+assert(cert.verificationToken.startsWith('SURAKSHA-SAFE-'), 'Generates cryptographic tamper-proof audit token');
 
 console.log('\n🎉 ALL HACKX 4.0 INNOVATION SUITES PASSED FLAWLESSLY!\n');

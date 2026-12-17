@@ -7,106 +7,102 @@ export const Footer: React.FC = () => {
   const { t } = useI18n();
 
   return (
-    <footer className="mt-auto bg-slate-50/80 text-slate-600 border-t border-slate-200/90 py-16 w-full max-w-full overflow-x-hidden">
-      <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+    <footer className="mt-auto bg-[#f6f7f5] text-[#3f453f] border-t border-[#e4e6e2] py-14 w-full overflow-x-clip">
+      <div className="container-suraksha">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
           {/* Brand & Mission */}
-          <div className="space-y-3 md:col-span-1">
-            <div className="flex items-center">
-              <span className="font-brand text-2xl font-black tracking-[0.22em] text-slate-950 uppercase">
-                MILAN
+          <div className="space-y-3">
+            <div className="flex items-center gap-2" translate="no">
+              <span className="w-6 h-6 rounded-md bg-[#2d3f18] flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M12 3l7 3v5.5c0 4.2-2.9 7.9-7 9.5-4.1-1.6-7-5.3-7-9.5V6l7-3z" />
+                </svg>
               </span>
+              <span className="font-brand text-lg font-semibold text-[#141814]">
+                Suraksha
+              </span>
+              <span className="text-xs text-[#646a63]">सुरक्षा</span>
             </div>
-            <p className="text-sm leading-relaxed text-slate-600">
+            <p className="text-sm leading-relaxed text-[#3f453f]">
               {t('footer_tagline')}
             </p>
-            <div className="flex items-center gap-2 text-xs pt-1 text-emerald-800 font-medium">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" />
+            <div className="flex items-start gap-2 text-xs pt-1 text-[#2d3f18]">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{t('footer_disclaimer')}</span>
             </div>
           </div>
 
-          {/* Emergency Hotlines Desk */}
-          <div className="space-y-3 md:col-span-1">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-              <PhoneCall className="w-3.5 h-3.5 text-orange-600" />
+          {/* National Emergency Desks */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-[#141814] flex items-center gap-1.5">
+              <PhoneCall className="w-3.5 h-3.5 text-[#2d3f18]" aria-hidden="true" />
               {t('footer_emergency_contacts')}
             </h4>
             <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                <span className="font-medium text-slate-900">NDRF Control Room</span>
-                <span className="font-mono font-bold text-orange-600">1078</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                <span className="font-medium text-slate-900">National Emergency</span>
-                <span className="font-mono font-bold text-orange-600">112</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                <span className="font-medium text-slate-900">Medical Ambulance</span>
-                <span className="font-mono font-bold text-emerald-700">108</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                <span className="font-medium text-slate-900">Childline Distress</span>
-                <span className="font-mono font-bold text-blue-600">1098</span>
-              </div>
+              {[
+                { label: 'NDRF Control Room', num: '1078' },
+                { label: 'National Emergency', num: '112' },
+                { label: 'Medical Ambulance', num: '108' },
+                { label: 'Childline Distress', num: '1098' },
+              ].map((item) => (
+                <div
+                  key={item.num}
+                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-[#e4e6e2]"
+                >
+                  <span className="font-medium text-[#141814]">{item.label}</span>
+                  <span className="font-mono font-semibold text-[#2d3f18] tabular-nums">{item.num}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Operational Protocols */}
-          <div className="space-y-3 md:col-span-1">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+          {/* Operational Portals */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-[#141814]">
               {t('footer_quick_links')}
             </h4>
-            <ul className="space-y-2 text-xs text-slate-600">
+            <ul className="space-y-2 text-xs text-[#3f453f]">
               <li>
-                <strong className="text-slate-900 font-medium">Distressed Relatives:</strong> Multi-lingual intake with voice assistance.
+                <strong className="text-[#141814] font-medium">Families:</strong> Guided Hindi and English missing person reporting.
               </li>
               <li>
-                <strong className="text-slate-900 font-medium">Field Rescue Units:</strong> Offline-first reporting with VHF radio transcript parser.
+                <strong className="text-[#141814] font-medium">Field Rescue:</strong> Offline-first shelter intake with VHF radio parser.
               </li>
               <li>
-                <strong className="text-slate-900 font-medium">Medical Centers:</strong> Triage condition tracking and trauma ward registries.
+                <strong className="text-[#141814] font-medium">Hospitals:</strong> Clinical triage logs and referral tracking.
               </li>
               <li>
-                <strong className="text-slate-900 font-medium">Relief Reviewers:</strong> Forensic side-by-side audit and anti-trafficking checkpoints.
+                <strong className="text-[#141814] font-medium">Coordinators:</strong> Evidence verification and child protection checkpoints.
               </li>
             </ul>
           </div>
 
-          {/* Regional Multilingual Access */}
-          <div className="space-y-3 md:col-span-1">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-              <Radio className="w-3.5 h-3.5 text-orange-600" />
+          {/* Bilingual Access */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-[#141814] flex items-center gap-1.5">
+              <Radio className="w-3.5 h-3.5 text-[#2d3f18]" aria-hidden="true" />
               Bilingual Language Access
             </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              MILAN provides real-time bilingual access in Hindi and English with deep Devanagari neural translation and phonetic transliteration for crisis relief operations.
+            <p className="text-xs text-[#646a63] leading-relaxed">
+              Suraksha operates in Hindi and English with instant switching for families, relief camps, and command desks.
             </p>
             <div className="pt-1">
               <LanguageSwitcher variant="footer" />
             </div>
-            <div className="p-2.5 rounded-lg border border-orange-200 bg-orange-50/80 text-[11px] text-orange-900 leading-tight flex items-start gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-orange-600 shrink-0 mt-0.5" />
-              <span>
-                {t('notice_banner_desc')}
-              </span>
+            <div className="p-3 rounded-xl border border-[#ebd4a4] bg-[#fdf6e7] text-[11px] text-[#855200] leading-relaxed flex items-start gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{t('notice_banner_desc')}</span>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar with Transparency Disclosure */}
-        <div className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
-          <div>
-            {t('footer_copyright')}
-          </div>
+        <div className="pt-6 border-t border-[#e4e6e2] flex flex-col sm:flex-row items-center justify-between text-xs text-[#646a63] gap-3">
+          <div>{t('footer_copyright')}</div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200 shadow-sm font-semibold">
-              PROTOCOL v1.2-ALPHA
+            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-white text-[#141814] border border-[#e4e6e2]">
+              PS EN2-05
             </span>
-            <span>•</span>
-            <span className="text-slate-700 font-medium">
-              NDMA / CDAC Operational Alignment
-            </span>
+            <span className="text-[#3f453f]">NDMA / CDAC Operational Alignment</span>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — Disaster Blackout Offline Sync Engine
+// Suraksha — Disaster Blackout Offline Sync Engine
 // HackX 4.0 Innovation 3: Resilient Offline-First Sync
 // Queues disaster reports during cellular blackouts and
 // safely batch-synchronizes with Supabase upon reconnection.
@@ -17,7 +17,7 @@ export interface OfflineQueuedReport {
   serverCaseUid?: string;
 }
 
-const STORAGE_KEY = 'milan_offline_queue_v1';
+const STORAGE_KEY = 'suraksha_offline_queue_v1';
 
 /**
  * Storage adapter that works in both browser localStorage and memory (for Node/tests).
@@ -157,7 +157,7 @@ export async function flushOfflineQueue(): Promise<SyncBatchResult> {
         throw new Error(error.message);
       }
 
-      const caseUid = (data as Record<string, string>)?.case_uid || 'MILAN-ASSIGNED';
+      const caseUid = (data as Record<string, string>)?.case_uid || 'SURAKSHA-ASSIGNED';
       item.syncStatus = 'SYNCED';
       item.serverCaseUid = caseUid;
       result.syncedCount++;

@@ -1,5 +1,5 @@
 /**
- * MILAN - Presentation Demo Presets
+ * Suraksha - Simulation Demo Presets
  * Pre-configured realistic disaster scenarios for live judging presentations.
  */
 

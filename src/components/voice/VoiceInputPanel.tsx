@@ -330,12 +330,11 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
 
   return (
     <div className="space-y-6 text-slate-700 font-body">
-      {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/90 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#e4e6e2] gap-3">
         <div className="flex items-center gap-2">
-          <Radio className="w-4 h-4 text-orange-600" />
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-900">
-            VOICE & AUDIO DISPATCH PARSER
+          <Radio className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+          <span className="text-xs font-semibold text-[#141814]">
+            Voice & Audio Dispatch Parser
           </span>
         </div>
 
@@ -343,33 +342,28 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium transition-colors shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-[#e4e6e2] bg-white hover:bg-[#f6f7f5] text-[#3f453f] font-medium transition-colors"
             title="Toggle Audio Feedback Chimes"
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#2d3f18]" /> : <VolumeX className="w-3.5 h-3.5 text-[#8d938b]" />}
             <span>{soundEnabled ? 'Chimes: ON' : 'Chimes: OFF'}</span>
           </button>
         </div>
       </div>
 
-      {/* Center Dictation Visualizer */}
-      <div className="p-6 sm:p-8 bg-slate-50/70 border border-slate-200/90 rounded-2xl flex flex-col items-center justify-center text-center space-y-4">
+      <div className="p-6 sm:p-8 bg-[#f6f7f5] border border-[#e4e6e2] rounded-2xl flex flex-col items-center justify-center text-center space-y-4">
         <button
           type="button"
           onClick={isListening ? stopListening : startListening}
           disabled={!micSupported}
-          className={`w-20 h-20 rounded-full flex items-center justify-center transition-all duration-200 select-none shadow-md active:scale-95 ${
+          aria-label={isListening ? 'Stop voice recording' : 'Start voice recording'}
+          className={`w-16 h-16 rounded-full flex items-center justify-center transition-[background-color,transform] duration-150 select-none active:scale-95 ${
             isListening
-              ? 'bg-orange-600 text-white animate-pulse ring-4 ring-orange-500/20'
-              : 'bg-slate-900 text-white hover:bg-slate-800'
+              ? 'bg-[#a32424] text-white ring-4 ring-[#ebc2c2]'
+              : 'bg-[#2d3f18] text-white hover:bg-[#233212]'
           }`}
-          title={isListening ? 'Click to Stop Listening' : micSupported ? 'Click to Start Voice Recording' : 'Microphone Not Supported'}
         >
-          {isListening ? (
-            <MicOff className="w-8 h-8" />
-          ) : (
-            <Mic className="w-8 h-8" />
-          )}
+          {isListening ? <MicOff className="w-7 h-7" /> : <Mic className="w-7 h-7" />}
         </button>
 
         <div className="space-y-1 max-w-md">
@@ -407,12 +401,12 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
 
       {/* Live Entity Radar: Attributes detected in real time */}
       {liveParsed && liveParsed.extractedEntities.length > 0 && (
-        <div className="p-4 bg-white border border-slate-200/90 rounded-2xl space-y-3 shadow-sm">
+        <div className="p-4 bg-white border border-[#e4e6e2] rounded-2xl space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-slate-900 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-orange-600" /> Real-Time Extracted Evidence ({liveParsed.extractedEntities.length} fields detected)
+            <span className="font-semibold text-[#141814] flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-[#2d3f18]" aria-hidden="true" /> Real-Time Extracted Evidence ({liveParsed.extractedEntities.length} fields detected)
             </span>
-            <span className="font-mono text-xs font-bold text-emerald-600">
+            <span className="font-mono text-xs font-semibold text-[#1d5e2c] tabular-nums">
               {liveParsed.confidence}% confidence
             </span>
           </div>
@@ -463,16 +457,16 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
       )}
 
       {/* Transcript Textarea Card */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-card space-y-3">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-5 sm:p-6 shadow-card space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-slate-900" />
-            <label htmlFor="transcript-area" className="text-xs font-mono font-bold uppercase tracking-wider text-slate-900">
+            <FileText className="w-4 h-4 text-[#2d3f18]" aria-hidden="true" />
+            <label htmlFor="transcript-area" className="text-xs font-semibold text-[#141814]">
               Dispatch Transcript Buffer
             </label>
           </div>
           {transcript && (
-            <span className="text-xs font-mono text-slate-400">
+            <span className="text-xs font-mono text-[#646a63] tabular-nums">
               {transcript.trim().split(/\s+/).filter(Boolean).length} words
             </span>
           )}
@@ -485,12 +479,12 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
           onChange={(e) => setTranscript(e.target.value)}
           placeholder="Spoken statements will stream here automatically...&#10;&#10;Or paste dispatch notes, e.g.:&#10;&quot;Control, this is NDRF boat team. Rescued Veer Kumar, male, approximately 28 years old, near bridge. Wearing blue denim jacket. Has scar on left eyebrow. Blood group B+...&quot;"
           rows={5}
-          className="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-200/90 bg-slate-50/50 focus:bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition leading-relaxed resize-none"
+          className="w-full px-3.5 py-3 text-sm rounded-xl border border-[#e4e6e2] bg-[#f6f7f5] focus:bg-white text-[#141814] placeholder:text-[#8d938b] leading-relaxed resize-none"
         />
 
         {/* Action Controls Row */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-2 border-t border-slate-200/80 gap-3">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-2 border-t border-[#e4e6e2] gap-3">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Button
               variant="secondary"
               size="sm"
@@ -504,8 +498,9 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
               size="sm"
               onClick={() => setShowSamples(!showSamples)}
               leftIcon={<Radio className="w-3.5 h-3.5" />}
+              rightIcon={showSamples ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             >
-              Demo Transcripts {showSamples ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+              Demo Transcripts
             </Button>
             {transcript && (
               <button
@@ -552,18 +547,18 @@ export const VoiceInputPanel: React.FC<VoiceInputPanelProps> = ({ onParseComplet
                 key={idx}
                 type="button"
                 onClick={() => loadSample(item.text)}
-                className="p-3.5 bg-white border border-slate-200/90 hover:border-orange-500/80 hover:bg-orange-50/20 rounded-xl text-left transition-all duration-150 space-y-1.5 group shadow-sm hover:shadow-card"
+                className="p-3.5 bg-white border border-[#e4e6e2] hover:border-[#2d3f18] hover:bg-[#eef3e8]/40 rounded-xl text-left transition-colors duration-150 space-y-1.5"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-700">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f6f7f5] border border-[#e4e6e2] text-[#3f453f]">
                     {item.badge}
                   </span>
-                  <span className="text-[11px] font-medium text-orange-600 group-hover:text-orange-700 group-hover:underline">
+                  <span className="text-[11px] font-medium text-[#2d3f18]">
                     Load →
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-slate-900">{item.label}</div>
-                <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                <div className="text-xs font-semibold text-[#141814]">{item.label}</div>
+                <p className="text-[11px] text-[#646a63] line-clamp-2 leading-relaxed">
                   {item.text}
                 </p>
               </button>

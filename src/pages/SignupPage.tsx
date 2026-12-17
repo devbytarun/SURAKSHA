@@ -2,30 +2,36 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import type { UserRole } from '../types/index.ts';
-import { UserPlus, AlertCircle, CheckCircle2, Zap, Sparkles } from 'lucide-react';
+import { UserPlus, AlertCircle, CheckCircle2, Zap } from 'lucide-react';
 import { Button } from '../components/ui/Button.tsx';
 import { Input } from '../components/ui/Input.tsx';
 import { Badge } from '../components/ui/Badge.tsx';
 
-const ROLE_OPTIONS: { role: UserRole; title: string; desc: string; badge: string; autoApproved: boolean }[] = [
+const ROLE_OPTIONS: {
+  role: UserRole;
+  title: string;
+  desc: string;
+  badge: string;
+  autoApproved: boolean;
+}[] = [
   {
     role: 'FAMILY',
     title: 'Family & Next of Kin',
-    desc: 'Self-service reporting for missing family members. Track live case reconciliation.',
+    desc: 'Self-service reporting for missing relatives. Track live case reconciliation.',
     badge: 'Immediate Access',
     autoApproved: true,
   },
   {
     role: 'NGO',
     title: 'Relief NGO / Red Cross',
-    desc: 'Authorized field relief teams registering found survivors at camp shelters.',
+    desc: 'Field relief teams registering found survivors at camp shelters.',
     badge: 'Org Verification',
     autoApproved: false,
   },
   {
     role: 'ARMY_RESCUE',
     title: 'Army / NDRF / Rescue',
-    desc: 'Military civil defense units conducting active evacuation and rescue triage.',
+    desc: 'Civil defense units conducting active evacuation and rescue triage.',
     badge: 'Org Verification',
     autoApproved: false,
   },
@@ -39,7 +45,7 @@ const ROLE_OPTIONS: { role: UserRole; title: string; desc: string; badge: string
   {
     role: 'VOLUNTEER',
     title: 'Community Volunteer',
-    desc: 'Submit community observations and sighting tips subject to coordinator review.',
+    desc: 'Support camp coordination and guide families to official help desks.',
     badge: 'Community Access',
     autoApproved: false,
   },
@@ -69,7 +75,7 @@ export const SignupPage: React.FC = () => {
     if (res.success) {
       navigate('/dashboard');
     } else {
-      setError(res.error || 'Registration failed. Please check your inputs.');
+      setError(res.error || 'Registration failed. Check your inputs and try again.');
     }
   };
 
@@ -83,31 +89,31 @@ export const SignupPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto my-12 space-y-6 pb-16">
+    <div className="max-w-2xl mx-auto my-6 sm:my-10 space-y-6 pb-12">
       <div className="text-center space-y-2">
-        <Badge variant="shade" size="sm">
+        <Badge variant="brand" size="sm">
           Operational Role Enrollment
         </Badge>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight mt-2">
-          Register for MILAN
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#141814] tracking-[-0.02em]">
+          Register for Suraksha
         </h1>
-        <p className="text-xs text-slate-600">
-          Select your operational role to establish proper data access and reporting authorization.
+        <p className="text-xs sm:text-sm text-[#646a63]">
+          Select your operational role to configure reporting access and RBAC boundaries.
         </p>
       </div>
 
-      {/* Presentation Demo Autofill Bar */}
-      <div className="bg-gradient-to-r from-orange-50/90 via-amber-50/70 to-orange-50/90 border border-orange-200/90 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3 animate-fade-in">
+      {/* Simulation Demo Autofill */}
+      <div className="bg-[#eef3e8] border border-[#c9d7ba] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
-            <Zap className="w-4 h-4 fill-white" />
+          <div className="w-9 h-9 rounded-xl bg-[#2d3f18] text-white flex items-center justify-center shrink-0">
+            <Zap className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Pitch Presentation Demo
+            <div className="text-xs font-semibold text-[#141814]">
+              Simulation Demo Autofill
             </div>
-            <p className="text-[11px] text-slate-600">
-              Autofill realistic NDRF officer credentials for live demonstration.
+            <p className="text-xs text-[#3f453f]">
+              Populate sample NDRF officer credentials for evaluation.
             </p>
           </div>
         </div>
@@ -116,111 +122,123 @@ export const SignupPage: React.FC = () => {
           variant="brand"
           size="sm"
           onClick={handleAutoFillDemo}
-          leftIcon={<Sparkles className="w-3.5 h-3.5" />}
           className="shrink-0"
         >
-          ⚡ Auto-Fill Demo Registration
+          Auto-Fill Demo Registration
         </Button>
       </div>
 
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
         {error && (
-          <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-700">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div
+            role="alert"
+            className="p-3.5 bg-[#fdf0f0] border border-[#ebc2c2] rounded-xl flex items-start gap-2.5 text-xs text-[#a32424]"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Role Selection Grid */}
-          <div className="space-y-2.5">
-            <label className="block text-xs font-semibold text-slate-700">
-              Select Your Role in Disaster Response <span className="text-rose-500">*</span>
-            </label>
+          <fieldset className="space-y-2.5">
+            <legend className="block text-xs font-medium text-[#3f453f]">
+              Select your role in disaster response
+            </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {ROLE_OPTIONS.map((opt) => {
                 const selected = role === opt.role;
                 return (
-                  <div
+                  <button
                     key={opt.role}
+                    type="button"
                     onClick={() => setRole(opt.role)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all duration-150 flex flex-col justify-between ${
+                    aria-pressed={selected}
+                    className={`p-4 rounded-xl border text-left transition-colors duration-150 flex flex-col justify-between ${
                       selected
-                        ? 'border-orange-500 bg-orange-50/40 ring-2 ring-orange-500/20 shadow-sm'
-                        : 'border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/60 bg-white'
+                        ? 'border-[#2d3f18] bg-[#eef3e8] ring-1 ring-[#2d3f18]'
+                        : 'border-[#e4e6e2] hover:border-[#c8ccc5] hover:bg-[#f6f7f5] bg-white'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs font-bold text-slate-900">{opt.title}</span>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-xs font-semibold text-[#141814]">{opt.title}</span>
                         {selected ? (
-                          <CheckCircle2 className="w-4 h-4 text-orange-600 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#2d3f18] shrink-0" aria-hidden="true" />
                         ) : (
-                          <span className="w-4 h-4 rounded-full border border-slate-300 shrink-0" />
+                          <span className="w-4 h-4 rounded-full border border-[#c8ccc5] shrink-0" aria-hidden="true" />
                         )}
                       </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">{opt.desc}</p>
+                      <p className="text-xs text-[#646a63] leading-relaxed">{opt.desc}</p>
                     </div>
                     <div className="mt-3">
                       <Badge variant={opt.autoApproved ? 'verified' : 'shade'} size="sm">
                         {opt.badge}
                       </Badge>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
-          </div>
+          </fieldset>
 
-          {/* User Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Full Legal Name"
+              name="fullName"
+              autoComplete="name"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Ramesh Chandra"
+              placeholder="Ramesh Chandra…"
             />
 
             <Input
               label="Contact Phone Number"
+              name="phone"
               type="tel"
+              autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 98765 43210"
+              placeholder="+91 98765 43210…"
             />
 
             <Input
               label="Email Address"
+              name="email"
               type="email"
+              autoComplete="email"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@organization.org"
+              placeholder="you@organization.org…"
             />
 
             <Input
               label="Account Password"
+              name="password"
               type="password"
+              autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
+              placeholder="Minimum 6 characters…"
             />
           </div>
 
-          {/* Org Name if not FAMILY */}
           {role !== 'FAMILY' && (
             <Input
               label="Organization / Camp / Hospital Name"
+              name="organization"
+              autoComplete="organization"
               required
               value={orgName}
               onChange={(e) => setOrgName(e.target.value)}
-              placeholder="e.g. NDRF Battalion 4 / Civil Hospital"
+              placeholder="NDRF Battalion 4 / Civil Hospital…"
             />
           )}
 
-          <div className="pt-2">
+          <div className="pt-1">
             <Button
               type="submit"
               variant="brand"
@@ -235,10 +253,10 @@ export const SignupPage: React.FC = () => {
         </form>
       </div>
 
-      <div className="text-center text-xs text-slate-600">
+      <div className="text-center text-xs text-[#646a63]">
         Already registered?{' '}
-        <Link to="/login" className="text-orange-600 font-semibold hover:text-orange-700 hover:underline">
-          Sign In here
+        <Link to="/login" className="text-[#2d3f18] font-semibold hover:underline">
+          Sign in here
         </Link>
       </div>
     </div>

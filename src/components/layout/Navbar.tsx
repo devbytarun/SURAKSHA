@@ -8,7 +8,6 @@ import {
   FilePlus,
   CheckCircle2,
   LogOut,
-  LogIn,
   Menu,
   X,
   ChevronDown,
@@ -17,13 +16,14 @@ import {
   Radio,
   FileText,
   PlusCircle,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '../ui/Button.tsx';
 import { LanguageSwitcher } from '../common/LanguageSwitcher.tsx';
 
 export const Navbar: React.FC = () => {
   const { profile, signOut, switchDemoRole, isDemoMode } = useAuth();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -51,14 +51,12 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close menus on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setRoleSwitcherOpen(false);
     setIntakeMenuOpen(false);
   }, [location.pathname]);
 
-  // Handle escape key and click outside
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -83,224 +81,261 @@ export const Navbar: React.FC = () => {
     };
   }, []);
 
-  const handleRoleChange = (role: UserRole) => {
-    switchDemoRole(role);
+  const handleRoleChange = (nextRole: UserRole) => {
+    switchDemoRole(nextRole);
     setRoleSwitcherOpen(false);
     navigate('/dashboard');
   };
 
   const isActive = (path: string) => location.pathname === path;
-
-  // Format role label cleanly without double colons
   const roleLabelText = t('nav_role_label').replace(/:$/, '');
+  const isLanding = location.pathname === '/';
 
   return (
     <header
-      className={`sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 w-full max-w-full overflow-x-clip transition-all duration-200 ${
-        scrolled ? 'shadow-card border-slate-200' : ''
+      className={`sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-[#e4e6e2] w-full transition-shadow duration-200 ${
+        scrolled ? 'shadow-card' : ''
       }`}
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8 h-full max-w-full">
-        <div className="relative flex items-center justify-between h-full gap-2 sm:gap-4">
-          {/* Brand Logo (Premium MILAN Typography) */}
-          <div className="flex items-center shrink-0 z-10">
+      <div className="container-suraksha h-full">
+        <div className="relative flex items-center justify-between h-full gap-4">
+          {/* Brand Logo: left on app/auth screens, centered on guest landing */}
+          <div
+            className={`flex items-center shrink-0 z-10 ${
+              isLanding && !profile
+                ? 'lg:absolute lg:left-1/2 lg:-translate-x-1/2'
+                : 'lg:order-1'
+            }`}
+          >
             <Link
               to="/"
-              className="flex items-center group select-none whitespace-nowrap py-1"
-              aria-label="MILAN Home"
+              className="flex items-center gap-2 group select-none whitespace-nowrap py-1"
+              aria-label="Suraksha Home"
+              translate="no"
             >
-              <span className="font-brand text-2xl sm:text-[26px] font-black tracking-[0.22em] text-slate-950 group-hover:text-orange-600 transition-colors uppercase">
-                MILAN
+              <span className="w-6 h-6 rounded-md bg-[#2d3f18] flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M12 3l7 3v5.5c0 4.2-2.9 7.9-7 9.5-4.1-1.6-7-5.3-7-9.5V6l7-3z" />
+                </svg>
+              </span>
+              <span className="font-brand text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#141814]">
+                Suraksha
+              </span>
+              <span className="hidden sm:inline text-xs font-medium text-[#646a63]">
+                सुरक्षा
               </span>
             </Link>
           </div>
 
-          {/* Desktop Nav Links (Perfect Center Alignment) */}
+          {/* Left/Center Navigation (Desktop) */}
           <nav
-            className="hidden lg:flex items-center gap-1.5 absolute left-1/2 -translate-x-1/2 z-10"
+            className={`hidden lg:flex items-center gap-1 min-w-0 ${
+              isLanding && !profile ? '' : 'lg:order-2 flex-1 justify-center'
+            }`}
             aria-label="Main Navigation"
           >
-            {profile && (
-              <Link
-                to="/dashboard"
-                className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                  isActive('/dashboard')
-                    ? 'bg-orange-50/80 text-orange-700 font-semibold border border-orange-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`}
-              >
-                {isFamily ? 'My Case Status' : role === 'VOLUNTEER' ? 'Volunteer Hub' : t('nav_dashboard')}
-              </Link>
-            )}
-
-            {canViewCases && (
-              <Link
-                to="/cases"
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                  isActive('/cases')
-                    ? 'bg-orange-50/80 text-orange-700 font-semibold border border-orange-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`}
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>{isFamily || role === 'VOLUNTEER' ? 'Public Directory' : t('nav_cases')}</span>
-              </Link>
-            )}
-
-            {/* If FAMILY: single direct link to Report Missing */}
-            {isFamily && canReportMissing && (
-              <Link
-                to="/report/missing"
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                  isActive('/report/missing')
-                    ? 'bg-orange-50/80 text-orange-700 font-semibold border border-orange-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`}
-              >
-                <FilePlus className="w-3.5 h-3.5" />
-                <span>{t('nav_report_missing')}</span>
-              </Link>
-            )}
-
-            {/* If OPERATIONAL: consolidated Intake Forms dropdown */}
-            {!isFamily && (canReportMissing || canReportFound || canReportHospital || canVoice) && (
-              <div className="relative" ref={intakeMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setIntakeMenuOpen(!intakeMenuOpen)}
-                  className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                    isActive('/report/missing') ||
-                    isActive('/report/found') ||
-                    isActive('/report/hospital') ||
-                    isActive('/report/voice')
-                      ? 'bg-orange-50/80 text-orange-700 font-semibold border border-orange-200/60'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                  }`}
-                  aria-expanded={intakeMenuOpen}
+            {isLanding && !profile ? (
+              <>
+                <a
+                  href="#platform"
+                  className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
                 >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  <span>Intake Forms</span>
-                  <ChevronDown className="w-3 h-3 opacity-60" />
-                </button>
+                  {language === 'hi' ? 'प्रणाली' : 'Platform'}
+                </a>
+                <a
+                  href="#how-it-works"
+                  className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
+                >
+                  {language === 'hi' ? 'कार्यप्रणाली' : 'How It Works'}
+                </a>
+                <Link
+                  to="/cases"
+                  className="px-2.5 py-1.5 rounded-lg text-sm font-medium text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
+                >
+                  {t('nav_cases')}
+                </Link>
+              </>
+            ) : (
+              <>
+                {profile && (
+                  <Link
+                    to="/dashboard"
+                    className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
+                      isActive('/dashboard')
+                        ? 'bg-[#eef3e8] text-[#2d3f18]'
+                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
+                    }`}
+                  >
+                    {isFamily ? 'My Case Status' : role === 'VOLUNTEER' ? 'Volunteer Hub' : t('nav_dashboard')}
+                  </Link>
+                )}
 
-                {intakeMenuOpen && (
-                  <div className="absolute left-0 mt-2 w-64 rounded-xl shadow-dropdown py-1.5 z-50 border border-slate-200/90 bg-white text-slate-900">
-                    {canReportMissing && (
-                      <Link
-                        to="/report/missing"
-                        onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-slate-50 transition-colors"
-                      >
-                        <FilePlus className="w-3.5 h-3.5 text-orange-600" />
-                        <div>
-                          <span className="font-semibold block">{t('nav_report_missing')}</span>
-                          <span className="text-[10px] text-slate-500">Family missing person report</span>
-                        </div>
-                      </Link>
-                    )}
-                    {canReportFound && (
-                      <Link
-                        to="/report/found"
-                        onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-slate-50 transition-colors"
-                      >
-                        <FilePlus className="w-3.5 h-3.5 text-emerald-600" />
-                        <div>
-                          <span className="font-semibold block">{t('nav_report_found')}</span>
-                          <span className="text-[10px] text-slate-500">Field rescue shelter intake</span>
-                        </div>
-                      </Link>
-                    )}
-                    {canReportHospital && (
-                      <Link
-                        to="/report/hospital"
-                        onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-slate-50 transition-colors"
-                      >
-                        <Building2 className="w-3.5 h-3.5 text-blue-600" />
-                        <div>
-                          <span className="font-semibold block">{t('nav_report_hospital')}</span>
-                          <span className="text-[10px] text-slate-500">Clinical patient triage</span>
-                        </div>
-                      </Link>
-                    )}
-                    {canVoice && (
-                      <Link
-                        to="/report/voice"
-                        onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-slate-50 transition-colors border-t border-slate-100 mt-1 pt-1.5"
-                      >
-                        <Radio className="w-3.5 h-3.5 text-slate-900" />
-                        <div>
-                          <span className="font-semibold block">{t('nav_voice_ai')}</span>
-                          <span className="text-[10px] text-slate-500">Radio dispatch & voice parser</span>
-                        </div>
-                      </Link>
+                {canViewCases && (
+                  <Link
+                    to="/cases"
+                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
+                      isActive('/cases')
+                        ? 'bg-[#eef3e8] text-[#2d3f18]'
+                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
+                    }`}
+                  >
+                    <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isFamily || role === 'VOLUNTEER' ? 'Public Directory' : t('nav_cases')}</span>
+                  </Link>
+                )}
+
+                {isFamily && canReportMissing && (
+                  <Link
+                    to="/report/missing"
+                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
+                      isActive('/report/missing')
+                        ? 'bg-[#eef3e8] text-[#2d3f18]'
+                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
+                    }`}
+                  >
+                    <FilePlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t('nav_report_missing')}</span>
+                  </Link>
+                )}
+
+                {!isFamily && (canReportMissing || canReportFound || canReportHospital || canVoice) && (
+                  <div className="relative" ref={intakeMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setIntakeMenuOpen(!intakeMenuOpen)}
+                      className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
+                        isActive('/report/missing') ||
+                        isActive('/report/found') ||
+                        isActive('/report/hospital') ||
+                        isActive('/report/voice')
+                          ? 'bg-[#eef3e8] text-[#2d3f18]'
+                          : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
+                      }`}
+                      aria-expanded={intakeMenuOpen}
+                    >
+                      <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Intake Forms</span>
+                      <ChevronDown className="w-3 h-3 opacity-60" aria-hidden="true" />
+                    </button>
+
+                    {intakeMenuOpen && (
+                      <div className="absolute left-0 mt-2 w-64 rounded-xl shadow-dropdown py-1.5 z-50 border border-[#e4e6e2] bg-white text-[#141814]">
+                        {canReportMissing && (
+                          <Link
+                            to="/report/missing"
+                            onClick={() => setIntakeMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors"
+                          >
+                            <FilePlus className="w-3.5 h-3.5 text-[#2d3f18]" aria-hidden="true" />
+                            <div>
+                              <span className="font-semibold block">{t('nav_report_missing')}</span>
+                              <span className="text-[11px] text-[#646a63]">Family missing person report</span>
+                            </div>
+                          </Link>
+                        )}
+                        {canReportFound && (
+                          <Link
+                            to="/report/found"
+                            onClick={() => setIntakeMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors"
+                          >
+                            <FilePlus className="w-3.5 h-3.5 text-[#1d5e2c]" aria-hidden="true" />
+                            <div>
+                              <span className="font-semibold block">{t('nav_report_found')}</span>
+                              <span className="text-[11px] text-[#646a63]">Field rescue shelter intake</span>
+                            </div>
+                          </Link>
+                        )}
+                        {canReportHospital && (
+                          <Link
+                            to="/report/hospital"
+                            onClick={() => setIntakeMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors"
+                          >
+                            <Building2 className="w-3.5 h-3.5 text-[#1c4f82]" aria-hidden="true" />
+                            <div>
+                              <span className="font-semibold block">{t('nav_report_hospital')}</span>
+                              <span className="text-[11px] text-[#646a63]">Clinical patient triage</span>
+                            </div>
+                          </Link>
+                        )}
+                        {canVoice && (
+                          <Link
+                            to="/report/voice"
+                            onClick={() => setIntakeMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3.5 py-2 text-xs hover:bg-[#f6f7f5] transition-colors border-t border-[#e4e6e2] mt-1 pt-2"
+                          >
+                            <Radio className="w-3.5 h-3.5 text-[#141814]" aria-hidden="true" />
+                            <div>
+                              <span className="font-semibold block">{t('nav_voice_ai')}</span>
+                              <span className="text-[11px] text-[#646a63]">Radio dispatch and voice parser</span>
+                            </div>
+                          </Link>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}
-              </div>
-            )}
 
-            {canReview && (
-              <Link
-                to="/review"
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                  isActive('/review')
-                    ? 'bg-orange-50/80 text-orange-700 font-semibold border border-orange-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{t('nav_review')}</span>
-              </Link>
-            )}
+                {canReview && (
+                  <Link
+                    to="/review"
+                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
+                      isActive('/review')
+                        ? 'bg-[#eef3e8] text-[#2d3f18]'
+                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t('nav_review')}</span>
+                  </Link>
+                )}
 
-            {canDossier && (
-              <Link
-                to="/dossier"
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
-                  isActive('/dossier')
-                    ? 'bg-orange-50/80 text-orange-700 font-semibold border border-orange-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5 text-slate-900" />
-                <span>{t('nav_forensic_dossiers')}</span>
-              </Link>
+                {canDossier && (
+                  <Link
+                    to="/dossier"
+                    className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors ${
+                      isActive('/dossier')
+                        ? 'bg-[#eef3e8] text-[#2d3f18]'
+                        : 'text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5]'
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t('nav_forensic_dossiers')}</span>
+                  </Link>
+                )}
+              </>
             )}
           </nav>
 
-          {/* Right Controls (Language / Role Switcher / Profile) */}
-          <div className="hidden lg:flex items-center gap-2 shrink-0 z-10">
-            {/* Language Switcher */}
+          {/* Right Controls (Language / Role Switcher / Auth or Explore) */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0 z-10 lg:order-3">
             <LanguageSwitcher variant="pill" />
 
-            {/* Quick Persona Switcher (Simulation Mode) */}
             {isDemoMode ? (
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
                   onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
-                  className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-medium transition-colors whitespace-nowrap shadow-sm"
-                  title="Switch evaluation persona (Simulation Mode)"
+                  className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[#e4e6e2] bg-white text-[#3f453f] hover:bg-[#f6f7f5] hover:border-[#c8ccc5] font-medium transition-colors whitespace-nowrap"
+                  title="Switch evaluation role (Simulation Mode)"
                   aria-expanded={roleSwitcherOpen}
                 >
-                  <span className="text-slate-400">Sim:</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="text-[#646a63]">Role:</span>
+                  <span className="font-semibold text-[#141814]">
                     {profile ? profile.role.replace('_', ' ') : t('nav_guest')}
                   </span>
-                  <ChevronDown className="w-3 h-3 opacity-60" />
+                  <ChevronDown className="w-3 h-3 opacity-60" aria-hidden="true" />
                 </button>
 
                 {roleSwitcherOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-dropdown py-2 z-50 border border-slate-200 bg-white text-slate-900">
-                    <div className="px-3.5 py-2 border-b border-slate-100 mb-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-dropdown py-2 z-50 border border-[#e4e6e2] bg-white text-[#141814]">
+                    <div className="px-3.5 py-2 border-b border-[#e4e6e2] mb-1">
+                      <div className="text-xs font-semibold text-[#141814]">
                         Simulation Persona
                       </div>
-                      <div className="text-[11px] text-slate-600 mt-0.5">
-                        Test role-based access control and data visibility
+                      <div className="text-[11px] text-[#646a63] mt-0.5">
+                        Switch active RBAC role and view permissions
                       </div>
                     </div>
                     {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => (
@@ -310,18 +345,18 @@ export const Navbar: React.FC = () => {
                         onClick={() => handleRoleChange(r)}
                         className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors ${
                           profile?.role === r
-                            ? 'bg-orange-50 text-orange-800 font-semibold'
-                            : 'text-slate-700 hover:bg-slate-50'
+                            ? 'bg-[#eef3e8] text-[#2d3f18] font-semibold'
+                            : 'text-[#3f453f] hover:bg-[#f6f7f5]'
                         }`}
                       >
-                        <div>
+                        <div className="min-w-0">
                           <span className="font-semibold block">{r.replace('_', ' ')}</span>
-                          <span className="text-[10px] text-slate-400">
-                            {DEMO_USERS[r].fullName} ({DEMO_USERS[r].orgName})
+                          <span className="text-[11px] text-[#646a63] truncate block">
+                            {DEMO_USERS[r].fullName} · {DEMO_USERS[r].orgName}
                           </span>
                         </div>
                         {profile?.role === r && (
-                          <span className="w-2 h-2 rounded-full bg-orange-600"></span>
+                          <span className="w-2 h-2 rounded-full bg-[#2d3f18] shrink-0" />
                         )}
                       </button>
                     ))}
@@ -330,27 +365,18 @@ export const Navbar: React.FC = () => {
               </div>
             ) : (
               profile && (
-                <div className="px-2.5 py-1 text-xs rounded-md bg-slate-50 border border-slate-200 font-semibold text-slate-900">
+                <div className="px-2.5 py-1 text-xs rounded-full bg-[#f6f7f5] border border-[#e4e6e2] font-medium text-[#141814]">
                   {profile.role.replace('_', ' ')}
                 </div>
               )
             )}
 
-            {/* Profile or Auth CTAs */}
             {profile ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 shrink-0">
-                <div className="hidden 2xl:block text-right whitespace-nowrap">
-                  <div className="text-xs font-semibold text-slate-900 leading-tight truncate max-w-[110px]">
-                    {profile.full_name || 'Coordinator'}
-                  </div>
-                  <div className="text-[10px] text-slate-400 truncate max-w-[110px]">
-                    {profile.organization_name || profile.role}
-                  </div>
-                </div>
+              <div className="flex items-center gap-2 pl-2 border-l border-[#e4e6e2] shrink-0">
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                  className="p-2 rounded-full text-[#646a63] hover:text-[#a32424] hover:bg-[#fdf0f0] transition-colors"
                   title={t('nav_sign_out')}
                   aria-label={t('nav_sign_out')}
                 >
@@ -363,28 +389,30 @@ export const Navbar: React.FC = () => {
                   variant="secondary"
                   size="sm"
                   onClick={() => navigate('/login')}
-                  leftIcon={<LogIn className="w-3.5 h-3.5" />}
                 >
                   {t('nav_sign_in')}
                 </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => navigate('/signup')}
+                <button
+                  type="button"
+                  onClick={() => navigate('/cases')}
+                  className="inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-[10px] border border-[#e4e6e2] bg-white hover:bg-[#f6f7f5] text-xs font-medium text-[#141814] transition-colors active:scale-[0.97]"
                 >
-                  {t('nav_sign_up')}
-                </Button>
+                  <span>Explore Platform</span>
+                  <span className="w-6 h-6 rounded-md bg-[#141814] text-white flex items-center justify-center">
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                </button>
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Trigger (lg:hidden) */}
+          {/* Mobile Menu Trigger */}
           <div className="lg:hidden flex items-center gap-2 shrink-0 z-10">
             <LanguageSwitcher variant="compact" />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              className="p-2 rounded-lg text-[#3f453f] hover:text-[#141814] hover:bg-[#f6f7f5] transition-colors"
               aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -396,15 +424,20 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-b border-slate-200 bg-white text-slate-900 px-4 pt-3 pb-6 space-y-4 shadow-dropdown animate-in fade-in duration-150">
-
-
+        <div className="lg:hidden border-b border-[#e4e6e2] bg-white text-[#141814] px-4 pt-3 pb-6 space-y-4 shadow-dropdown">
           <div className="space-y-1">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
+            >
+              Home
+            </Link>
             {profile && (
               <Link
                 to="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {isFamily ? 'My Case Status' : role === 'VOLUNTEER' ? 'Volunteer Hub' : t('nav_dashboard')}
               </Link>
@@ -413,7 +446,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/cases"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {isFamily || role === 'VOLUNTEER' ? 'Public Directory' : t('nav_cases')}
               </Link>
@@ -422,7 +455,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/report/missing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {t('nav_report_missing')}
               </Link>
@@ -431,7 +464,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/report/found"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {t('nav_report_found')}
               </Link>
@@ -440,7 +473,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/report/hospital"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {t('nav_report_hospital')}
               </Link>
@@ -449,7 +482,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/review"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {t('nav_review')}
               </Link>
@@ -458,7 +491,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/report/voice"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {t('nav_voice_ai')}
               </Link>
@@ -467,7 +500,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/dossier"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50"
+                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-[#f6f7f5]"
               >
                 {t('nav_forensic_dossiers')}
               </Link>
@@ -475,8 +508,8 @@ export const Navbar: React.FC = () => {
           </div>
 
           {isDemoMode && (
-            <div className="pt-3 border-t border-slate-100">
-              <div className="text-xs text-slate-500 mb-2 font-medium">
+            <div className="pt-3 border-t border-[#e4e6e2]">
+              <div className="text-xs text-[#646a63] mb-2 font-medium">
                 {roleLabelText} (Simulation Mode):
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -488,10 +521,10 @@ export const Navbar: React.FC = () => {
                       handleRoleChange(r);
                       setMobileMenuOpen(false);
                     }}
-                    className={`text-left px-2.5 py-1.5 text-xs rounded-lg border transition-colors ${
+                    className={`text-left px-2.5 py-2 text-xs rounded-lg border transition-colors ${
                       profile?.role === r
-                        ? 'bg-slate-900 text-white font-semibold border-slate-900'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'bg-[#2d3f18] text-white font-medium border-[#2d3f18]'
+                        : 'bg-white border-[#e4e6e2] text-[#3f453f] hover:bg-[#f6f7f5]'
                     }`}
                   >
                     {r.replace('_', ' ')}
@@ -502,7 +535,7 @@ export const Navbar: React.FC = () => {
           )}
 
           {profile ? (
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-[#e4e6e2]">
               <Button
                 variant="secondary"
                 size="sm"
@@ -514,7 +547,7 @@ export const Navbar: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-slate-100 flex gap-2">
+            <div className="pt-3 border-t border-[#e4e6e2] flex gap-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -524,7 +557,7 @@ export const Navbar: React.FC = () => {
                 {t('nav_sign_in')}
               </Button>
               <Button
-                variant="primary"
+                variant="brand"
                 size="sm"
                 onClick={() => navigate('/signup')}
                 className="flex-1"

@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN Matching Engine & Similarity Tests
+// Suraksha — Matching Engine & Similarity Tests
 // Validates acceptance criteria from implementation_plan.md
 // ============================================================
 
@@ -69,7 +69,7 @@ const veerMissingAttrs: PersonAttributes = {
 const birFoundCandidate: CandidateRow = {
   report_id: 'r-2',
   case_id: 'c-2',
-  case_uid: 'MILAN-0002',
+  case_uid: 'SURAKSHA-0002',
   case_type: 'FOUND',
   found_location: 'Bhimtal relief camp, Uttarakhand',
   full_name: 'Bir Kumar',
@@ -141,7 +141,7 @@ const ananyaMissingAttrs: PersonAttributes = {
 const unnamedFoundCandidate: CandidateRow = {
   report_id: 'r-4',
   case_id: 'c-4',
-  case_uid: 'MILAN-0004',
+  case_uid: 'SURAKSHA-0004',
   case_type: 'FOUND',
   found_location: 'Army rescue camp, Haldwani bypass',
   full_name: null, // NAME IS NULL (CANNOT_COMMUNICATE)
@@ -183,7 +183,7 @@ console.log('\n--- EDGE CASE: COMPLETE MISMATCH ---');
 const mismatchCandidate: CandidateRow = {
   report_id: 'r-5',
   case_id: 'c-5',
-  case_uid: 'MILAN-0005',
+  case_uid: 'SURAKSHA-0005',
   case_type: 'FOUND',
   found_location: 'Chennai, Tamil Nadu',
   full_name: 'Ramesh Patel',

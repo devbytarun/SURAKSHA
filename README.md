@@ -1,6 +1,5 @@
-# 🕊️ MILAN (मिलन)
-### Multi-Agency Integrated Logistics & Action Network
-**Open Humanitarian Crisis Operating System for Deterministic Identity Reconciliation in Disaster Grids**
+# 🕊️ Suraksha (सुरक्षा)
+### Climate Disaster Resource Allocation and Family Reunification OS. PS EN2-05.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue.svg)](https://www.typescriptlang.org/)
@@ -17,7 +16,7 @@
 
 During large-scale natural disasters (flash floods, cloudbursts, earthquakes, and landslides), civil infrastructure collapses. Responders face **communication blackouts, fractured data across relief camps and hospitals, and mass psychological panic**. Families are left searching blindly across chaotic relief tents, while shock-disoriented survivors and unaccompanied minors face severe risks of exploitation and human trafficking.
 
-**MILAN** is a resilient, offline-first digital public infrastructure platform that unifies missing person reports, frontline rescue manifests, and clinical hospital triage into a **single, verified identity reconciliation grid**.
+**Suraksha** is a resilient, offline-first digital public infrastructure platform that unifies missing person reports, frontline rescue manifests, and clinical hospital triage into a **single, verified identity reconciliation grid**.
 
 ---
 
@@ -30,9 +29,9 @@ During large-scale natural disasters (flash floods, cloudbursts, earthquakes, an
 
 ---
 
-## 💡 The MILAN Solution
+## 💡 The Suraksha Solution
 
-MILAN provides an open, deterministic crisis operating framework with **zero external cloud dependencies**:
+Suraksha provides an open, deterministic crisis operating framework with **zero external cloud dependencies**:
 
 ```
 [ INPUT SOURCES ]
@@ -57,7 +56,7 @@ MILAN provides an open, deterministic crisis operating framework with **zero ext
 [ SAFEGUARD & REUNIFICATION GATES ]
  ├── Quarantine RBAC (Confidential clinical trauma logs masked from family view)
  ├── Mandatory Minor Protection Lock (Child trafficking prevention)
- ├── Cryptographic Verification Token Mint (MILAN-SAFE-XXXX)
+ ├── Cryptographic Verification Token Mint (SURAKSHA-SAFE-XXXX)
  └── Official Legal Handover Certificate
 ```
 
@@ -66,7 +65,7 @@ MILAN provides an open, deterministic crisis operating framework with **zero ext
 ## ⚡ Key Innovations & Architecture
 
 ### 1. Deterministic Multi-Vector Matching Engine
-Unlike black-box generative AI that hallucinates in high-stakes environments, MILAN uses a transparent, auditable weighted scoring model:
+Unlike black-box generative AI that hallucinates in high-stakes environments, Suraksha uses a transparent, auditable weighted scoring model:
 * **Primary Forensic Discriminators (40%)**: Surgical scars, birthmarks, medical implants, dental records, tattoos.
 * **Geospatial & Temporal Proximity (25%)**: Disaster sector, evacuation camp, timestamp correlation.
 * **Biometric Vectors (20%)**: Age window tolerance ($\pm2\text{--}3\text{ yrs}$), biological sex, blood group.
@@ -75,7 +74,7 @@ Unlike black-box generative AI that hallucinates in high-stakes environments, MI
 ### 2. Anti-Trafficking Safeguards & Minor Protection Lock
 * Automatically detects cases involving **unaccompanied minors (<18 yrs)** or non-verbal survivors.
 * **Hard-locks custody handover** until legal guardian government ID proof, relationship verification documents, and administrative sign-offs are logged.
-* Mints an irreversible **cryptographic SHA-256 audit token** (`MILAN-SAFE-XXXX`) printed onto official release certificates to prevent paperwork forgery.
+* Mints an irreversible **cryptographic SHA-256 audit token** (`SURAKSHA-SAFE-XXXX`) printed onto official release certificates to prevent paperwork forgery.
 
 ### 3. Offline Disaster Blackout Queue
 * Operates **100% offline** via browser-native `IndexedDB` and `LocalStorage`.
@@ -160,7 +159,7 @@ npm run build
 
 ## 🧪 Test Coverage & Verification
 
-MILAN includes comprehensive automated test suites covering all core engines:
+Suraksha includes comprehensive automated test suites covering all core engines:
 * `test/matching.test.ts`: Validates weighted multi-vector scoring, gap detection, and tolerance windows.
 * `test/innovations.test.ts`: Verifies offline blackout queues, tamper-proof anti-trafficking token generation, and minor custody locks.
 * `test/i18n.test.ts`: Verifies 100% key parity between English and Hindi, zero-Latin phonetic transliteration, and bidirectional English restoration.
@@ -170,7 +169,7 @@ MILAN includes comprehensive automated test suites covering all core engines:
 
 ## 🌍 Humanitarian Research & Standards Alignment
 
-MILAN’s workflows and data schemas are modeled after international crisis standards:
+Suraksha’s workflows and data schemas are modeled after international crisis standards:
 * **NDMA Incident Response System (IRS)**: Aligned with national command structures and field task forces.
 * **Sphere Project Humanitarian Charter**: Designed to uphold the dignity, rights, and privacy of disaster victims.
 * **ICRC Restoring Family Links (RFL)**: Formulated on proven cross-border family tracing and reunification protocols.

@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — TypeScript Type Definitions
+// Suraksha — TypeScript Type Definitions
 // Auto-generated equivalent for Supabase schema
 // B10: Database types for frontend/backend TypeScript code
 // ============================================================

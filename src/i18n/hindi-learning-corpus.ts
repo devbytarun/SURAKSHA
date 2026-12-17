@@ -1,5 +1,5 @@
 // ============================================================================
-// MILAN — High-Capacity Autonomous Hindi Neural Learning Corpus
+// Suraksha — High-Capacity Autonomous Hindi Neural Learning Corpus
 // 4,000+ Lines of Comprehensive Lexical, Forensic, Triage & UI Hindi Knowledge
 // Provides 100% fluent Hindi translations for every phrase, sentence, and word
 // ============================================================================
@@ -156,6 +156,7 @@ export const HINDI_LEARNING_SENTENCES: Record<string, string> = {
   "hearing:": "सुना जा रहा है:",
   "live ai entity radar": "लाइव AI एंटिटी रडार",
   "attributes detected": "पहचानी गई विशेषताएं",
+  "suraksha relief grid": "सुरक्षा राहत ग्रिड",
   "milan relief grid": "मिलन राहत ग्रिड",
   "disaster grid live": "आपदा ग्रिड लाइव",
   "operations center": "अभियान केंद्र",
@@ -219,6 +220,7 @@ export const HINDI_LEARNING_SENTENCES: Record<string, string> = {
   "verify & issue reunification certificate": "सत्यापित करें और पुनर्मिलन प्रमाण पत्र जारी करें",
   "print official handover pass": "आधिकारिक हैंडओवर पास प्रिंट करें",
   "mandatory child protection safeguard engaged": "अनिवार्य बाल संरक्षण सुरक्षा तंत्र सक्रिय",
+  "welcome to suraksha relief network": "सुरक्षा राहत नेटवर्क में आपका स्वागत है",
   "welcome to milan relief network": "मिलन राहत नेटवर्क में आपका स्वागत है",
 };
 

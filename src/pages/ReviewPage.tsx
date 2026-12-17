@@ -4,11 +4,7 @@ import { scoreCandidate } from '../lib/matching.ts';
 import type { CandidateRow, MatchResult } from '../types/index.ts';
 import { CandidateCard } from '../components/matching/CandidateCard.tsx';
 import { SideBySideCompare } from '../components/matching/SideBySideCompare.tsx';
-import {
-  CheckCircle2,
-  Inbox,
-  ShieldCheck,
-} from 'lucide-react';
+import { CheckCircle2, Inbox, ShieldCheck, X } from 'lucide-react';
 import { Badge } from '../components/ui/Badge.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { hasPermission } from '../lib/permissions.ts';
@@ -27,7 +23,6 @@ export const ReviewPage: React.FC = () => {
   const [selectedPair, setSelectedPair] = useState<CandidatePair | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
 
-  // Load and score candidate pairs
   const loadAndScorePairs = () => {
     const allCases = getLocalCases();
     const missingCases = allCases.filter((c) => c.case.case_type === 'MISSING');
@@ -108,7 +103,7 @@ export const ReviewPage: React.FC = () => {
       updateCaseStatus(pair.sourceCase.case.id, 'VERIFIED_MATCH');
       updateCaseStatus(pair.candidateCase.case.id, 'VERIFIED_MATCH');
       setNotification(
-        `Case pair verified! ${pair.sourceCase.case.case_uid} and ${pair.candidateCase.case.case_uid} are now linked.`
+        `Case pair verified: ${pair.sourceCase.case.case_uid} and ${pair.candidateCase.case.case_uid} are linked.`
       );
     } else if (action === 'REJECTED') {
       updateCaseStatus(pair.sourceCase.case.id, 'SEARCHING');
@@ -131,68 +126,70 @@ export const ReviewPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 pb-12 font-sans">
-      {/* Header Banner */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div className="space-y-6 pb-12 font-body">
+      <div className="bg-white border border-[#e4e6e2] rounded-2xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="verified" size="sm" icon={<ShieldCheck className="w-3 h-3" />}>
               Human Verification Audit
             </Badge>
-            <span className="text-xs text-slate-400 font-medium font-mono">
-              Deterministic Matching Engine v1.0
-            </span>
+            <span className="text-xs text-[#646a63]">Deterministic Matching Engine</span>
           </div>
-          <h1 className="font-sans text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#141814] tracking-[-0.02em] mt-2">
             Match Verification Queue
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#646a63] mt-1">
             Audit ranked candidate pairs, inspect conflicting attributes, and verify positive reunions.
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-xl border border-slate-200 w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 bg-[#f6f7f5] p-1 rounded-xl border border-[#e4e6e2] w-full sm:w-auto">
           <button
+            type="button"
             onClick={() => setActiveTab('PENDING')}
-            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors flex-1 sm:flex-initial ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors flex-1 sm:flex-initial tabular-nums ${
               activeTab === 'PENDING'
-                ? 'bg-slate-900 text-white font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#141814] text-white'
+                : 'text-[#3f453f] hover:text-[#141814]'
             }`}
           >
             Pending Review ({pairs.filter((p) => p.sourceCase.case.status !== 'VERIFIED_MATCH').length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('VERIFIED')}
-            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors flex-1 sm:flex-initial ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors flex-1 sm:flex-initial tabular-nums ${
               activeTab === 'VERIFIED'
-                ? 'bg-emerald-800 text-white font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#2d3f18] text-white'
+                : 'text-[#3f453f] hover:text-[#141814]'
             }`}
           >
-            Verified Reunions ({pairs.filter((p) => p.sourceCase.case.status === 'VERIFIED_MATCH').length})
+            Verified ({pairs.filter((p) => p.sourceCase.case.status === 'VERIFIED_MATCH').length})
           </button>
         </div>
       </div>
 
-      {/* Live Notification Banner */}
       {notification && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center justify-between shadow-sm animate-in fade-in">
-          <div className="flex items-center gap-2 font-semibold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            {notification}
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 bg-[#eef6f0] border border-[#c3dfc9] rounded-xl text-xs text-[#1d5e2c] flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 font-medium">
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{notification}</span>
           </div>
           <button
+            type="button"
             onClick={() => setNotification(null)}
-            className="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-1"
+            aria-label="Dismiss notification"
+            className="text-[#1d5e2c] hover:text-[#141814] p-1 rounded"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Candidate Cards Grid */}
       {filteredPairs.length > 0 ? (
         <div className="grid grid-cols-1 gap-6">
           {filteredPairs.map((pair) => (
@@ -226,18 +223,17 @@ export const ReviewPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-16 text-center space-y-3 shadow-card">
-          <div className="w-12 h-12 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center mx-auto border border-slate-200">
-            <Inbox className="w-6 h-6" />
+        <div className="bg-white border border-[#e4e6e2] rounded-2xl p-14 text-center space-y-3 shadow-card">
+          <div className="w-12 h-12 rounded-full bg-[#f6f7f5] text-[#646a63] flex items-center justify-center mx-auto border border-[#e4e6e2]">
+            <Inbox className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h3 className="font-sans text-lg font-semibold text-slate-900">No Candidate Pairs in this Queue</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <h3 className="text-lg font-medium text-[#141814]">No Candidate Pairs in this Queue</h3>
+          <p className="text-xs text-[#646a63] max-w-sm mx-auto">
             All candidates in this category have been processed, or no pairs exceed the 25% coarse similarity threshold.
           </p>
         </div>
       )}
 
-      {/* Side by Side Modal */}
       {selectedPair && (
         <SideBySideCompare
           matchResult={selectedPair.matchResult}

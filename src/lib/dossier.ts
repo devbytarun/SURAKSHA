@@ -1,5 +1,5 @@
 // ============================================================
-// MILAN — Explainable Evidence & Discrepancy Dossier Engine
+// Suraksha — Explainable Evidence & Discrepancy Dossier Engine
 // HackX 4.0 Innovation 2: Human-in-the-Loop Audit & Dossier
 // Generates deep forensic audit trails, flags biological conflicts,
 // and produces official relief camp handover dossiers.
@@ -122,7 +122,7 @@ export function generateVerificationDossier(
   const timestamp = new Date().toISOString();
   const dossierText = `
 ================================================================================
-                    MILAN DISASTER REUNIFICATION DOSSIER
+                    SURAKSHA DISASTER REUNIFICATION DOSSIER
                   OFFICIAL REVIEWER VERIFICATION CERTIFICATE
 ================================================================================
 CASE RELATIONSHIP:

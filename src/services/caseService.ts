@@ -15,13 +15,13 @@ export interface FullCaseData {
   attributes: PersonAttributes;
 }
 
-const STORAGE_KEY = 'milan_demo_cases';
+const STORAGE_KEY = 'suraksha_demo_cases';
 
 export const INITIAL_DEMO_CASES: FullCaseData[] = [
   {
     case: {
       id: 'case-demo-1',
-      case_uid: 'MILAN-2026-081',
+      case_uid: 'SURAKSHA-2026-081',
       case_type: 'MISSING',
       status: 'POSSIBLE_MATCH',
       created_by: 'family-demo',
@@ -73,7 +73,7 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
   {
     case: {
       id: 'case-demo-2',
-      case_uid: 'MILAN-2026-094',
+      case_uid: 'SURAKSHA-2026-094',
       case_type: 'FOUND',
       status: 'POSSIBLE_MATCH',
       created_by: 'army-demo',
@@ -125,7 +125,7 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
   {
     case: {
       id: 'case-demo-3',
-      case_uid: 'MILAN-2026-065',
+      case_uid: 'SURAKSHA-2026-065',
       case_type: 'MISSING',
       status: 'VERIFIED_MATCH',
       created_by: 'family-demo',
@@ -177,7 +177,7 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
   {
     case: {
       id: 'case-demo-4',
-      case_uid: 'MILAN-2026-102',
+      case_uid: 'SURAKSHA-2026-102',
       case_type: 'FOUND',
       status: 'SEARCHING',
       created_by: 'hospital-demo',
@@ -286,9 +286,9 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
   caseId?: string;
   error?: string;
 }> {
-  // Generate friendly Milan UID: MILAN-YYYY-XXX
+  // Generate friendly Suraksha UID: SURAKSHA-YYYY-XXX
   const randomNum = Math.floor(100 + Math.random() * 900);
-  const generatedUid = `MILAN-${new Date().getFullYear()}-${randomNum}`;
+  const generatedUid = `SURAKSHA-${new Date().getFullYear()}-${randomNum}`;
   const caseId = `case-${Date.now()}`;
   const reportId = `rep-${Date.now()}`;
   const attrId = `attr-${Date.now()}`;

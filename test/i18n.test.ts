@@ -4,7 +4,7 @@ import type { TranslationDictionary } from '../src/i18n/types.ts';
 import { translateToHindi, transliterateToHindi, translateToEnglish, isDevanagari } from '../src/i18n/dom-translation-engine.ts';
 
 function runTests() {
-  console.log('🧪 Running MILAN Hindi & English Localization Verification Tests...\n');
+  console.log('🧪 Running Suraksha Hindi & English Localization Verification Tests...\n');
 
   const enKeys = Object.keys(locales.en) as (keyof TranslationDictionary)[];
   console.log(`[Base Locale] en.ts contains ${enKeys.length} translation keys.`);
