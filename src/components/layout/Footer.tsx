@@ -108,7 +108,7 @@ export const Footer: React.FC = () => {
           <div>{t('footer_copyright')}</div>
           <div className="flex items-center gap-3">
             <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-white text-[#141814] border border-[#e4e6e2]">
-              PS EN2-05
+              Suraksha Operations
             </span>
             <span className="text-[#3f453f]">NDMA / CDAC Operational Alignment</span>
           </div>

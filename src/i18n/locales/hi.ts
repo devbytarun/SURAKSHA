@@ -200,11 +200,11 @@ export const hi: TranslationDictionary = {
   cases_empty_desc: 'कृपया अपनी खोज शब्द बदलें या सक्रिय फिल्टर समायोजित करें।',
 
   // Footer
-  footer_tagline: 'जलवायु आपदा संसाधन आवंटन और परिवार पुनर्मिलन ओएस। PS EN2-05.',
+  footer_tagline: 'आपदा समन्वय और राहत संचालन मंच।',
   footer_disclaimer: 'सुरक्षा भारतीय मानवीय सहायता के लिए विकसित एक ऑफ़लाइन-प्रथम आपदा समन्वय प्रणाली है। सभी डेमो रिकॉर्ड अनुकरणीय अभ्यास डेटा हैं।',
   footer_quick_links: 'संचालन पोर्टल',
   footer_emergency_contacts: 'राष्ट्रीय आपातकालीन संपर्क',
-  footer_copyright: '© 2026 सुरक्षा समन्वय प्रणाली। PS EN2-05.',
+  footer_copyright: '© 2026 सुरक्षा समन्वय प्रणाली।',
   nav_disasters: 'आपदाएं',
   nav_volunteer_hub: 'स्वयंसेवक',
   nav_ngo_ops: 'एनजीओ संचालन',

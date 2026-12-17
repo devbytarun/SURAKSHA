@@ -52,8 +52,8 @@ export const LandingPage: React.FC = () => {
   const [activePlatformTab, setActivePlatformTab] = useState<'matching' | 'voice' | 'volunteer' | 'safeguards'>('matching');
   const [scaleSlideIndex, setScaleSlideIndex] = useState(0);
 
-  const handleLaunchRole = (role: UserRole, targetRoute: string) => {
-    switchDemoRole(role);
+  const handleLaunchRole = async (role: UserRole, targetRoute: string) => {
+    await switchDemoRole(role);
     navigate(targetRoute);
   };
 
@@ -170,7 +170,7 @@ export const LandingPage: React.FC = () => {
               {t('hero_network_tag')}
             </span>
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#141814]/65 text-white/95 text-xs font-medium backdrop-blur-sm">
-              PS EN2-05 · {t('hero_simulated_tag')}
+              SURAKSHA · {t('hero_simulated_tag')}
             </span>
           </div>
 
@@ -189,7 +189,7 @@ export const LandingPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
-                onClick={() => handleLaunchRole('FAMILY', '/report/missing')}
+                onClick={() => handleLaunchRole('VOLUNTEER', '/report/missing')}
                 className="inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-[10px] bg-white text-[#141814] hover:bg-[#f6f7f5] text-xs sm:text-sm font-medium transition-[background-color,transform] duration-150 active:scale-[0.97]"
               >
                 <span>{t('hero_cta_missing')}</span>
@@ -577,7 +577,7 @@ export const LandingPage: React.FC = () => {
             <div className="text-white sm:text-right">
               <div className="text-xs text-white/80">India Disaster Grid · Simulation Mode</div>
               <div className="text-sm sm:text-base font-medium">
-                Family, Rescue, Hospital & Coordinator Desks Connected
+                NGO, Volunteer, Hospital & Coordinator Desks Connected
               </div>
             </div>
           </div>
@@ -592,7 +592,7 @@ export const LandingPage: React.FC = () => {
               {language === 'hi' ? 'संपूर्ण आपदा प्रतिक्रिया नेटवर्क' : 'One Connected Response Ecosystem'}
             </h2>
             <p className="text-xs sm:text-sm text-[#646a63]">
-              Direct operational hubs for families, field & city volunteers, relief NGOs, disaster coordinators, and CSR impact auditing.
+              Direct operational hubs for field & city volunteers, relief NGOs, hospitals, disaster coordinators, and CSR impact auditing.
             </p>
           </div>
           <Link to="/disasters" className="text-xs font-semibold text-[#2d3f18] hover:underline shrink-0">
@@ -670,7 +670,7 @@ export const LandingPage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => {
               const user = DEMO_USERS[r];
               const isCurrent = profile?.role === r;

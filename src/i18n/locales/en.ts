@@ -200,11 +200,11 @@ export const en: TranslationDictionary = {
   cases_empty_desc: 'Try broadening your search query or adjusting active filter criteria.',
 
   // Footer
-  footer_tagline: 'Climate Disaster Resource Allocation and Family Reunification OS. PS EN2-05.',
+  footer_tagline: 'Disaster coordination and relief operations platform.',
   footer_disclaimer: 'Suraksha is an offline-first disaster coordination platform for Indian humanitarian relief. All demo records use simulated drill data.',
   footer_quick_links: 'Operational Portals',
   footer_emergency_contacts: 'National Emergency Desks',
-  footer_copyright: '© 2026 Suraksha Coordination OS. PS EN2-05.',
+  footer_copyright: '© 2026 Suraksha Coordination OS.',
   nav_disasters: 'Disasters',
   nav_volunteer_hub: 'Volunteers',
   nav_ngo_ops: 'NGO Ops',
