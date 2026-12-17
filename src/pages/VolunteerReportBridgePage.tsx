@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -11,9 +11,10 @@ import {
 import { useAuth } from '../context/AuthContext.tsx';
 import { listDisasters, listDisasterLocations } from '../services/disasterService.ts';
 import {
-  submitVolunteerFoundReport,
-  submitCityMissingAssistance,
-} from '../services/coordinationService.ts';
+  apiSubmitCityMissingAssistance,
+  apiSubmitVolunteerFoundReport,
+} from '../services/backendSync.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import { getOwnVolunteerBundle } from '../services/volunteerService.ts';
 import type { CommunicationStatus } from '../types/index.ts';
 import { Badge } from '../components/ui/Badge.tsx';
@@ -26,14 +27,26 @@ interface VolunteerReportBridgePageProps {
 
 export const VolunteerReportBridgePage: React.FC<VolunteerReportBridgePageProps> = ({ mode }) => {
   const { profile } = useAuth();
-  const disasters = useMemo(() => listDisasters(), []);
+  const [storeTick, setStoreTick] = useState(0);
+  useEffect(() => subscribeStoreUpdates(() => setStoreTick((t) => t + 1)), []);
+
+  const disasters = useMemo(() => {
+    void storeTick;
+    return listDisasters();
+  }, [storeTick]);
   const [disasterId, setDisasterId] = useState(disasters[0]?.id || 'dis-hp-floods-2026');
-  const locations = useMemo(() => listDisasterLocations(disasterId), [disasterId]);
+  const locations = useMemo(() => {
+    void storeTick;
+    return listDisasterLocations(disasterId);
+  }, [disasterId, storeTick]);
   const [locationId, setLocationId] = useState(locations[0]?.id || '');
 
   const vpBundle = useMemo(
-    () => (profile ? getOwnVolunteerBundle(profile.id) : { profile: null, skills: [], credentials: [] }),
-    [profile]
+    () => {
+      void storeTick;
+      return profile ? getOwnVolunteerBundle(profile.id) : { profile: null, skills: [], credentials: [] };
+    },
+    [profile, storeTick]
   );
 
   // Form fields
@@ -63,7 +76,7 @@ export const VolunteerReportBridgePage: React.FC<VolunteerReportBridgePageProps>
     setSubmitting(true);
     try {
       if (mode === 'FOUND') {
-        const res = await submitVolunteerFoundReport(profile, {
+        const res = await apiSubmitVolunteerFoundReport(profile, {
           disaster_id: disasterId,
           location_id: locationId || null,
           comm_status: commStatus,
@@ -79,7 +92,7 @@ export const VolunteerReportBridgePage: React.FC<VolunteerReportBridgePageProps>
         });
         setSubmittedResult({ caseUid: res.caseUid, caseId: res.caseId });
       } else {
-        const res = await submitCityMissingAssistance(profile, {
+        const res = await apiSubmitCityMissingAssistance(profile, {
           disaster_id: disasterId,
           location_id: locationId || null,
           family_consent_recorded: familyConsent,

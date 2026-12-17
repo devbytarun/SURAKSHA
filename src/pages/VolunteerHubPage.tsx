@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users,
@@ -23,15 +23,10 @@ import { listDisasters } from '../services/disasterService.ts';
 import { listOrganizationsForActor } from '../services/orgService.ts';
 import {
   getOwnVolunteerBundle,
-  registerOrUpdateVolunteerProfile,
-  addVolunteerSkill,
-  submitVolunteerCredential,
   discoverVolunteerOpportunities,
 } from '../services/volunteerService.ts';
 import {
   listShifts,
-  applyToShift,
-  respondToAssignment,
   listVolunteerApplicationsAndAssignments,
   evaluateVolunteerForShift,
   haversineKm,
@@ -39,13 +34,22 @@ import {
 import { KNOWN_CITY_COORDS } from '../services/phase4AssignmentStore.ts';
 import { listVolunteerAssistedCaseStatuses } from '../services/coordinationService.ts';
 import {
-  recordAttendanceEvent,
   saveOfflineAttendanceDraft,
   listOfflineAttendanceDrafts,
-  flushOfflineAttendanceDrafts,
   listAttendanceEventsForAssignment,
   getVolunteerVerifiedHoursSummary,
 } from '../services/attendanceService.ts';
+import {
+  apiAddVolunteerSkill,
+  apiApplyToShift,
+  apiFlushOfflineAttendance,
+  apiRecordAttendanceEvent,
+  apiRespondToAssignment,
+  apiSaveVolunteerOnboarding,
+  apiSubmitVolunteerCredential,
+  getHydratedMyAttendanceSummary,
+} from '../services/backendSync.ts';
+import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import { newPhase2Id } from '../services/phase2Store.ts';
 import type {
   VolunteerParticipationMode,
@@ -75,7 +79,14 @@ export const VolunteerHubPage: React.FC = () => {
     return listOrganizationsForActor(profile);
   }, [profile, tick]);
 
-  const disasters = useMemo(() => listDisasters(), []);
+  const disasters = useMemo(() => {
+    void tick;
+    return listDisasters();
+  }, [tick]);
+
+  const hydratedProfileSigRef = useRef<string | null>(null);
+  const lastProfileUserIdRef = useRef<string | null>(null);
+  const isProfileDirtyRef = useRef(false);
 
   const existingVp = initialBundle.profile;
   const [fullName, setFullName] = useState(existingVp?.full_name || profile?.full_name || '');
@@ -118,6 +129,63 @@ export const VolunteerHubPage: React.FC = () => {
   const [siteCodeInputs, setSiteCodeInputs] = useState<Record<string, string>>({});
   const [demoShiftDurationHours, setDemoShiftDurationHours] = useState<'REAL' | '2'>('2');
 
+  useEffect(() => subscribeStoreUpdates(() => setTick((t) => t + 1)), []);
+
+  useEffect(() => {
+    const currentUserId = profile?.id ?? null;
+    if (lastProfileUserIdRef.current !== currentUserId) {
+      lastProfileUserIdRef.current = currentUserId;
+      hydratedProfileSigRef.current = null;
+      isProfileDirtyRef.current = false;
+    }
+
+    const vp = initialBundle.profile;
+    const nextSig = vp
+      ? JSON.stringify({
+          id: vp.id,
+          updated_at: vp.updated_at,
+          full_name: vp.full_name,
+          contact_phone: vp.contact_phone,
+          city: vp.city,
+          state: vp.state,
+          participation_mode: vp.participation_mode,
+          affiliation_type: vp.affiliation_type,
+          affiliated_org_id: vp.affiliated_org_id,
+          availability_status: vp.availability_status,
+          availability_hours_per_week: vp.availability_hours_per_week,
+          verification_status: vp.verification_status,
+        })
+      : profile
+      ? `profile:${profile.id}:${profile.full_name}:${profile.phone}`
+      : 'anon';
+
+    if (isProfileDirtyRef.current || hydratedProfileSigRef.current === nextSig) {
+      return;
+    }
+    hydratedProfileSigRef.current = nextSig;
+
+    if (vp) {
+      setFullName(vp.full_name || profile?.full_name || '');
+      setPhone(vp.contact_phone || profile?.phone || '');
+      setCity(vp.city || 'Kullu');
+      setStateName(vp.state || 'Himachal Pradesh');
+      setEmergencyName(vp.emergency_contact_name || '');
+      setEmergencyPhone(vp.emergency_contact_phone || '');
+      setLanguagesText((vp.languages || []).join(', ') || 'Hindi, English');
+      setExperienceSummary(vp.experience_summary || '');
+      setAvailabilityStatus(vp.availability_status || 'IMMEDIATE');
+      setHoursPerWeek(String(vp.availability_hours_per_week ?? 16));
+      setMode(vp.participation_mode || 'FIELD');
+      setAffiliationType(vp.affiliation_type || 'INDEPENDENT');
+      setAffiliatedOrgId(vp.affiliated_org_id || organizations[0]?.id || '');
+      setConsentLocation(Boolean(vp.consent_location_checkin));
+      setConsentOrgInfo(Boolean(vp.consent_personal_info_org));
+    } else if (profile) {
+      setFullName(profile.full_name || '');
+      setPhone(profile.phone || '');
+    }
+  }, [initialBundle.profile, profile, organizations]);
+
   const canFoundReport = hasPermission(profile?.role, 'CREATE_FOUND_REPORT');
   const canMissingReport = hasPermission(profile?.role, 'CREATE_MISSING_REPORT');
   const canVoice = hasPermission(profile?.role, 'USE_VOICE_AI');
@@ -148,7 +216,7 @@ export const VolunteerHubPage: React.FC = () => {
       }
     }
     const hrs = profile
-      ? getVolunteerVerifiedHoursSummary(profile.id)
+      ? getHydratedMyAttendanceSummary() || getVolunteerVerifiedHoursSummary(profile.id)
       : { verifiedMinutes: 0, verifiedHours: 0, pendingAssignmentsCount: 0, entries: [] };
     const drafts = listOfflineAttendanceDrafts(profile);
     return {
@@ -181,7 +249,7 @@ export const VolunteerHubPage: React.FC = () => {
     return Math.round(haversineKm(refCoords.lat, refCoords.lng, dstCoords.lat, dstCoords.lng));
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
     if (!adultConfirmed) {
@@ -192,14 +260,14 @@ export const VolunteerHubPage: React.FC = () => {
       return;
     }
     try {
-      const saved = registerOrUpdateVolunteerProfile(profile, {
+      const saved = await apiSaveVolunteerOnboarding(profile, {
         full_name: fullName,
         contact_phone: phone,
         city,
         state: stateName,
         emergency_contact_name: emergencyName,
         emergency_contact_phone: emergencyPhone,
-        languages: languagesText.split(','),
+        languages: languagesText.split(',').map((l) => l.trim()).filter(Boolean),
         experience_summary: experienceSummary,
         availability_status: availabilityStatus,
         availability_hours_per_week: parseInt(hoursPerWeek, 10) || 0,
@@ -211,6 +279,8 @@ export const VolunteerHubPage: React.FC = () => {
         consent_personal_info_org: consentOrgInfo,
         submitForReview: true,
       });
+      isProfileDirtyRef.current = false;
+      hydratedProfileSigRef.current = null;
       setFeedback({
         type: 'ok',
         text: `Volunteer profile saved (${saved.verification_status}). Self-declared entries await independent verification.`,
@@ -224,7 +294,7 @@ export const VolunteerHubPage: React.FC = () => {
     }
   };
 
-  const handleAddSkill = (e: React.FormEvent) => {
+  const handleAddSkill = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!existingVp) {
       setFeedback({ type: 'err', text: 'Save your volunteer profile first before adding skills.' });
@@ -232,7 +302,7 @@ export const VolunteerHubPage: React.FC = () => {
     }
     setFeedback(null);
     try {
-      addVolunteerSkill(profile, existingVp.id, {
+      await apiAddVolunteerSkill(profile, existingVp.id, {
         skill_name: skillName,
         category: skillCategory,
         experience_years: parseInt(skillYears, 10) || 0,
@@ -248,7 +318,7 @@ export const VolunteerHubPage: React.FC = () => {
     }
   };
 
-  const handleSubmitCredential = (e: React.FormEvent) => {
+  const handleSubmitCredential = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!existingVp) {
       setFeedback({ type: 'err', text: 'Save your volunteer profile first before submitting credentials.' });
@@ -256,7 +326,7 @@ export const VolunteerHubPage: React.FC = () => {
     }
     setFeedback(null);
     try {
-      const cred = submitVolunteerCredential(profile, existingVp.id, {
+      const cred = await apiSubmitVolunteerCredential(profile, existingVp.id, {
         credential_title: credTitle,
         issuer_name: credIssuer,
         certificate_number: credCertNum,
@@ -318,6 +388,7 @@ export const VolunteerHubPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                isProfileDirtyRef.current = true;
                 setMode('FIELD');
                 setOppMode('FIELD');
                 setCity('Kullu');
@@ -338,6 +409,7 @@ export const VolunteerHubPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                isProfileDirtyRef.current = true;
                 setMode('CITY_REMOTE');
                 setOppMode('CITY_REMOTE');
                 setCity('Jaipur');
@@ -429,7 +501,10 @@ export const VolunteerHubPage: React.FC = () => {
                 <Input
                   label="Full Name"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  onChange={(e) => {
+                    isProfileDirtyRef.current = true;
+                    setFullName(e.target.value);
+                  }}
                   placeholder="e.g., Rohan Mehra…"
                   required
                 />
@@ -450,6 +525,7 @@ export const VolunteerHubPage: React.FC = () => {
                         key={loc.c}
                         type="button"
                         onClick={() => {
+                          isProfileDirtyRef.current = true;
                           setCity(loc.c);
                           setStateName(loc.s);
                           setMode(loc.m);
@@ -467,13 +543,48 @@ export const VolunteerHubPage: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="City" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Kullu" required />
-                  <Input label="State" value={stateName} onChange={(e) => setStateName(e.target.value)} placeholder="Himachal Pradesh" required />
+                  <Input
+                    label="City"
+                    value={city}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setCity(e.target.value);
+                    }}
+                    placeholder="Kullu"
+                    required
+                  />
+                  <Input
+                    label="State"
+                    value={stateName}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setStateName(e.target.value);
+                    }}
+                    placeholder="Himachal Pradesh"
+                    required
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="Contact Phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98…" />
-                  <Input label="Languages" value={languagesText} onChange={(e) => setLanguagesText(e.target.value)} placeholder="Hindi, English" />
+                  <Input
+                    label="Contact Phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setPhone(e.target.value);
+                    }}
+                    placeholder="+91 98…"
+                  />
+                  <Input
+                    label="Languages"
+                    value={languagesText}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setLanguagesText(e.target.value);
+                    }}
+                    placeholder="Hindi, English"
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -482,7 +593,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <select
                       id="vol-mode"
                       value={mode}
-                      onChange={(e) => setMode(e.target.value as VolunteerParticipationMode)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setMode(e.target.value as VolunteerParticipationMode);
+                      }}
                       className="w-full text-[14px]"
                     >
                       <option value="FIELD">Field (On-Site)</option>
@@ -495,7 +609,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <select
                       id="vol-affil"
                       value={affiliationType}
-                      onChange={(e) => setAffiliationType(e.target.value as VolunteerAffiliationType)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setAffiliationType(e.target.value as VolunteerAffiliationType);
+                      }}
                       className="w-full text-[14px]"
                     >
                       <option value="INDEPENDENT">Independent</option>
@@ -510,7 +627,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <select
                       id="vol-org"
                       value={affiliatedOrgId}
-                      onChange={(e) => setAffiliatedOrgId(e.target.value)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setAffiliatedOrgId(e.target.value);
+                      }}
                       className="w-full text-[14px]"
                     >
                       {organizations.map((org) => (
@@ -528,7 +648,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <select
                       id="vol-avail"
                       value={availabilityStatus}
-                      onChange={(e) => setAvailabilityStatus(e.target.value as VolunteerAvailabilityStatus)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setAvailabilityStatus(e.target.value as VolunteerAvailabilityStatus);
+                      }}
                       className="w-full text-[14px]"
                     >
                       <option value="IMMEDIATE">Immediate</option>
@@ -538,18 +661,46 @@ export const VolunteerHubPage: React.FC = () => {
                       <option value="UNAVAILABLE">Unavailable</option>
                     </select>
                   </div>
-                  <Input label="Hrs / Week" type="number" value={hoursPerWeek} onChange={(e) => setHoursPerWeek(e.target.value)} />
+                  <Input
+                    label="Hrs / Week"
+                    type="number"
+                    value={hoursPerWeek}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setHoursPerWeek(e.target.value);
+                    }}
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="Emergency Contact" value={emergencyName} onChange={(e) => setEmergencyName(e.target.value)} placeholder="Next of kin" />
-                  <Input label="Emergency Phone" type="tel" value={emergencyPhone} onChange={(e) => setEmergencyPhone(e.target.value)} placeholder="+91 98…" />
+                  <Input
+                    label="Emergency Contact"
+                    value={emergencyName}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setEmergencyName(e.target.value);
+                    }}
+                    placeholder="Next of kin"
+                  />
+                  <Input
+                    label="Emergency Phone"
+                    type="tel"
+                    value={emergencyPhone}
+                    onChange={(e) => {
+                      isProfileDirtyRef.current = true;
+                      setEmergencyPhone(e.target.value);
+                    }}
+                    placeholder="+91 98…"
+                  />
                 </div>
 
                 <Input
                   label="Relief Experience"
                   value={experienceSummary}
-                  onChange={(e) => setExperienceSummary(e.target.value)}
+                  onChange={(e) => {
+                    isProfileDirtyRef.current = true;
+                    setExperienceSummary(e.target.value);
+                  }}
                   placeholder="Camp logistics, bilingual intake…"
                 />
 
@@ -559,7 +710,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <input
                       type="checkbox"
                       checked={adultConfirmed}
-                      onChange={(e) => setAdultConfirmed(e.target.checked)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setAdultConfirmed(e.target.checked);
+                      }}
                       className="mt-0.5 rounded border-[#bfc3b6] accent-[#1d3310]"
                     />
                     <span>I confirm responder age is 18+ (minor safety guard enabled).</span>
@@ -568,7 +722,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <input
                       type="checkbox"
                       checked={consentLocation}
-                      onChange={(e) => setConsentLocation(e.target.checked)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setConsentLocation(e.target.checked);
+                      }}
                       className="mt-0.5 rounded border-[#bfc3b6] accent-[#1d3310]"
                     />
                     <span>One-time check-in geo confirmation (no background tracking).</span>
@@ -577,7 +734,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <input
                       type="checkbox"
                       checked={consentOrgInfo}
-                      onChange={(e) => setConsentOrgInfo(e.target.checked)}
+                      onChange={(e) => {
+                        isProfileDirtyRef.current = true;
+                        setConsentOrgInfo(e.target.checked);
+                      }}
                       className="mt-0.5 rounded border-[#bfc3b6] accent-[#1d3310]"
                     />
                     <span>Share contact & skills with assigned affiliated NGO.</span>
@@ -662,7 +822,7 @@ export const VolunteerHubPage: React.FC = () => {
                             <option value="RESCUE">Rescue (Hazardous)</option>
                             <option value="FAMILY_DESK">Family Desk</option>
                             <option value="SHELTER">Shelter Mgmt</option>
-                            <option value="TRANSLATION">Hindi/Regional</option>
+                            <option value="COMMUNICATION">Hindi/Regional &amp; Comms</option>
                           </select>
                         </div>
                       </div>
@@ -695,7 +855,7 @@ export const VolunteerHubPage: React.FC = () => {
             )}
           </div>
 
-          {/* Safe MILAN Case Integration Bridges */}
+          {/* Safe case integration bridges */}
           <div className="bg-white border border-[#dadcd2] rounded-2xl p-5 space-y-3.5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <h2 className="type-card text-[#141812] flex items-center gap-2">
@@ -952,10 +1112,10 @@ export const VolunteerHubPage: React.FC = () => {
                               variant={evalObj?.eligible ? 'brand' : 'secondary'}
                               size="sm"
                               disabled={sh.status !== 'OPEN' || sh.assigned_count >= sh.max_capacity}
-                              onClick={() => {
+                              onClick={async () => {
                                 setFeedback(null);
                                 try {
-                                  applyToShift(profile, sh.id, 'Ready to support sector deployment');
+                                  await apiApplyToShift(profile, sh.id, 'Ready to support sector deployment');
                                   setFeedback({ type: 'ok', text: `Application submitted for "${sh.title}".` });
                                   setTick((t) => t + 1);
                                 } catch (err) {
@@ -1072,10 +1232,10 @@ export const VolunteerHubPage: React.FC = () => {
                               <Button
                                 variant="brand"
                                 size="sm"
-                                onClick={() => {
+                                onClick={async () => {
                                   setFeedback(null);
                                   try {
-                                    const res = respondToAssignment(profile, assign.id, 'ACCEPTED');
+                                    const res = await apiRespondToAssignment(profile, assign.id, 'ACCEPTED');
                                     setFeedback({
                                       type: 'ok',
                                       text: `Assignment accepted! Shift capacity updated (${res.shift.assigned_count}/${res.shift.max_capacity}).`,
@@ -1091,10 +1251,10 @@ export const VolunteerHubPage: React.FC = () => {
                               <Button
                                 variant="secondary"
                                 size="sm"
-                                onClick={() => {
+                                onClick={async () => {
                                   setFeedback(null);
                                   try {
-                                    respondToAssignment(profile, assign.id, 'DECLINED');
+                                    await apiRespondToAssignment(profile, assign.id, 'DECLINED');
                                     setFeedback({ type: 'ok', text: 'Assignment declined cleanly.' });
                                     setTick((t) => t + 1);
                                   } catch (err) {
@@ -1124,10 +1284,10 @@ export const VolunteerHubPage: React.FC = () => {
                                 <Button
                                   variant="brand"
                                   size="sm"
-                                  onClick={() => {
+                                  onClick={async () => {
                                     setFeedback(null);
                                     try {
-                                      recordAttendanceEvent(profile, {
+                                      await apiRecordAttendanceEvent(profile, {
                                         assignment_id: assign.id,
                                         event_type: 'CHECK_IN',
                                         client_event_id: newPhase2Id('chk'),
@@ -1163,10 +1323,10 @@ export const VolunteerHubPage: React.FC = () => {
                                 <Button
                                   variant="brand"
                                   size="sm"
-                                  onClick={() => {
+                                  onClick={async () => {
                                     setFeedback(null);
                                     try {
-                                      recordAttendanceEvent(profile, {
+                                      await apiRecordAttendanceEvent(profile, {
                                         assignment_id: assign.id,
                                         event_type: 'CHECK_OUT',
                                         client_event_id: newPhase2Id('chk'),
@@ -1244,10 +1404,10 @@ export const VolunteerHubPage: React.FC = () => {
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => {
+                      onClick={async () => {
                         setFeedback(null);
                         try {
-                          const res = flushOfflineAttendanceDrafts(profile);
+                          const res = await apiFlushOfflineAttendance(profile);
                           setFeedback({
                             type: res.failedCount > 0 ? 'err' : 'ok',
                             text: `Flushed offline drafts: ${res.syncedCount} synced (pending review), ${res.failedCount} failed.`,
