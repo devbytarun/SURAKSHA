@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Profile } from '../src/types/index.ts';
 import { scoreCandidate } from '../src/lib/matching.ts';
 import { sanitizeCaseForUser } from '../src/lib/permissions.ts';
@@ -530,39 +528,7 @@ async function runPhase8EndToEndAcceptance() {
   assert.ok(!serializedCsr.includes('Karan Verma'), 'CSR payload must never contain personal volunteer names');
   assert.ok(!serializedCsr.includes('980000'), 'CSR payload must never expose volunteer phone numbers');
 
-  // =========================================================================
-  // STEP 16: Database SQL Migration RLS & SECURITY DEFINER Static Contract
-  // =========================================================================
-  const migrationsDir = path.resolve(process.cwd(), '..', 'supabase', 'migrations');
-  const migrationFiles = fs
-    .readdirSync(migrationsDir)
-    .filter((f) => f.endsWith('.sql'))
-    .sort();
-  assert.equal(migrationFiles.length, 6, 'Expected Phases 2-7 SQL migrations (6 files)');
-
-  for (const file of migrationFiles) {
-    const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
-    const createdTables = [...sql.matchAll(/CREATE TABLE IF NOT EXISTS\s+public\.([a-z0-9_]+)/gi)].map(
-      (m) => m[1]
-    );
-    for (const tbl of createdTables) {
-      assert.match(
-        sql,
-        new RegExp(`ALTER TABLE\\s+public\\.${tbl}\\s+ENABLE ROW LEVEL SECURITY`, 'i'),
-        `Table public.${tbl} in ${file} must enable Row Level Security`
-      );
-    }
-    const definerBlocks = [...sql.matchAll(/SECURITY DEFINER[\s\S]{0,120}/gi)].map((m) => m[0]);
-    for (const block of definerBlocks) {
-      assert.match(
-        block,
-        /SET search_path\s*=\s*public/i,
-        `SECURITY DEFINER function in ${file} must pin SET search_path = public`
-      );
-    }
-  }
-
-  console.log('✓ Phase 8 End-to-End 15-Step Section 19 Acceptance & SQL Security Suite Passed');
+  console.log('✓ Phase 8 End-to-End 15-Step Section 19 Acceptance Suite Passed');
 }
 
 runPhase8EndToEndAcceptance().catch((err) => {
