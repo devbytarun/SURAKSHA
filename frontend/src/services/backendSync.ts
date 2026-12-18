@@ -835,6 +835,24 @@ export interface OrgRequestsPayload {
   })[];
 }
 
+export async function apiUpdateReliefProject(
+  _actor: Profile | null | undefined,
+  organizationId: string,
+  projectId: string,
+  input: Pick<ReliefProjectRecord, 'title' | 'description' | 'status'>
+): Promise<ReliefProjectRecord> {
+  if (!isBackendAuthenticated()) throw new Error('Sign in to the server to edit projects.');
+  const res = await apiRequest<{ project: ReliefProjectRecord }>(
+    `/api/organizations/${organizationId}/projects/${projectId}`,
+    { method: 'PATCH', body: JSON.stringify(input) }
+  );
+  const store = getPhase2Store();
+  store.projects = dedupeById([res.project, ...store.projects]);
+  savePhase2Store(store);
+  notifyStoreUpdated();
+  return res.project;
+}
+
 export async function apiCreateReliefProject(
   actor: Profile | null | undefined,
   organizationId: string,

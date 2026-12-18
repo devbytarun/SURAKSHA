@@ -293,6 +293,26 @@ router.get('/:id/projects', optionalAuth, async (req, res, next) => {
   }
 });
 
+router.patch('/:id/projects/:projectId', requireAuth, requireApprovedAccount, async (req, res, next) => {
+  try {
+    const org = await assertOrgMember(req.user, req.params.id, ['ORG_ADMIN', 'COORDINATOR']);
+    assertOrgVerified(org);
+    const { title, description, status } = req.body;
+    if (typeof title !== 'string' || !title.trim() || title.length > 200 ||
+        typeof description !== 'string' || description.length > 5000 ||
+        !['ACTIVE', 'DRAFT', 'PAUSED', 'COMPLETED', 'ARCHIVED'].includes(status)) {
+      return res.status(400).json({ error: 'Provide a title (1-200 characters), description (up to 5000 characters), and valid status.' });
+    }
+    const project = await ReliefProject.findOneAndUpdate(
+      { id: req.params.projectId, organization_id: req.params.id },
+      { $set: { title: title.trim(), description: description.trim(), status } },
+      { new: true, runValidators: true }
+    );
+    if (!project) return res.status(404).json({ error: 'Project not found in this organization.' });
+    return res.json({ project });
+  } catch (error) { return next(error); }
+});
+
 // POST /api/organizations/:id/projects
 router.post('/:id/projects', requireAuth, requireApprovedAccount, async (req, res, next) => {
   try {

@@ -41,6 +41,7 @@ import {
   apiClaimRequirement,
   apiConfirmDelivery,
   apiCreateReliefProject,
+  apiUpdateReliefProject,
   apiCreateShift,
   apiFetchAuthUsers,
   apiFetchOrgRequests,
@@ -137,10 +138,12 @@ export const NgoOpsPage: React.FC = () => {
 
   // Create Relief Project state
   const [showCreateProject, setShowCreateProject] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [savingProject, setSavingProject] = useState(false);
   const [projTitle, setProjTitle] = useState('');
   const [projScopeId, setProjScopeId] = useState('dis-hp-floods-2026');
   const [projLocationId, setProjLocationId] = useState('');
-  const [projStatus, setProjStatus] = useState<'ACTIVE' | 'DRAFT'>('ACTIVE');
+  const [projStatus, setProjStatus] = useState<'ACTIVE' | 'DRAFT' | 'PAUSED' | 'COMPLETED'>('ACTIVE');
   const [projDesc, setProjDesc] = useState('');
 
   // Requests & Registration Approval queues
@@ -533,11 +536,16 @@ export const NgoOpsPage: React.FC = () => {
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedOrg) return;
+    if (!selectedOrg || savingProject) return;
+    setSavingProject(true);
     setStatusMessage(null);
     const isGeneral = projScopeId === 'GENERAL_HUMANITARIAN';
     try {
-      const created = await apiCreateReliefProject(profile, selectedOrg.id, {
+      const created = editingProjectId
+        ? await apiUpdateReliefProject(profile, selectedOrg.id, editingProjectId, {
+          title: projTitle, description: projDesc, status: projStatus,
+        })
+        : await apiCreateReliefProject(profile, selectedOrg.id, {
         disaster_id: isGeneral ? null : projScopeId,
         location_id: isGeneral || !projLocationId ? null : projLocationId,
         title: projTitle,
@@ -552,15 +560,16 @@ export const NgoOpsPage: React.FC = () => {
       setShProjectId(created.id);
       setStatusMessage({
         type: 'ok',
-        text: `Created relief project "${created.title}" (${created.status}) under ${selectedOrg.name}.`,
+        text: `${editingProjectId ? 'Updated' : 'Created'} relief project "${created.title}" (${created.status}) under ${selectedOrg.name}.`,
       });
+      setEditingProjectId(null);
       setTick((t) => t + 1);
     } catch (err) {
       setStatusMessage({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Unable to create project.',
+        text: err instanceof Error ? err.message : 'Unable to save project.',
       });
-    }
+    } finally { setSavingProject(false); }
   };
 
   const handleReviewOrgRequest = async (orgId: string, nextStatus: OrgVerificationStatus) => {
@@ -2743,19 +2752,25 @@ export const NgoOpsPage: React.FC = () => {
                   </Badge>
                 </>
               )}
-              {profile && selectedOrg && (profile.role === 'NGO' || profile.role === 'ADMIN') && (
+              {(
                 <Button
                   variant={showCreateProject ? 'secondary' : 'brand'}
                   size="sm"
-                  onClick={() => setShowCreateProject((prev) => !prev)}
+                  disabled={!selectedOrg || !profile || !['NGO', 'ADMIN'].includes(profile.role) || savingProject}
+                  onClick={() => { setEditingProjectId(null); setProjTitle(''); setProjDesc(''); setProjStatus('ACTIVE'); setShowCreateProject((prev) => !prev); }}
                   leftIcon={<FolderPlus className="w-4 h-4" />}
                 >
-                  {showCreateProject ? 'Close Form' : 'Create Project'}
+                  {showCreateProject ? 'Close Form' : 'Add Project'}
                 </Button>
               )}
             </div>
           </div>
 
+          {(!selectedOrg || !profile || !['NGO', 'ADMIN'].includes(profile.role)) && (
+            <p role="status" className="text-sm text-[#586056]">
+              To add or edit projects, sign in with an approved NGO or Admin account linked to an organization.
+            </p>
+          )}
           {profile && selectedOrg && (profile.role === 'NGO' || profile.role === 'ADMIN') && (showCreateProject || scopedProjects.length === 0) && (
             <form
               onSubmit={handleCreateProject}
@@ -2764,7 +2779,7 @@ export const NgoOpsPage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="type-card text-[#141812]">
-                    New Relief Project ({selectedOrg.name})
+                    {editingProjectId ? 'Edit' : 'New'} Relief Project ({selectedOrg.name})
                   </h3>
                   <p className="text-[12px] text-[#586056]">
                     Projects group volunteer shifts, delivery receipts, and sponsor reporting periods.
@@ -2805,6 +2820,7 @@ export const NgoOpsPage: React.FC = () => {
                   </label>
                   <select
                     id="proj-scope"
+                    disabled={Boolean(editingProjectId) || savingProject}
                     value={projScopeId}
                     onChange={(e) => {
                       setProjScopeId(e.target.value);
@@ -2829,7 +2845,7 @@ export const NgoOpsPage: React.FC = () => {
                     id="proj-loc"
                     value={projLocationId}
                     onChange={(e) => setProjLocationId(e.target.value)}
-                    disabled={projScopeId === 'GENERAL_HUMANITARIAN'}
+                    disabled={Boolean(editingProjectId) || savingProject || projScopeId === 'GENERAL_HUMANITARIAN'}
                     className="w-full text-[13px] bg-white disabled:opacity-60"
                   >
                     <option value="">Organization-Wide / Multiple Sites</option>
@@ -2848,11 +2864,13 @@ export const NgoOpsPage: React.FC = () => {
                   <select
                     id="proj-status"
                     value={projStatus}
-                    onChange={(e) => setProjStatus(e.target.value as 'ACTIVE' | 'DRAFT')}
+                    onChange={(e) => setProjStatus(e.target.value as typeof projStatus)}
                     className="w-full text-[13px] bg-white"
                   >
                     <option value="ACTIVE">ACTIVE (Operational &amp; Shift-Ready)</option>
                     <option value="DRAFT">DRAFT (Org Members Only)</option>
+                    <option value="PAUSED">PAUSED</option>
+                    <option value="COMPLETED">COMPLETED</option>
                   </select>
                 </div>
               </div>
@@ -2886,10 +2904,10 @@ export const NgoOpsPage: React.FC = () => {
                   type="submit"
                   variant="brand"
                   size="sm"
-                  disabled={selectedOrg.verification_status !== 'VERIFIED'}
+                    disabled={savingProject || selectedOrg.verification_status !== 'VERIFIED'}
                   leftIcon={<FolderPlus className="w-4 h-4" />}
                 >
-                  Create Relief Project
+                  {savingProject ? 'Saving...' : editingProjectId ? 'Save Changes' : 'Create Relief Project'}
                 </Button>
               </div>
             </form>
@@ -2923,6 +2941,15 @@ export const NgoOpsPage: React.FC = () => {
                     </div>
                     <div className="pt-2.5 border-t border-[#dadcd2] flex flex-wrap items-center justify-between gap-2 text-[12px]">
                       <Badge variant="outline" size="sm">{disasterLabel}</Badge>
+                      <Button variant="secondary" size="sm"
+                        disabled={savingProject || !selectedOrg || p.organization_id !== selectedOrg.id || !profile || !['NGO', 'ADMIN'].includes(profile.role)}
+                        onClick={() => {
+                          setEditingProjectId(p.id); setProjTitle(p.title); setProjDesc(p.description);
+                          setProjStatus(p.status);
+                          setProjScopeId(p.is_general_humanitarian ? 'GENERAL_HUMANITARIAN' : p.disaster_id || '');
+                          setProjLocationId(p.location_id || ''); setShowCreateProject(true);
+                          requestAnimationFrame(() => document.getElementById('proj-scope')?.closest('form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+                        }}>Edit Project</Button>
                       {profile && (profile.role === 'NGO' || profile.role === 'ADMIN') && (
                         <button
                           type="button"

@@ -86,6 +86,14 @@ describe('Suraksha Backend API, Security, Eligibility & Concurrency Integration 
       const item = listed.data.projects.find(p => p.id === created.data.project.id);
       assert.ok(item);
       assert.equal(item.created_by, undefined);
+      const edited = await api(`/api/organizations/${org.id}/projects/${item.id}`, {
+        method: 'PATCH', token, body: { title: 'Updated mobile project', description: 'Updated summary', status: 'ACTIVE' },
+      });
+      assert.equal(edited.status, 200);
+      assert.equal(edited.data.project.title, 'Updated mobile project');
+      assert.equal((await api(`/api/organizations/${org.id}/projects/${item.id}`, {
+        method: 'PATCH', body: { title: 'Unauthorized', description: '', status: 'ACTIVE' },
+      })).status, 401);
       await ReliefProject.updateOne({ id: item.id }, { status: 'DRAFT' });
       const hidden = await api(`/api/projects?organization_id=${org.id}&limit=100`);
       assert.ok(!hidden.data.projects.some(p => p.id === item.id));
