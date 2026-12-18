@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { workspaceRole, workspaceRoles } from '../lib/workspaceStorage.ts';
+import { apiRequest, setAuthToken } from '../lib/apiClient.ts';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, DEMO_USERS } from '../context/AuthContext.tsx';
 import type { UserRole } from '../types/index.ts';
@@ -15,6 +17,24 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (!workspaceRole || !workspaceRoles.some(role => role === workspaceRole)) return;
+    if (!new URLSearchParams(window.location.search).has('workspaceRole')) return;
+    const role = workspaceRole;
+    let active = true;
+    setLoading(true);
+    apiRequest<{ token: string }>('/api/auth/demo-login', {
+      method: 'POST', skipAuth: true, body: JSON.stringify({ role: workspaceRole }),
+    }).then(res => {
+      if (!active) return;
+      setAuthToken(res.token);
+      const routes: Record<string, string> = { NGO: '/ngo', VOLUNTEER: '/volunteer', ADMIN: '/command', CSR: '/csr', HOSPITAL: '/report/hospital', REVIEWER: '/review' };
+      window.location.replace(routes[role] || '/dashboard');
+    }).catch(err => {
+      if (active) { setError(`Workspace login failed: ${err instanceof Error ? err.message : 'Backend unavailable'}`); setLoading(false); }
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +60,8 @@ export const LoginPage: React.FC = () => {
     else if (role === 'NGO') navigate('/ngo');
     else if (role === 'CSR') navigate('/csr');
     else if (role === 'ADMIN') navigate('/command');
+    else if (role === 'HOSPITAL') navigate('/report/hospital');
+    else if (role === 'REVIEWER') navigate('/review');
     else navigate('/dashboard');
   };
 

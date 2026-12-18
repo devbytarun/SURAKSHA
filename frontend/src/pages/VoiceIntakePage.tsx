@@ -192,7 +192,7 @@ export const VoiceIntakePage: React.FC = () => {
               onClick={handleStartOver}
               className="w-full sm:w-auto"
             >
-              Transcribe Another Dispatch
+              Intake Next Person
             </Button>
           </div>
         </div>

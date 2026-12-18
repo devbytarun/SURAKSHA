@@ -442,3 +442,4 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
   saveLocalCase(fullRecord);
   return { success: true, caseUid: generatedUid, caseId };
 }
+import { localStorage } from '../lib/workspaceStorage.ts';

@@ -278,7 +278,7 @@ export const CommandCenterPage: React.FC = () => {
               Humanitarian Command &amp; Verification
             </h1>
             <p className="text-[13px] text-[#586056]">
-              Approve NGOs and volunteer credentials, audit survivor matches, and scope verified sector metrics.
+              The matching algorithm ranks pairs of missing and found reports. Open Match Reports to compare evidence, then approve or reject the connection through human review. Approve NGOs and volunteer credentials here.
             </p>
           </div>
 
@@ -286,7 +286,7 @@ export const CommandCenterPage: React.FC = () => {
             {canReview && (
               <Link to="/review">
                 <Button variant="brand" size="sm" leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}>
-                  Case Reviews ({stats.pendingReview})
+                  Match Reports &amp; Human Review ({stats.pendingReview})
                 </Button>
               </Link>
             )}

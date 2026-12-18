@@ -790,10 +790,10 @@ export const NgoOpsPage: React.FC = () => {
               <Button
                 variant={activeDrawer === 'VOICE' ? 'coral' : 'secondary'}
                 size="sm"
-                onClick={() => toggleDrawer('VOICE')}
+                onClick={() => window.location.assign('/report/voice')}
                 leftIcon={<Mic className="w-4 h-4" />}
               >
-                Voice Command
+                Voice People Intake
               </Button>
               {profile && (profile.role === 'NGO' || profile.role === 'ADMIN') && (
                 <>

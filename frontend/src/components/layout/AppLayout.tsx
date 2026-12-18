@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar.tsx';
 import { Footer } from './Footer.tsx';
 import { OfflineSyncBanner } from '../common/OfflineSyncBanner.tsx';
+import { DevWorkspace } from '../common/DevWorkspace.tsx';
 
 export const AppLayout: React.FC = () => {
   const location = useLocation();
@@ -17,6 +18,7 @@ export const AppLayout: React.FC = () => {
         Skip to main content
       </a>
       <Navbar />
+      <DevWorkspace />
       <OfflineSyncBanner />
       <main
         id="main-content"

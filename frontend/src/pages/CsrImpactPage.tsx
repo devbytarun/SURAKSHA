@@ -54,6 +54,10 @@ export const CsrImpactPage: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-10 font-body suraksha-enter">
+      <details className="rounded-xl border border-[#dadcd2] bg-white p-4">
+        <summary className="cursor-pointer font-semibold">CSR demonstration data (fictional)</summary>
+        <p className="mt-3 text-sm">Illustrative relief project: Valley Shelter Support. Sample funding: INR 250,000. Sample volunteer service: 120 hours. Sample supplies: 500 kits. These examples are not verified deliveries, receipts, or live impact totals.</p>
+      </details>
       {/* Compact Sponsor Header + Inline Disaster / Period Filters */}
       <section className="bg-white border border-[#dadcd2] rounded-xl p-4 sm:p-5 shadow-card space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">

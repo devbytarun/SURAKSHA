@@ -7,6 +7,9 @@ const publicFields = 'id title description organization_id disaster_id location_
 // Public discovery deliberately excludes drafts and unverified organizations.
 router.get('/', async (req, res, next) => {
   try {
+    if (Object.keys(req.query).some(key => !['page', 'limit', 'organization_id', 'disaster_id'].includes(key))) {
+      return res.status(400).json({ error: 'Unknown project filter. Use organization_id or disaster_id.' });
+    }
     const { page = '1', limit = '20', organization_id, disaster_id } = req.query;
     if (![page, limit].every(v => typeof v === 'string' && /^[1-9]\d*$/.test(v)) ||
         !Number.isSafeInteger(Number(page)) || Number(page) > 100000 || Number(limit) > 100 ||

@@ -15,7 +15,7 @@ export function canUseBackendApi(): boolean {
 export function getAuthToken(): string | null {
   if (!canUseBackendApi()) return null;
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -25,9 +25,9 @@ export function setAuthToken(token: string | null): void {
   if (!canUseBackendApi()) return;
   try {
     if (token) {
-      window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
     } else {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
     }
   } catch {
     // Ignore storage errors
@@ -125,3 +125,4 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     }
   }
 }
+import { localStorage } from './workspaceStorage.ts';

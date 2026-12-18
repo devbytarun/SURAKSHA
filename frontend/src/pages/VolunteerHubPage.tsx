@@ -838,7 +838,7 @@ export const VolunteerHubPage: React.FC = () => {
                             variant={evalObj?.eligible ? 'brand' : 'secondary'}
                             size="sm"
                             className="!min-h-[34px] !px-3 text-[12px]"
-                            disabled={sh.status !== 'OPEN' || sh.assigned_count >= sh.max_capacity}
+                            disabled={!evalObj?.eligible || sh.status !== 'OPEN' || sh.assigned_count >= sh.max_capacity}
                             onClick={async () => {
                               setFeedback(null);
                               try {
@@ -860,7 +860,7 @@ export const VolunteerHubPage: React.FC = () => {
                               }
                             }}
                           >
-                            {sh.assigned_count >= sh.max_capacity ? 'Shift Full' : 'Apply'}
+                            {sh.assigned_count >= sh.max_capacity ? 'Shift Full' : !evalObj?.eligible ? 'Verification Required' : 'Apply'}
                           </Button>
                         ) : (
                           <Link to="/login">

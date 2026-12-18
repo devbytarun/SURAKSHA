@@ -450,3 +450,4 @@ export function listIntegrationEventsForActor(actor: Profile | null | undefined)
 
   return all.filter((ev) => ev.actor_profile_id === verifiedActor.id);
 }
+import { localStorage } from '../lib/workspaceStorage.ts';

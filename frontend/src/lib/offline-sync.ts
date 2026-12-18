@@ -27,23 +27,23 @@ class OfflineStorageAdapter {
   private memStore: Map<string, string> = new Map();
 
   getItem(key: string): string | null {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      return window.localStorage.getItem(key);
+    if (typeof window !== 'undefined' && localStorage) {
+      return localStorage.getItem(key);
     }
     return this.memStore.get(key) || null;
   }
 
   setItem(key: string, value: string): void {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(key, value);
+    if (typeof window !== 'undefined' && localStorage) {
+      localStorage.setItem(key, value);
     } else {
       this.memStore.set(key, value);
     }
   }
 
   clear(): void {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== 'undefined' && localStorage) {
+      localStorage.removeItem(STORAGE_KEY);
     } else {
       this.memStore.clear();
     }
@@ -193,3 +193,4 @@ export function initAutoSync(onSyncComplete?: (result: SyncBatchResult) => void)
   window.addEventListener('online', handleOnline);
   return () => window.removeEventListener('online', handleOnline);
 }
+import { localStorage } from './workspaceStorage.ts';
