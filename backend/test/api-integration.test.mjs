@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { Disaster } from '../src/models/Disaster.js';
 import { IntegrationEvent } from '../src/models/Governance.js';
-import { Organization } from '../src/models/Organization.js';
+import { Organization, ReliefProject } from '../src/models/Organization.js';
 import { User } from '../src/models/User.js';
 import { seedDatabase } from '../src/seed/seed.js';
 import { createApp } from '../src/server.js';
@@ -71,6 +71,27 @@ describe('Suraksha Backend API, Security, Eligibility & Concurrency Integration 
       await new Promise((resolve) => server.close(resolve));
     }
     await disconnectDatabase();
+  });
+
+  test('mobile projects list persists creation and hides drafts', async () => {
+    const { token } = await demoLogin('ADMIN');
+    const org = await Organization.findOne({ verification_status: 'VERIFIED' }).lean();
+    const created = await api(`/api/organizations/${org.id}/projects`, {
+      method: 'POST', token, body: { title: 'Mobile discovery test', is_general_humanitarian: true },
+    });
+    assert.equal(created.status, 201);
+    try {
+      const listed = await api(`/api/projects?organization_id=${org.id}&limit=100`);
+      assert.equal(listed.status, 200);
+      const item = listed.data.projects.find(p => p.id === created.data.project.id);
+      assert.ok(item);
+      assert.equal(item.created_by, undefined);
+      await ReliefProject.updateOne({ id: item.id }, { status: 'DRAFT' });
+      const hidden = await api(`/api/projects?organization_id=${org.id}&limit=100`);
+      assert.ok(!hidden.data.projects.some(p => p.id === item.id));
+      assert.equal((await api('/api/projects?limit=101')).status, 400);
+      assert.equal((await api('/api/projects?organization_id[$ne]=x')).status, 400);
+    } finally { await ReliefProject.deleteOne({ id: created.data.project.id }); }
   });
 
   test('1. mongodb-memory-server fallback & idempotent seedDatabase({ reset: false })', async () => {

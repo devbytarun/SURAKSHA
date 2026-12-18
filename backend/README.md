@@ -25,3 +25,24 @@ REST API backend for the Suraksha web application.
    - Default password for all seeded demo accounts (`*.demo`): `Suraksha2026!`.
 
 Run backend integration tests with `npm test`.
+
+## Projects shared with mobile
+
+The web project form already persists projects through authenticated
+`POST /api/organizations/:id/projects`. Only approved members with project creation
+permissions can write. Web and mobile must use the same server and MongoDB database.
+
+Mobile discovery uses `GET /api/projects?page=1&limit=20`. Optional `organization_id`
+and `disaster_id` filters accept a single string. The response is
+`{ projects: [...], pagination: { page, limit, total, has_more } }`.
+Projects contain IDs, title, description, status, location, disaster, organization,
+humanitarian flag, and timestamps. Creator identities are excluded.
+Only ACTIVE projects from VERIFIED organizations appear. Drafts remain in the
+existing authenticated organization workspace. Refresh the list on screen focus
+and pull-to-refresh to retrieve newly created projects.
+
+For a physical phone, use the server's reachable HTTPS address in production or
+the development computer's LAN IP and port 5000 on the same Wi-Fi. Phone localhost
+points to the phone itself. Configure firewall access explicitly if necessary.
+Deploy with `NODE_ENV=production`, a persistent `MONGODB_URI`, `JWT_SECRET`, and
+`AUTO_SEED=false`. A Git push does not itself deploy the API unless hosting CI is configured.

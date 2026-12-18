@@ -15,6 +15,7 @@ import disasterRoutes from './routes/disasters.js';
 import governanceRoutes from './routes/governance.js';
 import missionRoutes from './routes/missions.js';
 import organizationRoutes from './routes/organizations.js';
+import projectRoutes from './routes/projects.js';
 import volunteerRoutes from './routes/volunteers.js';
 import { seedDatabase } from './seed/seed.js';
 
@@ -117,6 +118,7 @@ export function createApp({
   app.use('/api/auth', authRoutes);
   app.use('/api/disasters', disasterRoutes);
   app.use('/api/organizations', organizationRoutes);
+  app.use('/api/projects', projectRoutes);
   app.use('/api/volunteers', volunteerRoutes);
   app.use('/api/shifts', missionRoutes);
   app.use('/api/attendance', attendanceRoutes);
