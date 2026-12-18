@@ -18,7 +18,7 @@ export const RouteLoader: React.FC<RouteLoaderProps> = ({ label = 'Preparing wor
         <div className="relative w-14 h-14 flex items-center justify-center">
           <svg
             viewBox="0 0 56 56"
-            className="w-14 h-14 animate-spin text-[#1d3310]"
+            className="w-14 h-14 animate-spin motion-reduce:animate-none text-[#1d3310]"
             style={{ animationDuration: '950ms' }}
             aria-hidden="true"
           >
@@ -49,26 +49,7 @@ export const RouteLoader: React.FC<RouteLoaderProps> = ({ label = 'Preparing wor
           </div>
         </div>
 
-        {/* Minimal Indeterminate Track */}
-        <div className="w-40 h-1 rounded-full bg-[#e7e8df] overflow-hidden" aria-hidden="true">
-          <div className="suraksha-loader-bar" />
-        </div>
-
-        {/* Subtle Architectural Card Skeletons */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1" aria-hidden="true">
-          <div className="bg-white/80 border border-[#dadcd2] rounded-xl p-4 space-y-2.5">
-            <div className="h-3 w-24 rounded-full bg-[#eae9e1]" />
-            <div className="h-5 w-3/4 rounded-md bg-[#f0efe8]" />
-            <div className="h-3 w-1/2 rounded-full bg-[#f0efe8]" />
-          </div>
-          <div className="bg-white/80 border border-[#dadcd2] rounded-xl p-4 space-y-2.5">
-            <div className="h-3 w-20 rounded-full bg-[#eae9e1]" />
-            <div className="h-5 w-2/3 rounded-md bg-[#f0efe8]" />
-            <div className="h-3 w-3/5 rounded-full bg-[#f0efe8]" />
-          </div>
-        </div>
-
-        <span className="sr-only">{label}</span>
+        <span className="text-sm text-[#586056]">{label}</span>
       </div>
     </div>
   );
