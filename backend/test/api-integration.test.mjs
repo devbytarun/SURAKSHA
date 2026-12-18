@@ -893,4 +893,51 @@ describe('Suraksha Backend API, Security, Eligibility & Concurrency Integration 
       assert.equal(res.status, 400, `Expected 400 for query injection path ${path}, got ${res.status}`);
     }
   });
+
+  test('10. Production hardening: security headers, /api/health readiness, malformed JSON 400 & auth rate-limit 429', async () => {
+    const healthRes = await api('/api/health');
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.data.ok, true);
+    assert.equal(healthRes.data.status, 'ready');
+    assert.equal(healthRes.data.dbState, 'connected');
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
+    assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(healthRes.headers.get('x-powered-by'), null);
+
+    // Malformed JSON request body returns structured 400 instead of 500 stack leak
+    const rawRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"email": "broken-json',
+    });
+    assert.equal(rawRes.status, 400);
+    const rawJson = await rawRes.json();
+    assert.ok(rawJson.error.includes('Invalid JSON'));
+
+    // Dedicated strict rate-limited server instance verifies HTTP 429 + Retry-After
+    const strictApp = createApp({ authRateLimitMax: 2, apiRateLimitMax: 20 });
+    const strictServer = await new Promise((resolve) => {
+      const s = strictApp.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    try {
+      const strictPort = strictServer.address().port;
+      const hitLogin = () =>
+        fetch(`http://127.0.0.1:${strictPort}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'nobody@suraksha.demo', password: 'wrongpassword' }),
+        });
+
+      const r1 = await hitLogin();
+      const r2 = await hitLogin();
+      const r3 = await hitLogin();
+      assert.equal(r1.status, 401);
+      assert.equal(r2.status, 401);
+      assert.equal(r3.status, 429);
+      assert.ok(r3.headers.get('retry-after'));
+    } finally {
+      await new Promise((resolve) => strictServer.close(resolve));
+    }
+  });
 });

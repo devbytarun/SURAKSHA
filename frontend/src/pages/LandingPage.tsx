@@ -156,7 +156,6 @@ export const LandingPage: React.FC = () => {
             alt="Mist-covered Himalayan river valley with an organized emergency relief camp on a green ridge"
             width={1400}
             height={788}
-            fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <div

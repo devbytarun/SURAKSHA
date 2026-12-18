@@ -15,7 +15,10 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
 
   if (variant === 'compact') {
     return (
-      <div className={`inline-flex items-center p-0.5 rounded-full border border-[#e4e6e2] bg-[#f6f7f5] ${className}`}>
+      <div
+        translate="no"
+        className={`inline-flex items-center p-0.5 rounded-full border border-[#e4e6e2] bg-[#f6f7f5] ${className}`}
+      >
         <button
           type="button"
           onClick={() => setLanguage('en')}
@@ -46,7 +49,10 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
 
   if (variant === 'footer') {
     return (
-      <div className={`inline-flex items-center gap-1.5 p-1 rounded-full border border-[#e4e6e2] bg-white ${className}`}>
+      <div
+        translate="no"
+        className={`inline-flex items-center gap-1.5 p-1 rounded-full border border-[#e4e6e2] bg-white ${className}`}
+      >
         <Languages className="w-3.5 h-3.5 text-[#646a63] ml-2 shrink-0" aria-hidden="true" />
         <div className="flex items-center p-0.5 rounded-full bg-[#f6f7f5]">
           <button
@@ -80,6 +86,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
 
   return (
     <div
+      translate="no"
       className={`inline-flex items-center p-0.5 rounded-full border border-[#e4e6e2] bg-[#f6f7f5] select-none ${className}`}
       role="group"
       aria-label="Language selector"

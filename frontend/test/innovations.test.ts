@@ -8,6 +8,7 @@
 // ============================================================
 
 import { parseDisasterVoiceTranscript } from '../src/lib/voice-parser.ts';
+import { parseNgoVoiceCommand } from '../src/lib/ngo-voice-parser.ts';
 import { generateVerificationDossier } from '../src/lib/dossier.ts';
 import { enqueueOfflineReport, getOfflineQueue, getPendingOfflineCount, offlineStorage } from '../src/lib/offline-sync.ts';
 import { evaluateChildSafeguards, issueHandoverCertificate } from '../src/lib/anti-trafficking.ts';
@@ -140,5 +141,35 @@ const cert = issueHandoverCertificate({
 console.log('Generated Verification Token:', cert.verificationToken);
 assert(cert.currentStage === 'REUNIFICATION_COMPLETED', 'Advances stage to REUNIFICATION_COMPLETED');
 assert(cert.verificationToken.startsWith('SURAKSHA-SAFE-'), 'Generates cryptographic tamper-proof audit token');
+
+console.log('\n========================================');
+console.log('5. TESTING NGO VOICE DISPATCH PARSER');
+console.log('========================================');
+
+const shiftVoice = parseNgoVoiceCommand(
+  'Open urgent medical trauma shift in Mandi for 3 volunteers within 50 km radius requiring first aid certification.'
+);
+assert(shiftVoice.intent === 'OPEN_SHIFT', 'Detects OPEN_SHIFT voice intent');
+assert(shiftVoice.fields.city === 'Mandi', 'Extracts Mandi city');
+assert(shiftVoice.fields.skillCategory === 'MEDICAL', 'Extracts MEDICAL skill gate');
+assert(shiftVoice.fields.capacity === 3 && shiftVoice.fields.radiusKm === 50, 'Extracts seat count (3) and radius (50 km)');
+
+const reqVoice = parseNgoVoiceCommand(
+  'Publish requirement for 200 winter blankets shelter kits at Kullu camp immediately.'
+);
+assert(reqVoice.intent === 'PUBLISH_REQUIREMENT', 'Detects PUBLISH_REQUIREMENT voice intent');
+assert(reqVoice.fields.quantity === 200 && reqVoice.fields.reqCategory === 'SHELTER', 'Extracts 200 winter blankets shelter requirement');
+
+const delivVoice = parseNgoVoiceCommand(
+  'Log delivery of 50 cooked food packets against receipt batch-04 for Kullu distribution.'
+);
+assert(delivVoice.intent === 'LOG_DELIVERY', 'Detects LOG_DELIVERY voice intent');
+assert(delivVoice.fields.quantity === 50 && delivVoice.fields.evidenceReference?.includes('batch-04'), 'Extracts 50 quantity and receipt reference');
+
+const orgVoice = parseNgoVoiceCommand(
+  'Register organization Beas Valley Humanitarian Trust registration NGO-HP-2026-908 in Shimla.'
+);
+assert(orgVoice.intent === 'REGISTER_ORG', 'Detects REGISTER_ORG voice intent');
+assert(orgVoice.fields.orgRegNo === 'NGO-HP-2026-908' && orgVoice.fields.city === 'Shimla', 'Extracts NGO registration number & Shimla');
 
 console.log('\n🎉 ALL HACKX 4.0 INNOVATION SUITES PASSED FLAWLESSLY!\n');

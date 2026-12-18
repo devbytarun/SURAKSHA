@@ -76,5 +76,5 @@ process.on('SIGTERM', () => shutdown(0));
 
 console.log('[dev] Starting Suraksha backend (http://localhost:5000) and frontend (http://127.0.0.1:5173)...');
 
-startProcess('backend', 'npm', ['run', 'dev'], backendDir);
+startProcess('backend', 'npm', ['run', 'start'], backendDir);
 startProcess('frontend', 'npx', ['vite', '--host', '127.0.0.1', '--port', '5173'], rootDir);

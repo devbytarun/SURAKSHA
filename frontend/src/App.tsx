@@ -1,9 +1,11 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { I18nProvider } from './context/I18nContext.tsx';
+import { ErrorBoundary } from './components/common/ErrorBoundary.tsx';
 import { AppLayout } from './components/layout/AppLayout.tsx';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
+import { AccessDenied } from './pages/AccessDenied.tsx';
 
 import { LandingPage } from './pages/LandingPage.tsx';
 
@@ -43,9 +45,6 @@ const VoiceIntakePage = lazy(() =>
 const DossierPage = lazy(() =>
   import('./pages/DossierPage.tsx').then((m) => ({ default: m.DossierPage }))
 );
-const AccessDenied = lazy(() =>
-  import('./pages/AccessDenied.tsx').then((m) => ({ default: m.AccessDenied }))
-);
 
 const DisastersHubPage = lazy(() =>
   import('./pages/DisastersHubPage.tsx').then((m) => ({ default: m.DisastersHubPage }))
@@ -72,12 +71,36 @@ const LazyFallback: React.FC = () => (
   <div className="py-16 text-center text-xs text-[#646a63]">Loading module…</div>
 );
 
+const NotFoundView: React.FC = () => (
+  <div className="max-w-lg mx-auto my-12 bg-white border border-[#dadcd2] rounded-2xl p-6 shadow-card text-center space-y-3 font-body">
+    <h1 className="text-[22px] font-semibold text-[#141812]">Page Not Found</h1>
+    <p className="text-[13px] text-[#586056]">
+      The requested route is not active in Suraksha. Choose an operational hub below to continue.
+    </p>
+    <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+      <Link
+        to="/"
+        className="px-3.5 py-2 rounded-lg bg-[#1d3310] text-white text-[13px] font-medium hover:bg-[#284417] transition-colors"
+      >
+        Return Home
+      </Link>
+      <Link
+        to="/cases"
+        className="px-3.5 py-2 rounded-lg bg-white border border-[#bfc3b6] text-[#141812] text-[13px] font-medium hover:bg-[#f0efe8] transition-colors"
+      >
+        Case Directory
+      </Link>
+    </div>
+  </div>
+);
+
 export const App: React.FC = () => {
   return (
-    <I18nProvider>
-      <AuthProvider>
-        <BrowserRouter>
-        <Routes>
+    <ErrorBoundary>
+      <I18nProvider>
+        <AuthProvider>
+          <BrowserRouter>
+          <Routes>
           <Route element={<AppLayout />}>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
@@ -185,14 +208,7 @@ export const App: React.FC = () => {
             />
 
             {/* Access Denied Route */}
-            <Route
-              path="/access-denied"
-              element={
-                <Suspense fallback={<LazyFallback />}>
-                  <AccessDenied />
-                </Suspense>
-              }
-            />
+            <Route path="/access-denied" element={<AccessDenied />} />
 
             {/* Authenticated Dashboard */}
             <Route
@@ -288,13 +304,14 @@ export const App: React.FC = () => {
               }
             />
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Fallback 404 */}
+            <Route path="*" element={<NotFoundView />} />
           </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>
     </I18nProvider>
+    </ErrorBoundary>
   );
 };
 

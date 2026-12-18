@@ -29,8 +29,6 @@ import { hasPermission } from '../lib/permissions.ts';
 import { Badge } from '../components/ui/Badge.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Input } from '../components/ui/Input.tsx';
-import { LiveActivityStrip } from '../components/ecosystem/LiveActivityStrip.tsx';
-import { SectorTerrainMap } from '../components/ecosystem/SectorTerrainMap.tsx';
 
 export const DisastersHubPage: React.FC = () => {
   const { profile } = useAuth();
@@ -154,49 +152,46 @@ export const DisastersHubPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 font-body suraksha-enter">
-      {/* Header Banner */}
-      <div className="bg-white border border-[#dadcd2] rounded-2xl p-6 sm:p-8 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2.5 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="brand" size="sm">Disaster Operations Hub</Badge>
+    <div className="space-y-4 pb-10 font-body suraksha-enter">
+      {/* Compact Disaster Corridor Header */}
+      <div className="bg-white border border-[#dadcd2] rounded-xl p-4 sm:p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-1 max-w-2xl min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="brand" size="sm">Disaster Corridors</Badge>
             <Badge variant="coral" size="sm">
-              <span className="w-2 h-2 rounded-full bg-[#d97706] suraksha-pulse" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#d97706] suraksha-pulse" aria-hidden="true" />
               Active Response Grid
             </Badge>
           </div>
-          <h1 className="type-hero text-[#141812]">
-            Active Disaster Corridors & Operational Nodes
+          <h1 className="text-[22px] sm:text-[25px] font-semibold tracking-[-0.02em] leading-tight text-[#141812]">
+            Disaster Corridors &amp; Relief Sites
           </h1>
-          <p className="type-body text-[#586056]">
-            Inspect active disaster sectors, relief camps, hospital intakes, and browse open field or Jaipur remote help desk needs manually without mandatory GPS.
+          <p className="text-[13px] text-[#586056]">
+            Browse affected sectors, relief camps, hospital desks, and city needs manually - GPS remains optional.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {isAdmin && (
             <Button
               variant="brand"
-              size="md"
+              size="sm"
               onClick={() => setShowCreateDisaster((v) => !v)}
-              leftIcon={<PlusCircle className="w-4 h-4" />}
+              leftIcon={<PlusCircle className="w-3.5 h-3.5" />}
             >
               {showCreateDisaster ? 'Close Form' : 'New Disaster Event'}
             </Button>
           )}
           <Link to="/volunteer">
-            <Button variant="secondary" size="md" leftIcon={<Users className="w-4 h-4" />}>
+            <Button variant="secondary" size="sm" leftIcon={<Users className="w-3.5 h-3.5" />}>
               Volunteer Hub
             </Button>
           </Link>
           <Link to="/ngo">
-            <Button variant="secondary" size="md">NGO Ops</Button>
+            <Button variant="secondary" size="sm">NGO Ops</Button>
           </Link>
         </div>
       </div>
-
-      {/* Live Telemetry Strip */}
-      <LiveActivityStrip refreshKey={refreshTick} highlightMode="DISASTERS" />
 
       {formError && (
         <div role="alert" className="p-4 rounded-xl bg-[#fdf0f0] border border-[#e8bcbc] text-[14px] text-[#a32020] font-medium">
@@ -285,17 +280,10 @@ export const DisastersHubPage: React.FC = () => {
         })}
       </div>
 
-      {/* Tactical Terrain Map + Operational Sites & Relief Requirements */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-5 space-y-5">
-          <SectorTerrainMap
-            selectedCity={cityFilter}
-            onSelectCity={(c) => setCityFilter(c || 'ALL')}
-            title="Operational Terrain & Deployment Corridors"
-            subtitle="Click a location node to filter active relief requirements manually."
-          />
-
-          <div className="bg-white border border-[#dadcd2] rounded-2xl p-5 sm:p-6 space-y-4 shadow-card">
+      {/* Operational Sites & Relief Requirements */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-white border border-[#dadcd2] rounded-xl p-4 space-y-3 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <h2 className="type-card text-[#141812] flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-[#1d3310]" aria-hidden="true" />

@@ -1,4 +1,4 @@
-# Suraksha | EN2-52 build and review plan
+# Suraksha | Build and review plan
 
 **ENIGMA 2.0 | Civic Engagement Platform | Skill-Verified NGO, CSR & Disaster Volunteer Coordination Hub**
 
@@ -8,7 +8,7 @@ The demo should answer one question: can a CSR sponsor trace two reported servic
 
 Baseline: master at `300ad7b` ("Suraksha base from MILAN"), plus the concurrent working tree. React 18, Vite 5, React Router, TypeScript, Tailwind, browser storage and Supabase SQL. README still describes EN2-05 and family reunification. Change the submission narrative before judging. This review used the local checkout and tests. Browser behavior and a deployed database still need independent verification.
 
-| Area and source | Observed behavior | EN2-52 use and boundary |
+| Area and source | Observed behavior | Suraksha use and boundary |
 |---|---|---|
 | Routes and screens, `src/App.tsx`, `src/pages/`, `src/components/layout/` | Public landing, login, signup, case list, detail and status. Guarded dashboard, missing/found/hospital intake, voice intake, review and dossier. Shared form steps, candidate cards and side-by-side evidence review. | Reuse navigation, evidence comparison and approval states. A volunteer, project, shift and attendance event need distinct IDs and records. Current public case routes are unsuitable for volunteer evidence. |
 | `src/lib/matching.ts`, `similarity.ts`, `ReviewPage.tsx`, `DossierPage.tsx` | Real deterministic ranking and per-field explanations. Review builds missing/found pairs in the browser. Location uses text similarity. Unknown fields can drop out of the score denominator. | Keep explanation, completeness and sorting patterns. Handle mandatory verified skills, availability, safety and distance as eligibility tests before ranking. Never let missing evidence improve eligibility. Drop physical and medical traits from the volunteer model. |
@@ -25,7 +25,7 @@ Baseline: master at `300ad7b` ("Suraksha base from MILAN"), plus the concurrent 
 
 ## Feature ranking
 
-Scores are planning judgments on a 1-5 scale; 5 is strongest. Order reflects EN2-52 fit and demo payoff under Innovation 30, Technical 30, Design 20, Impact 15 and Presentation 5. Hours estimate one builder's incremental effort on shared foundations, excluding deploy and rehearsal. Build dependencies in the schedule below.
+Scores are planning judgments on a 1-5 scale; 5 is strongest. Order reflects Suraksha fit and demo payoff under Innovation 30, Technical 30, Design 20, Impact 15 and Presentation 5. Hours estimate one builder's incremental effort on shared foundations, excluding deploy and rehearsal. Build dependencies in the schedule below.
 
 | Rank | Idea and smallest convincing proof | Innovation | Technical | Design | Impact | Hours |
 |---:|---|---:|---:|---:|---:|---:|
@@ -63,7 +63,7 @@ Working schedule for 17 December, IST; final judging time is unspecified. Times 
 
 | Time | Antigravity deliverable | Codex or independent review gate |
 |---|---|---|
-| 18:15-19:00 | Agree schema, role matrix and fixtures: one sponsor, approved NGO, supervisor, two volunteers, one shift. Set up isolated demo mode. | Confirm correct EN2-52 copy, backend target and separation of approver from volunteer. |
+| 18:15-19:00 | Agree schema, role matrix and fixtures: one sponsor, approved NGO, supervisor, two volunteers, one shift. Set up isolated demo mode. | Confirm correct Suraksha copy, backend target and separation of approver from volunteer. |
 | 19:00-20:15 | Minimum project posting plus one credential review. Add org membership and a restricted shift. | Expired skill, pending NGO, wrong sponsor and unsafe/unknown-age assignment are denied on the server. |
 | 20:15-21:15 | Volunteer shortlist, distance reason, eligibility and assignment acceptance. | Closest unqualified candidate excluded; denied location has a usable fallback; capacity cannot be oversubscribed. |
 | 21:15-22:30 | Check-in/out and verified-hours ledger. Start with a site-issued short code; QR encodes the same challenge. | Replayed claim, second checkout and self-approval give zero extra minutes. Show approval after refresh. |

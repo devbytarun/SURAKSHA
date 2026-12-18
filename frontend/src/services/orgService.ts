@@ -275,6 +275,27 @@ export function listOrganizationsForActor(actor?: Profile | null): OrganizationR
   });
 }
 
+export function listManagedOrganizationsForActor(actor?: Profile | null): OrganizationRecord[] {
+  const store = getPhase2Store();
+  if (!actor) return [];
+  if (actor.role === 'ADMIN') {
+    return store.organizations;
+  }
+
+  const ownedOrMember = store.organizations.filter(
+    (org) => org.created_by === actor.id || Boolean(getActiveMembership(actor.id, org.id))
+  );
+  if (ownedOrMember.length > 0) {
+    return ownedOrMember;
+  }
+  if (actor.id === 'demo-ngo-id') {
+    return store.organizations.filter(
+      (org) => org.id === 'org-himalayan-aid' || org.created_by === 'demo-ngo'
+    );
+  }
+  return [];
+}
+
 export function listOrgMemberships(
   actor: Profile | null | undefined,
   organizationId: string

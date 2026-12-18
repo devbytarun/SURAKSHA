@@ -1051,6 +1051,9 @@ export function prewarmEnglishCache(): void {
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE') {
         return NodeFilter.FILTER_REJECT;
       }
+      if (parent.closest('[translate="no"], [data-suraksha-no-translate="true"], .notranslate')) {
+        return NodeFilter.FILTER_REJECT;
+      }
       const val = node.nodeValue?.trim();
       if (!val || /^[0-9.:\-\s/]+$/.test(val)) {
         return NodeFilter.FILTER_SKIP;
@@ -1112,6 +1115,9 @@ export function sweepLiveDom(targetLang: LanguageCode): void {
       if (!parent) return NodeFilter.FILTER_REJECT;
       const tag = parent.tagName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE') {
+        return NodeFilter.FILTER_REJECT;
+      }
+      if (parent.closest('[translate="no"], [data-suraksha-no-translate="true"], .notranslate')) {
         return NodeFilter.FILTER_REJECT;
       }
       const val = node.nodeValue?.trim();
@@ -1212,6 +1218,9 @@ export function restoreEnglishDom(): void {
       if (!parent) return NodeFilter.FILTER_REJECT;
       const tag = parent.tagName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE') {
+        return NodeFilter.FILTER_REJECT;
+      }
+      if (parent.closest('[translate="no"], [data-suraksha-no-translate="true"], .notranslate')) {
         return NodeFilter.FILTER_REJECT;
       }
       return NodeFilter.FILTER_ACCEPT;

@@ -1,24 +1,24 @@
-// ============================================================
-// SURAKSHA — Supabase Client Singleton
-// Fully typed with Database schema
-// Reference: implementation_plan.md Section 20 & 26
-// ============================================================
-
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database.types.ts';
 
 const supabaseUrl =
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SUPABASE_URL) ||
-  (typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.VITE_SUPABASE_URL) ||
-  'https://tqslfitamrihdqpwvjhj.supabase.co';
+  (typeof import.meta !== 'undefined' &&
+    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_URL) ||
+  (typeof (globalThis as unknown as { process?: { env?: Record<string, string> } }).process !== 'undefined' &&
+    (globalThis as unknown as { process?: { env?: Record<string, string> } }).process?.env?.VITE_SUPABASE_URL) ||
+  '';
 
 const supabaseAnonKey =
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SUPABASE_ANON_KEY) ||
-  (typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.VITE_SUPABASE_ANON_KEY) ||
-  'sb_publishable_-F_fGszZvtEYqN2T2u2jUA_tzCIHrin';
+  (typeof import.meta !== 'undefined' &&
+    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_ANON_KEY) ||
+  (typeof (globalThis as unknown as { process?: { env?: Record<string, string> } }).process !== 'undefined' &&
+    (globalThis as unknown as { process?: { env?: Record<string, string> } }).process?.env?.VITE_SUPABASE_ANON_KEY) ||
+  '';
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && supabaseAnonKey && !supabaseUrl.includes('placeholder')
 );
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+export const supabase = isSupabaseConfigured
+  ? createClient<Database>(supabaseUrl, supabaseAnonKey)
+  : null;

@@ -55,9 +55,9 @@ export const FormStepWrapper: React.FC<FormStepWrapperProps> = ({
                 {badgeText}
               </Badge>
             )}
-            <h2 className="font-display text-2xl font-medium text-[#141814] tracking-[-0.02em] mt-2">
+            <h1 className="font-display text-2xl font-medium text-[#141814] tracking-[-0.02em] mt-2">
               {steps[currentStep].title}
-            </h2>
+            </h1>
             {steps[currentStep].subtitle && (
               <p className="text-xs text-[#646a63] mt-1">
                 {steps[currentStep].subtitle}

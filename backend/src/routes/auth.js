@@ -22,8 +22,12 @@ router.post('/signup', async (req, res, next) => {
   try {
     const { email, password, full_name, role = 'VOLUNTEER', organization_name, phone } = req.body;
 
-    if (!email || !password || !full_name) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    if (!normalizedEmail || !password || !full_name) {
       return res.status(400).json({ error: 'email, password, and full_name are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Please provide a valid email address.' });
     }
     if (String(password).length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
@@ -37,7 +41,7 @@ router.post('/signup', async (req, res, next) => {
       });
     }
 
-    const existing = await User.findOne({ email: String(email).trim().toLowerCase() });
+    const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
@@ -48,7 +52,7 @@ router.post('/signup', async (req, res, next) => {
 
     const user = await User.create({
       id: makeId('usr'),
-      email: String(email).trim().toLowerCase(),
+      email: normalizedEmail,
       password_hash,
       full_name: String(full_name).trim(),
       role,
@@ -111,7 +115,13 @@ const PRIMARY_DEMO_EMAIL_BY_ROLE = {
 // POST /api/auth/demo-login
 router.post('/demo-login', async (req, res, next) => {
   try {
-    if (process.env.ALLOW_DEMO_LOGIN === 'false') {
+    const demoEnabled =
+      process.env.ALLOW_DEMO_LOGIN === 'false'
+        ? false
+        : process.env.NODE_ENV === 'production'
+        ? process.env.ALLOW_DEMO_LOGIN === 'true'
+        : true;
+    if (!demoEnabled) {
       return res.status(403).json({ error: 'Demo login is disabled in this environment.' });
     }
     const { role, email } = req.body || {};

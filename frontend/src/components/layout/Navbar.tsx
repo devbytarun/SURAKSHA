@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth, DEMO_USERS } from '../../context/AuthContext.tsx';
+import { useAuth } from '../../context/AuthContext.tsx';
 import { useI18n } from '../../context/I18nContext.tsx';
-import type { UserRole } from '../../types/index.ts';
 import { hasPermission } from '../../lib/permissions.ts';
 import { subscribeStoreUpdates } from '../../lib/storeEvents.ts';
 import { getHydratedCommandSummary } from '../../services/backendSync.ts';
@@ -23,17 +22,15 @@ import { Button } from '../ui/Button.tsx';
 import { LanguageSwitcher } from '../common/LanguageSwitcher.tsx';
 
 export const Navbar: React.FC = () => {
-  const { profile, signOut, switchDemoRole, isDemoMode } = useAuth();
+  const { profile, signOut } = useAuth();
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [intakeMenuOpen, setIntakeMenuOpen] = useState(false);
   const [operationsMenuOpen, setOperationsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [storeTick, setStoreTick] = useState(0);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const intakeMenuRef = useRef<HTMLDivElement>(null);
   const operationsMenuRef = useRef<HTMLDivElement>(null);
 
@@ -60,7 +57,6 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     setMobileMenuOpen(false);
-    setRoleSwitcherOpen(false);
     setIntakeMenuOpen(false);
     setOperationsMenuOpen(false);
   }, [location.pathname]);
@@ -69,14 +65,11 @@ export const Navbar: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
-        setRoleSwitcherOpen(false);
         setIntakeMenuOpen(false);
+        setOperationsMenuOpen(false);
       }
     };
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setRoleSwitcherOpen(false);
-      }
       if (intakeMenuRef.current && !intakeMenuRef.current.contains(e.target as Node)) {
         setIntakeMenuOpen(false);
       }
@@ -91,16 +84,6 @@ export const Navbar: React.FC = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
-
-  const handleRoleChange = async (nextRole: UserRole) => {
-    setRoleSwitcherOpen(false);
-    await switchDemoRole(nextRole);
-    if (nextRole === 'VOLUNTEER') navigate('/volunteer');
-    else if (nextRole === 'NGO') navigate('/ngo');
-    else if (nextRole === 'CSR') navigate('/csr');
-    else if (nextRole === 'ADMIN') navigate('/command');
-    else navigate('/dashboard');
-  };
 
   const isActive = (path: string) => location.pathname === path;
   const brandWordmark = language === 'hi' ? 'सुरक्षा' : 'Suraksha';
@@ -145,7 +128,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Primary Volunteer, NGO, CSR & Reunification Desktop Navigation */}
-          <nav className="hidden" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
             <Link to="/disasters" className={navLinkClass('/disasters')}>
               Disasters
             </Link>
@@ -287,77 +270,22 @@ export const Navbar: React.FC = () => {
             )}
           </nav>
 
-          {/* Right Live Telemetry + Role Controls + Language (Desktop) */}
+          {/* Right Language & Auth Controls (Desktop) */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
-
-            {/* Clear NGO / CSR / Volunteer / Admin Role Switcher in Evaluation Mode */}
-            {isDemoMode && (
-              <div className="relative order-1" ref={dropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#bfc3b6] bg-white hover:bg-[#f0efe8] text-[13px] font-medium text-[#141812] transition-colors whitespace-nowrap"
-                  title="Switch active NGO / Volunteer / CSR / Admin role"
-                  aria-expanded={roleSwitcherOpen}
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#175424]" aria-hidden="true" />
-                  <span>{profile ? profile.role.replace('_', ' ') : 'Switch Role'}</span>
-                  <ChevronDown className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-                </button>
-
-                {roleSwitcherOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-dropdown py-2 z-50 border border-[#dadcd2] bg-white text-[#141812]">
-                    <div className="px-3.5 py-2 border-b border-[#dadcd2] mb-1">
-                      <div className="text-[13px] font-semibold text-[#141812]">
-                        Active Role Context
-                      </div>
-                      <div className="text-[12px] text-[#586056]">
-                        Test Volunteer, NGO, CSR Sponsor, or Admin permissions live
-                      </div>
-                    </div>
-                    {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => handleRoleChange(r)}
-                        className={`w-full text-left px-3.5 py-2 text-[13px] flex items-center justify-between transition-colors ${
-                          profile?.role === r
-                            ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold'
-                            : 'text-[#363c34] hover:bg-[#f6f5f0]'
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <span className="font-semibold block">{r.replace('_', ' ')}</span>
-                          <span className="text-[12px] text-[#586056] truncate block">
-                            {DEMO_USERS[r].fullName} ({DEMO_USERS[r].orgName})
-                          </span>
-                        </div>
-                        {profile?.role === r && (
-                          <ShieldCheck className="w-4 h-4 text-[#1d3310] shrink-0" aria-hidden="true" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="order-2">
-              <LanguageSwitcher variant="compact" />
-            </div>
+            <LanguageSwitcher variant="compact" />
 
             {profile ? (
               <button
                 type="button"
                 onClick={() => signOut()}
-                className="order-3 p-2 rounded-full text-[#586056] hover:text-[#a32020] hover:bg-[#fdf0f0] transition-colors"
+                className="p-2 rounded-full text-[#586056] hover:text-[#a32020] hover:bg-[#fdf0f0] transition-colors"
                 title={t('nav_sign_out')}
                 aria-label={t('nav_sign_out')}
               >
                 <LogOut className="w-4 h-4" />
               </button>
             ) : (
-                <div className="order-3 flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <Link
                   to="/login"
                   className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#141812] hover:bg-[#f0efe8] transition-colors whitespace-nowrap"
@@ -458,30 +386,6 @@ export const Navbar: React.FC = () => {
                   {t('nav_forensic_dossiers')}
                 </Link>
               )}
-            </div>
-          )}
-
-          {isDemoMode && (
-            <div className="pt-3 border-t border-[#dadcd2]">
-              <div className="text-[13px] text-[#586056] mb-2 font-medium">
-                Active Role Context (Simulation Mode):
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {(Object.keys(DEMO_USERS) as UserRole[]).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => handleRoleChange(r)}
-                    className={`text-left px-3 py-2 text-[13px] rounded-lg border transition-colors ${
-                      profile?.role === r
-                        ? 'bg-[#1d3310] text-white font-medium border-[#1d3310]'
-                        : 'bg-white border-[#dadcd2] text-[#363c34] hover:bg-[#f0efe8]'
-                    }`}
-                  >
-                    {r.replace('_', ' ')}
-                  </button>
-                ))}
-              </div>
             </div>
           )}
 
