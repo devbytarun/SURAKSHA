@@ -96,8 +96,17 @@ export const Navbar: React.FC = () => {
     }`;
 
   const navDropdownItemClass = (active: boolean) =>
-    `block px-3.5 py-2 text-[13px] transition-colors ${
-      active ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold' : 'text-[#363c34] hover:bg-[#f6f5f0]'
+    `flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-colors ${
+      active
+        ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold'
+        : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f6f5f0]'
+    }`;
+
+  const intakeDropdownItemClass = (active: boolean) =>
+    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors ${
+      active
+        ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold'
+        : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f6f5f0]'
     }`;
 
   return (
@@ -128,7 +137,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Primary Volunteer, NGO, CSR & Reunification Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-1 h-full" aria-label="Main Navigation">
             <Link to="/disasters" className={navLinkClass('/disasters')}>
               Disasters
             </Link>
@@ -138,25 +147,37 @@ export const Navbar: React.FC = () => {
             <Link to="/ngo" className={navLinkClass('/ngo')}>
               NGO Ops
             </Link>
-            <div className="relative" ref={operationsMenuRef}>
+            <div className="relative flex items-center h-full" ref={operationsMenuRef}>
               <button
                 type="button"
-                onClick={() => setOperationsMenuOpen(!operationsMenuOpen)}
+                onClick={() => {
+                  setOperationsMenuOpen((prev) => {
+                    const next = !prev;
+                    if (next) setIntakeMenuOpen(false);
+                    return next;
+                  });
+                }}
                 className={`whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
                   isActive('/csr') || isActive('/command') || isActive('/cases')
                     ? 'bg-[#1d3310] text-white'
                     : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f0efe8]'
                 }`}
                 aria-expanded={operationsMenuOpen}
+                aria-haspopup="menu"
               >
                 <span>Operations</span>
                 <ChevronDown className="w-3 h-3 opacity-70" aria-hidden="true" />
               </button>
 
               {operationsMenuOpen && (
-                <div className="absolute left-0 mt-2 w-44 rounded-xl shadow-dropdown py-1.5 z-50 border border-[#dadcd2] bg-white text-[#141814]">
+                <div
+                  role="menu"
+                  aria-label="Operations navigation"
+                  className="absolute left-0 top-full mt-1.5 w-48 rounded-xl shadow-dropdown p-1.5 space-y-0.5 z-50 border border-[#dadcd2] bg-white text-[#141814]"
+                >
                   <Link
                     to="/csr"
+                    role="menuitem"
                     onClick={() => setOperationsMenuOpen(false)}
                     className={navDropdownItemClass(isActive('/csr'))}
                   >
@@ -164,6 +185,7 @@ export const Navbar: React.FC = () => {
                   </Link>
                   <Link
                     to="/command"
+                    role="menuitem"
                     onClick={() => setOperationsMenuOpen(false)}
                     className={navDropdownItemClass(isActive('/command'))}
                   >
@@ -172,6 +194,7 @@ export const Navbar: React.FC = () => {
                   {(!profile || canViewCases) && (
                     <Link
                       to="/cases"
+                      role="menuitem"
                       onClick={() => setOperationsMenuOpen(false)}
                       className={navDropdownItemClass(isActive('/cases'))}
                     >
@@ -184,10 +207,16 @@ export const Navbar: React.FC = () => {
 
             {/* Case Intake & Verification Audit Dropdown when logged into operational/family roles */}
             {profile && (canReportMissing || canReportFound || canReportHospital || canVoice || canReview || canDossier) && (
-              <div className="relative" ref={intakeMenuRef}>
+              <div className="relative flex items-center h-full" ref={intakeMenuRef}>
                 <button
                   type="button"
-                  onClick={() => setIntakeMenuOpen(!intakeMenuOpen)}
+                  onClick={() => {
+                    setIntakeMenuOpen((prev) => {
+                      const next = !prev;
+                      if (next) setOperationsMenuOpen(false);
+                      return next;
+                    });
+                  }}
                   className={`whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
                     location.pathname.startsWith('/report') ||
                     isActive('/review') ||
@@ -196,6 +225,7 @@ export const Navbar: React.FC = () => {
                       : 'text-[#363c34] hover:text-[#141812] hover:bg-[#f0efe8]'
                   }`}
                   aria-expanded={intakeMenuOpen}
+                  aria-haspopup="menu"
                 >
                   <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Case Ops</span>
@@ -203,12 +233,17 @@ export const Navbar: React.FC = () => {
                 </button>
 
                 {intakeMenuOpen && (
-                  <div className="absolute left-0 mt-2 w-60 rounded-xl shadow-dropdown py-1.5 z-50 border border-[#dadcd2] bg-white text-[#141812]">
+                  <div
+                    role="menu"
+                    aria-label="Case intake and verification"
+                    className="absolute left-0 top-full mt-1.5 w-60 rounded-xl shadow-dropdown p-1.5 space-y-0.5 z-50 border border-[#dadcd2] bg-white text-[#141812]"
+                  >
                     {canReportMissing && (
                       <Link
                         to="/report/missing"
+                        role="menuitem"
                         onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                        className={intakeDropdownItemClass(isActive('/report/missing'))}
                       >
                         <FilePlus className="w-4 h-4 text-[#1d3310]" aria-hidden="true" />
                         <span>{t('nav_report_missing')}</span>
@@ -217,8 +252,9 @@ export const Navbar: React.FC = () => {
                     {canReportFound && (
                       <Link
                         to="/report/found"
+                        role="menuitem"
                         onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                        className={intakeDropdownItemClass(isActive('/report/found'))}
                       >
                         <CheckCircle2 className="w-4 h-4 text-[#175424]" aria-hidden="true" />
                         <span>{t('nav_report_found')}</span>
@@ -227,8 +263,9 @@ export const Navbar: React.FC = () => {
                     {canReportHospital && (
                       <Link
                         to="/report/hospital"
+                        role="menuitem"
                         onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                        className={intakeDropdownItemClass(isActive('/report/hospital'))}
                       >
                         <Building2 className="w-4 h-4 text-[#1a4b7c]" aria-hidden="true" />
                         <span>{t('nav_report_hospital')}</span>
@@ -237,18 +274,23 @@ export const Navbar: React.FC = () => {
                     {canVoice && (
                       <Link
                         to="/report/voice"
+                        role="menuitem"
                         onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                        className={intakeDropdownItemClass(isActive('/report/voice'))}
                       >
                         <Radio className="w-4 h-4 text-[#c25e00]" aria-hidden="true" />
                         <span>{t('nav_voice_ai')}</span>
                       </Link>
                     )}
+                    {(canReportMissing || canReportFound || canReportHospital || canVoice) && (canReview || canDossier) && (
+                      <div className="my-1 mx-1 border-t border-[#dadcd2]" role="separator" />
+                    )}
                     {canReview && (
                       <Link
                         to="/review"
+                        role="menuitem"
                         onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors border-t border-[#dadcd2] mt-1 pt-2"
+                        className={intakeDropdownItemClass(isActive('/review'))}
                       >
                         <ShieldCheck className="w-4 h-4 text-[#175424]" aria-hidden="true" />
                         <span>{t('nav_review')}</span>
@@ -257,8 +299,9 @@ export const Navbar: React.FC = () => {
                     {canDossier && (
                       <Link
                         to="/dossier"
+                        role="menuitem"
                         onClick={() => setIntakeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3.5 py-2 text-[13px] hover:bg-[#f6f5f0] transition-colors"
+                        className={intakeDropdownItemClass(isActive('/dossier'))}
                       >
                         <FileText className="w-4 h-4 text-[#1d3310]" aria-hidden="true" />
                         <span>{t('nav_forensic_dossiers')}</span>

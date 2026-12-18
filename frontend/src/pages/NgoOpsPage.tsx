@@ -526,7 +526,7 @@ export const NgoOpsPage: React.FC = () => {
                   <div
                     role="listbox"
                     aria-label="Managed organizations"
-                    className="absolute right-0 mt-1.5 w-80 max-w-[90vw] rounded-xl border border-[#dadcd2] bg-white shadow-dropdown py-1.5 z-40"
+                    className="absolute right-0 mt-1.5 w-80 max-w-[90vw] rounded-xl border border-[#dadcd2] bg-white shadow-dropdown p-1.5 space-y-0.5 z-40"
                   >
                     {organizations.map((org) => {
                       const active = org.id === selectedOrg?.id;
@@ -540,7 +540,7 @@ export const NgoOpsPage: React.FC = () => {
                             setSelectedOrgId(org.id);
                             setOrgMenuOpen(false);
                           }}
-                          className={`w-full text-left px-3 py-2 text-[12px] flex items-center justify-between gap-2 transition-colors ${
+                          className={`w-full text-left px-3 py-2 rounded-lg text-[12px] flex items-center justify-between gap-2 transition-colors ${
                             active
                               ? 'bg-[#ebf1e3] text-[#1d3310] font-semibold'
                               : 'text-[#363c34] hover:bg-[#f6f5f0]'
