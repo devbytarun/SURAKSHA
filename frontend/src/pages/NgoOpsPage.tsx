@@ -17,11 +17,15 @@ import {
   Layers,
   ArrowRight,
   ChevronDown,
+  FolderPlus,
+  UserCheck,
+  Clock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { listDisasters } from '../services/disasterService.ts';
+import { listDisasters, listDisasterLocations } from '../services/disasterService.ts';
 import {
   listManagedOrganizationsForActor,
+  listOrganizationsForActor,
   listReliefRequirements,
   listProjectsForActor,
 } from '../services/orgService.ts';
@@ -36,7 +40,10 @@ import { listDeliveriesForOrg } from '../services/reliefDeliveryService.ts';
 import {
   apiClaimRequirement,
   apiConfirmDelivery,
+  apiCreateReliefProject,
   apiCreateShift,
+  apiFetchAuthUsers,
+  apiFetchOrgRequests,
   apiFetchShiftShortlist,
   apiIssueSiteChallenge,
   apiOfferAssignment,
@@ -47,18 +54,26 @@ import {
   apiReviewAttendance,
   apiReviewVolunteerCredential,
   apiSubmitDelivery,
+  apiVerifyAuthUser,
+  apiVerifyOrganization,
+  apiVerifyVolunteerProfile,
   getHydratedAttendanceQueue,
+  type AuthUserSummary,
   type BackendAttendanceQueueRow,
+  type OrgRequestsPayload,
 } from '../services/backendSync.ts';
 import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import { newPhase2Id } from '../services/phase2Store.ts';
 import type { ParsedNgoVoiceCommand } from '../lib/ngo-voice-parser.ts';
 import type {
+  OrgVerificationStatus,
   ReliefRequirementCategory,
   ShiftMatchEvaluation,
   SiteChallengeRecord,
   ReliefDeliveryRecord,
+  VerificationStatus,
   VolunteerSkillCategory,
+  VolunteerVerificationStatus,
 } from '../types/index.ts';
 import { Badge } from '../components/ui/Badge.tsx';
 import { Button } from '../components/ui/Button.tsx';
@@ -67,12 +82,14 @@ import { SectorTerrainMap } from '../components/ecosystem/SectorTerrainMap.tsx';
 import { VoiceFieldMic } from '../components/voice/VoiceFieldMic.tsx';
 import { NgoVoiceCommandBar } from '../components/voice/NgoVoiceCommandBar.tsx';
 
-type NgoWorkspaceTab = 'shifts' | 'attendance' | 'supplies' | 'projects';
+type NgoWorkspaceTab = 'shifts' | 'requests' | 'attendance' | 'supplies' | 'projects';
 type NgoDrawerMode = 'VOICE' | 'SHIFT' | 'REQ' | 'ORG' | null;
 type CandidateFilter = 'ALL' | 'ELIGIBLE' | 'EXCLUDED';
 
 function normalizeTab(val: string | null): NgoWorkspaceTab {
-  if (val === 'attendance' || val === 'supplies' || val === 'projects') return val;
+  if (val === 'requests' || val === 'attendance' || val === 'supplies' || val === 'projects') {
+    return val;
+  }
   return 'shifts';
 }
 
@@ -108,6 +125,7 @@ export const NgoOpsPage: React.FC = () => {
 
   // Open New Shift state
   const [shTitle, setShTitle] = useState('');
+  const [shProjectId, setShProjectId] = useState('');
   const [shCity, setShCity] = useState('Mandi');
   const [shState, setShState] = useState('Himachal Pradesh');
   const [shMode, setShMode] = useState<'FIELD' | 'CITY_REMOTE'>('FIELD');
@@ -116,6 +134,18 @@ export const NgoOpsPage: React.FC = () => {
   const [shRadiusKm, setShRadiusKm] = useState('50');
   const [shCapacity, setShCapacity] = useState('3');
   const [shSafetyTier, setShSafetyTier] = useState<'QUALIFIED_ONLY' | 'STANDARD'>('QUALIFIED_ONLY');
+
+  // Create Relief Project state
+  const [showCreateProject, setShowCreateProject] = useState(false);
+  const [projTitle, setProjTitle] = useState('');
+  const [projScopeId, setProjScopeId] = useState('dis-hp-floods-2026');
+  const [projLocationId, setProjLocationId] = useState('');
+  const [projStatus, setProjStatus] = useState<'ACTIVE' | 'DRAFT'>('ACTIVE');
+  const [projDesc, setProjDesc] = useState('');
+
+  // Requests & Registration Approval queues
+  const [orgRequests, setOrgRequests] = useState<OrgRequestsPayload | null>(null);
+  const [adminUsers, setAdminUsers] = useState<AuthUserSummary[]>([]);
 
   // Relief delivery form state
   const [delivReqId, setDelivReqId] = useState('req-kullu-food');
@@ -260,6 +290,38 @@ export const NgoOpsPage: React.FC = () => {
     };
   }, [profile, selectedShift?.id, tick]);
 
+  useEffect(() => {
+    let active = true;
+    const isApproved = profile?.verification_status === 'APPROVED';
+    if (!profile || !selectedOrg?.id || !isApproved) {
+      return () => {
+        active = false;
+      };
+    }
+
+    apiFetchOrgRequests(profile, selectedOrg.id)
+      .then((payload) => {
+        if (active) setOrgRequests(payload);
+      })
+      .catch(() => {
+        if (active) setOrgRequests(null);
+      });
+
+    if (profile.role === 'ADMIN') {
+      apiFetchAuthUsers(profile)
+        .then((users) => {
+          if (active) setAdminUsers(users.filter((u) => !u.id.startsWith('demo-')));
+        })
+        .catch(() => {
+          if (active) setAdminUsers([]);
+        });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [profile, selectedOrg?.id, tick]);
+
   const filteredEvaluations = useMemo(() => {
     if (candidateFilter === 'ELIGIBLE') return shiftEvaluations.filter((e) => e.eligible);
     if (candidateFilter === 'EXCLUDED') return shiftEvaluations.filter((e) => !e.eligible);
@@ -389,7 +451,7 @@ export const NgoOpsPage: React.FC = () => {
       const ends = new Date(Date.now() + 7 * 3600000).toISOString();
       const created = await apiCreateShift(profile, selectedOrg.id, {
         disaster_id: reqDisasterId,
-        project_id: scopedProjects[0]?.id || 'proj-kullu-kitchen',
+        project_id: shProjectId || scopedProjects[0]?.id || null,
         title: shTitle,
         description: `${shSkillCat} deployment within ${shRadiusKm} km geo-fence of ${shCity}.`,
         site_city: shCity,
@@ -469,12 +531,166 @@ export const NgoOpsPage: React.FC = () => {
     }
   };
 
+  const handleCreateProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedOrg) return;
+    setStatusMessage(null);
+    const isGeneral = projScopeId === 'GENERAL_HUMANITARIAN';
+    try {
+      const created = await apiCreateReliefProject(profile, selectedOrg.id, {
+        disaster_id: isGeneral ? null : projScopeId,
+        location_id: isGeneral || !projLocationId ? null : projLocationId,
+        title: projTitle,
+        description: projDesc,
+        is_general_humanitarian: isGeneral,
+        status: projStatus,
+      });
+      setProjTitle('');
+      setProjDesc('');
+      setProjLocationId('');
+      setShowCreateProject(false);
+      setShProjectId(created.id);
+      setStatusMessage({
+        type: 'ok',
+        text: `Created relief project "${created.title}" (${created.status}) under ${selectedOrg.name}.`,
+      });
+      setTick((t) => t + 1);
+    } catch (err) {
+      setStatusMessage({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to create project.',
+      });
+    }
+  };
+
+  const handleReviewOrgRequest = async (orgId: string, nextStatus: OrgVerificationStatus) => {
+    setStatusMessage(null);
+    try {
+      const upd = await apiVerifyOrganization(
+        profile,
+        orgId,
+        nextStatus,
+        `NGO portal decision: ${nextStatus}`
+      );
+      setStatusMessage({
+        type: 'ok',
+        text: `Organization "${upd.name}" set to ${upd.verification_status}.`,
+      });
+      setTick((t) => t + 1);
+    } catch (err) {
+      setStatusMessage({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Organization verification blocked.',
+      });
+    }
+  };
+
+  const handleVerifySignupUser = async (userId: string, nextStatus: VerificationStatus) => {
+    setStatusMessage(null);
+    try {
+      const upd = await apiVerifyAuthUser(
+        profile,
+        userId,
+        nextStatus,
+        `NGO portal registration decision: ${nextStatus}`
+      );
+      setStatusMessage({
+        type: 'ok',
+        text: `Account "${upd.full_name}" (${upd.role}) set to ${upd.verification_status}.`,
+      });
+      setTick((t) => t + 1);
+    } catch (err) {
+      setStatusMessage({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Account update blocked.',
+      });
+    }
+  };
+
+  const handleVerifyAffiliatedVolunteer = async (
+    volunteerProfileId: string,
+    nextStatus: VolunteerVerificationStatus
+  ) => {
+    setStatusMessage(null);
+    try {
+      const upd = await apiVerifyVolunteerProfile(
+        profile,
+        volunteerProfileId,
+        nextStatus,
+        `NGO requests panel verification: ${nextStatus}`
+      );
+      setStatusMessage({
+        type: 'ok',
+        text: `Volunteer "${upd.full_name}" set to ${upd.verification_status}.`,
+      });
+      setTick((t) => t + 1);
+    } catch (err) {
+      setStatusMessage({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Volunteer verification blocked.',
+      });
+    }
+  };
+
   const pendingAttendanceCount = attendanceQueue.filter(
     (r) => !r.ledger && r.check_in && r.check_out && r.check_out.verification_status === 'PENDING_REVIEW'
   ).length;
   const pendingDeliveriesCount = orgDeliveries.filter(
     (d) => d.confirmation_status === 'PENDING_CONFIRMATION'
   ).length;
+
+  const scopedRequests =
+    profile && selectedOrg?.id && profile.verification_status === 'APPROVED' ? orgRequests : null;
+  const visibleOrganizationsForRequests =
+    profile?.role === 'ADMIN' ? listOrganizationsForActor(profile) : organizations;
+  const visibleSignupAccounts = (() => {
+    const merged = [
+      ...(profile?.role === 'ADMIN' && profile.verification_status === 'APPROVED' ? adminUsers : []),
+      ...(scopedRequests?.signupAccounts || []),
+    ];
+    const seen = new Set<string>();
+    return merged.filter((u) => {
+      if (seen.has(u.id)) return false;
+      seen.add(u.id);
+      return true;
+    });
+  })();
+  const mergedAffiliatedVolunteers = (() => {
+    const merged = [...(scopedRequests?.affiliatedVolunteers || []), ...consentedVolunteers];
+    const seen = new Set<string>();
+    return merged.filter((item) => {
+      if (seen.has(item.profile.id)) return false;
+      seen.add(item.profile.id);
+      return true;
+    });
+  })();
+  const mergedShiftApplications = (() => {
+    const merged: OrgRequestsPayload['shiftApplications'] = [
+      ...(scopedRequests?.shiftApplications || []),
+      ...orgApplications,
+    ];
+    const seen = new Set<string>();
+    return merged.filter((app) => {
+      if (seen.has(app.id)) return false;
+      seen.add(app.id);
+      return true;
+    });
+  })();
+  const projScopeLocations =
+    projScopeId && projScopeId !== 'GENERAL_HUMANITARIAN'
+      ? listDisasterLocations(projScopeId)
+      : [];
+
+  const pendingRequestsCount =
+    visibleOrganizationsForRequests.filter((o) => o.verification_status === 'PENDING_REVIEW').length +
+    visibleSignupAccounts.filter((u) => u.verification_status === 'PENDING').length +
+    mergedAffiliatedVolunteers.filter(
+      (v) =>
+        v.profile.verification_status === 'PENDING_REVIEW' ||
+        v.credentials.some((c) => c.status === 'PENDING_REVIEW')
+    ).length +
+    mergedShiftApplications.filter((a) => a.status === 'PENDING').length +
+    (scopedRequests?.unconsentedAffiliatedCount || 0);
 
   return (
     <div className="space-y-4 pb-10 font-body suraksha-enter min-w-0">
@@ -608,6 +824,75 @@ export const NgoOpsPage: React.FC = () => {
         </div>
       </section>
 
+      {profile && profile.verification_status !== 'APPROVED' && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-xl bg-[#fef5e7] border border-[#efc784] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="pending" size="sm">
+                <Clock className="w-3 h-3" aria-hidden="true" />
+                <span>Registration {profile.verification_status}</span>
+              </Badge>
+              <Badge variant="outline" size="sm">{profile.role}</Badge>
+            </div>
+            <div className="text-[14px] font-semibold text-[#141812]">
+              {profile.full_name}
+              {profile.organization_name ? ` - ${profile.organization_name}` : ''}
+            </div>
+            <p className="text-[12px] text-[#8f4f00]">
+              Your registration request is waiting for administrator approval. Shifts, projects, and supply actions unlock once approved.
+            </p>
+          </div>
+          <Link to="/dashboard">
+            <Button variant="secondary" size="sm">
+              Check Account Status
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      {profile &&
+        profile.verification_status === 'APPROVED' &&
+        selectedOrg &&
+        selectedOrg.verification_status !== 'VERIFIED' && (
+          <div className="px-4 py-3 rounded-xl bg-[#fef5e7] border border-[#efc784] flex flex-wrap items-center justify-between gap-2 text-[13px]">
+            <span className="text-[#8f4f00] font-medium">
+              Organization registration request <strong>{selectedOrg.name}</strong> is currently{' '}
+              <strong>{selectedOrg.verification_status}</strong> - awaiting Admin review before active shifts or projects.
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('requests')}
+              className="text-[12px] font-semibold text-[#1d3310] hover:underline inline-flex items-center gap-1"
+            >
+              <span>View Requests</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+      {pendingRequestsCount > 0 && activeTab !== 'requests' && (
+        <div className="px-4 py-2.5 rounded-xl bg-[#ebf1e3] border border-[#b8cca3] flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <span className="text-[#1d3310] font-medium inline-flex items-center gap-2">
+            <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">
+              {pendingRequestsCount} pending registration, affiliation, or shift request(s) awaiting review.
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('requests')}
+            className="text-[12px] font-semibold text-[#1d3310] hover:underline inline-flex items-center gap-1"
+          >
+            <span>Open Requests Queue</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {statusMessage && (
         <div
           role="status"
@@ -723,7 +1008,28 @@ export const NgoOpsPage: React.FC = () => {
               required
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div className="space-y-1.5">
+              <label htmlFor="sh-proj" className="block type-label text-[#363c34]">
+                Linked Project
+              </label>
+              <select
+                id="sh-proj"
+                value={shProjectId || scopedProjects[0]?.id || ''}
+                onChange={(e) => setShProjectId(e.target.value)}
+                className="w-full text-[14px]"
+              >
+                {scopedProjects.length === 0 ? (
+                  <option value="">Default Organization Relief</option>
+                ) : (
+                  scopedProjects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title} ({p.status})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
             <div className="space-y-1.5">
               <label htmlFor="sh-mode" className="block type-label text-[#363c34]">
                 Participation Mode
@@ -926,10 +1232,10 @@ export const NgoOpsPage: React.FC = () => {
         </form>
       )}
 
-      {/* Workspace Navigation Tabs (Eliminates vertical stack clutter) */}
+      {/* Workspace Navigation Tabs (5 crisp URL-synced views) */}
       <nav
         aria-label="NGO Operations Sections"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-white border border-[#dadcd2] rounded-2xl p-2 shadow-card"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-white border border-[#dadcd2] rounded-2xl p-2 shadow-card"
       >
         <button
           type="button"
@@ -956,6 +1262,33 @@ export const NgoOpsPage: React.FC = () => {
 
         <button
           type="button"
+          onClick={() => setActiveTab('requests')}
+          aria-current={activeTab === 'requests' ? 'page' : undefined}
+          className={`px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 transition-colors ${
+            activeTab === 'requests'
+              ? 'bg-[#1d3310] text-white'
+              : 'text-[#363c34] hover:bg-[#f6f5f0]'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2 min-w-0 truncate">
+            <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Requests</span>
+          </span>
+          <span
+            className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
+              activeTab === 'requests'
+                ? 'bg-white/15 text-white'
+                : pendingRequestsCount > 0
+                ? 'bg-[#fef5e7] text-[#8f4f00]'
+                : 'bg-[#f0efe8] text-[#141812]'
+            }`}
+          >
+            {pendingRequestsCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('attendance')}
           aria-current={activeTab === 'attendance' ? 'page' : undefined}
           className={`px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 transition-colors ${
@@ -966,7 +1299,7 @@ export const NgoOpsPage: React.FC = () => {
         >
           <span className="inline-flex items-center gap-2 min-w-0 truncate">
             <Radio className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Attendance &amp; Roster</span>
+            <span className="truncate">Attendance</span>
           </span>
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
@@ -1012,7 +1345,7 @@ export const NgoOpsPage: React.FC = () => {
           type="button"
           onClick={() => setActiveTab('projects')}
           aria-current={activeTab === 'projects' ? 'page' : undefined}
-          className={`px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 transition-colors ${
+          className={`col-span-2 sm:col-span-1 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 transition-colors ${
             activeTab === 'projects'
               ? 'bg-[#1d3310] text-white'
               : 'text-[#363c34] hover:bg-[#f6f5f0]'
@@ -1031,6 +1364,437 @@ export const NgoOpsPage: React.FC = () => {
           </span>
         </button>
       </nav>
+
+      {/* TAB 2: REQUESTS, REGISTRATIONS & APPROVALS */}
+      {activeTab === 'requests' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 6 cols: Account Signups & NGO Registrations */}
+          <div className="lg:col-span-6 bg-white border border-[#dadcd2] rounded-2xl p-6 space-y-5 shadow-card min-w-0">
+            <div className="pb-3 border-b border-[#dadcd2]">
+              <h2 className="type-section text-[#141812] flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-[#1d3310]" aria-hidden="true" />
+                <span>Registration &amp; NGO Approvals</span>
+              </h2>
+              <p className="text-[13px] text-[#586056] mt-0.5">
+                Track pending account signups and organization onboarding requests awaiting approval.
+              </p>
+            </div>
+
+            {!profile ? (
+              <div className="p-4 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[13px] text-[#586056]">
+                Sign in with an approved NGO or ADMIN account to inspect organization and registration requests.
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2.5">
+                  <div className="text-[13px] font-semibold text-[#141812]">
+                    Registered Accounts ({visibleSignupAccounts.length})
+                  </div>
+                  {visibleSignupAccounts.length === 0 ? (
+                    <div className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[12px] text-[#586056]">
+                      No pending user signups linked to this organization yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {visibleSignupAccounts.map((u) => (
+                        <div
+                          key={u.id}
+                          className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <strong className="text-[#141812]">{u.full_name}</strong>
+                              <Badge variant="outline" size="sm">{u.role}</Badge>
+                            </div>
+                            <div className="text-[12px] text-[#586056] truncate">
+                              {u.organization_name || 'Independent Registration'}
+                              {u.email ? ` · ${u.email}` : ''}
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <Badge
+                              variant={
+                                u.verification_status === 'APPROVED'
+                                  ? 'verified'
+                                  : u.verification_status === 'REJECTED' || u.verification_status === 'SUSPENDED'
+                                  ? 'critical'
+                                  : 'pending'
+                              }
+                              size="sm"
+                            >
+                              {u.verification_status}
+                            </Badge>
+                            {profile.role === 'ADMIN' && profile.verification_status === 'APPROVED' ? (
+                              u.verification_status !== 'APPROVED' && (
+                                <>
+                                  <Button
+                                    variant="brand"
+                                    size="sm"
+                                    onClick={() => handleVerifySignupUser(u.id, 'APPROVED')}
+                                  >
+                                    Approve
+                                  </Button>
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => handleVerifySignupUser(u.id, 'REJECTED')}
+                                  >
+                                    Reject
+                                  </Button>
+                                </>
+                              )
+                            ) : (
+                              u.verification_status === 'PENDING' && (
+                                <span className="text-[11px] font-medium text-[#8f4f00]">
+                                  Awaiting Admin Approval
+                                </span>
+                              )
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-[#dadcd2] space-y-2.5">
+                  <div className="text-[13px] font-semibold text-[#141812]">
+                    Organization Verification Requests ({visibleOrganizationsForRequests.length})
+                  </div>
+                  {visibleOrganizationsForRequests.length === 0 ? (
+                    <div className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[12px] text-[#586056]">
+                      No organizations submitted yet. Use Register NGO above to apply for partner verification.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {visibleOrganizationsForRequests.map((org) => {
+                        const isSelfCreated = org.created_by === profile.id;
+                        return (
+                          <div
+                            key={org.id}
+                            className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                          >
+                            <div className="min-w-0">
+                              <strong className="text-[#141812] block truncate">{org.name}</strong>
+                              <span className="text-[12px] text-[#586056] font-mono">
+                                {org.registration_number} · {org.city}, {org.state}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                              <Badge
+                                variant={
+                                  org.verification_status === 'VERIFIED'
+                                    ? 'verified'
+                                    : org.verification_status === 'REJECTED' ||
+                                      org.verification_status === 'SUSPENDED'
+                                    ? 'critical'
+                                    : 'pending'
+                                }
+                                size="sm"
+                              >
+                                {org.verification_status}
+                              </Badge>
+                              {profile.role === 'ADMIN' && profile.verification_status === 'APPROVED' && (
+                                org.verification_status !== 'VERIFIED' ? (
+                                  <>
+                                    <Button
+                                      variant="brand"
+                                      size="sm"
+                                      disabled={isSelfCreated}
+                                      onClick={() => handleReviewOrgRequest(org.id, 'VERIFIED')}
+                                    >
+                                      {isSelfCreated ? 'Self-Approve Blocked' : 'Approve NGO'}
+                                    </Button>
+                                    <Button
+                                      variant="secondary"
+                                      size="sm"
+                                      onClick={() => handleReviewOrgRequest(org.id, 'REJECTED')}
+                                    >
+                                      Reject
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => handleReviewOrgRequest(org.id, 'SUSPENDED')}
+                                  >
+                                    Suspend
+                                  </Button>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Right 6 cols: Volunteer Affiliation, Credentials & Shift Applications */}
+          <div className="lg:col-span-6 bg-white border border-[#dadcd2] rounded-2xl p-6 space-y-5 shadow-card min-w-0">
+            <div className="pb-3 border-b border-[#dadcd2]">
+              <h2 className="type-section text-[#141812] flex items-center gap-2">
+                <UserCheck className="w-5 h-5 text-[#1d3310]" aria-hidden="true" />
+                <span>Volunteer Requests &amp; Shift Applications</span>
+              </h2>
+              <p className="text-[13px] text-[#586056] mt-0.5">
+                Review consented volunteer affiliations, credential evidence, and incoming shift requests.
+              </p>
+            </div>
+
+            {!profile ? (
+              <div className="p-4 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[13px] text-[#586056]">
+                Sign in as an NGO coordinator or ADMIN to manage volunteer affiliation and shift requests.
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2.5">
+                  <div className="text-[13px] font-semibold text-[#141812]">
+                    Affiliated Volunteer Profiles &amp; Credentials ({mergedAffiliatedVolunteers.length})
+                  </div>
+
+                  {scopedRequests && scopedRequests.unconsentedAffiliatedCount > 0 && (
+                    <div className="p-3 rounded-xl bg-[#fef5e7] border border-[#efc784] text-[12px] text-[#8f4f00]">
+                      {scopedRequests.unconsentedAffiliatedCount} volunteer(s) listed this NGO without enabling sharing consent yet. Ask them to enable NGO sharing in Volunteer Hub.
+                    </div>
+                  )}
+
+                  {mergedAffiliatedVolunteers.length === 0 ? (
+                    <div className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[12px] text-[#586056]">
+                      No consented volunteer affiliation requests for {selectedOrg?.name || 'this NGO'} yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {mergedAffiliatedVolunteers.map(({ profile: vp, credentials }) => (
+                        <div
+                          key={vp.id}
+                          className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] space-y-2 text-[13px]"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <strong className="text-[#141812] block truncate">{vp.full_name}</strong>
+                              <span className="text-[12px] text-[#586056]">
+                                {vp.city}, {vp.state} · {vp.participation_mode}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                              <Badge
+                                variant={
+                                  vp.verification_status === 'VERIFIED'
+                                    ? 'verified'
+                                    : vp.verification_status === 'REJECTED' ||
+                                      vp.verification_status === 'SUSPENDED'
+                                    ? 'critical'
+                                    : 'pending'
+                                }
+                                size="sm"
+                              >
+                                {vp.verification_status}
+                              </Badge>
+                              {profile.role === 'ADMIN' &&
+                                profile.verification_status === 'APPROVED' &&
+                                vp.verification_status !== 'VERIFIED' && (
+                                  <>
+                                    <Button
+                                      variant="brand"
+                                      size="sm"
+                                      onClick={() => handleVerifyAffiliatedVolunteer(vp.id, 'VERIFIED')}
+                                    >
+                                      Verify ID
+                                    </Button>
+                                    <Button
+                                      variant="secondary"
+                                      size="sm"
+                                      onClick={() => handleVerifyAffiliatedVolunteer(vp.id, 'REJECTED')}
+                                    >
+                                      Reject
+                                    </Button>
+                                  </>
+                                )}
+                            </div>
+                          </div>
+
+                          {credentials.map((cred) => (
+                            <div
+                              key={cred.id}
+                              className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#dadcd2]"
+                            >
+                              <span className="text-[12px] text-[#363c34]">
+                                {cred.credential_title} ({cred.issuer_name})
+                              </span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <Badge
+                                  variant={
+                                    cred.status === 'VERIFIED'
+                                      ? 'verified'
+                                      : cred.status === 'REJECTED' || cred.status === 'REVOKED'
+                                      ? 'critical'
+                                      : 'pending'
+                                  }
+                                  size="sm"
+                                >
+                                  {cred.status}
+                                </Badge>
+                                {cred.status !== 'VERIFIED' && (
+                                  <>
+                                    <Button
+                                      variant="brand"
+                                      size="sm"
+                                      onClick={async () => {
+                                        try {
+                                          await apiReviewVolunteerCredential(
+                                            profile,
+                                            cred.id,
+                                            'VERIFIED',
+                                            'Verified by NGO requests desk'
+                                          );
+                                          setStatusMessage({
+                                            type: 'ok',
+                                            text: `Verified credential "${cred.credential_title}".`,
+                                          });
+                                          setTick((t) => t + 1);
+                                        } catch (err) {
+                                          setStatusMessage({
+                                            type: 'err',
+                                            text: err instanceof Error ? err.message : 'Blocked',
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      Approve Cred
+                                    </Button>
+                                    <Button
+                                      variant="secondary"
+                                      size="sm"
+                                      onClick={async () => {
+                                        try {
+                                          await apiReviewVolunteerCredential(
+                                            profile,
+                                            cred.id,
+                                            'REJECTED',
+                                            'Credential rejected'
+                                          );
+                                          setStatusMessage({
+                                            type: 'ok',
+                                            text: `Rejected credential "${cred.credential_title}".`,
+                                          });
+                                          setTick((t) => t + 1);
+                                        } catch (err) {
+                                          setStatusMessage({
+                                            type: 'err',
+                                            text: err instanceof Error ? err.message : 'Blocked',
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      Reject
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-[#dadcd2] space-y-2.5">
+                  <div className="text-[13px] font-semibold text-[#141812]">
+                    Shift Participation Applications ({mergedShiftApplications.length})
+                  </div>
+                  {mergedShiftApplications.length === 0 ? (
+                    <div className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[12px] text-[#586056]">
+                      No volunteer shift applications waiting yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {mergedShiftApplications.map((app) => (
+                        <div
+                          key={app.id}
+                          className="p-3.5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-semibold text-[#141812] block truncate">
+                              {app.volunteer?.full_name || app.volunteer_profile_id}
+                              {app.shift?.title ? ` - ${app.shift.title}` : ''}
+                            </span>
+                            <div className="text-[12px] text-[#586056]">{app.eligibility_summary}</div>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <Badge
+                              variant={
+                                app.status === 'APPROVED'
+                                  ? 'verified'
+                                  : app.status === 'REJECTED'
+                                  ? 'critical'
+                                  : 'pending'
+                              }
+                              size="sm"
+                            >
+                              {app.status}
+                            </Badge>
+                            {app.status === 'PENDING' && (
+                              <>
+                                <Button
+                                  variant="brand"
+                                  size="sm"
+                                  onClick={async () => {
+                                    setStatusMessage(null);
+                                    try {
+                                      await apiReviewApplication(profile, app.id, 'APPROVED', 'Verified eligibility');
+                                      setStatusMessage({
+                                        type: 'ok',
+                                        text: 'Application approved and shift offer issued.',
+                                      });
+                                      setTick((t) => t + 1);
+                                    } catch (err) {
+                                      setStatusMessage({
+                                        type: 'err',
+                                        text: err instanceof Error ? err.message : 'Approval blocked',
+                                      });
+                                    }
+                                  }}
+                                >
+                                  Approve &amp; Offer
+                                </Button>
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={async () => {
+                                    setStatusMessage(null);
+                                    try {
+                                      await apiReviewApplication(profile, app.id, 'REJECTED', 'Does not meet shift gate');
+                                      setStatusMessage({ type: 'ok', text: 'Application rejected.' });
+                                      setTick((t) => t + 1);
+                                    } catch (err) {
+                                      setStatusMessage({
+                                        type: 'err',
+                                        text: err instanceof Error ? err.message : 'Error',
+                                      });
+                                    }
+                                  }}
+                                >
+                                  Reject
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: SHIFTS & ELIGIBILITY MATCHING (Balanced 2-column grid) */}
       {activeTab === 'shifts' && (
@@ -1958,7 +2722,7 @@ export const NgoOpsPage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: ORGANIZATIONS & ISOLATED PROJECTS */}
+      {/* TAB 5: ORGANIZATIONS & ISOLATED PROJECTS */}
       {activeTab === 'projects' && (
         <div className="bg-white border border-[#dadcd2] rounded-2xl p-6 space-y-5 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#dadcd2]">
@@ -1967,35 +2731,218 @@ export const NgoOpsPage: React.FC = () => {
                 Organizations &amp; Isolated Relief Projects
               </h2>
               <p className="text-[13px] text-[#586056] mt-0.5">
-                Draft projects and volunteer rosters remain isolated inside verified organization memberships.
+                Create disaster-linked or general humanitarian relief projects scoped strictly to verified organization memberships.
               </p>
             </div>
-            {selectedOrg && (
-              <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                <Badge variant="outline" size="sm">Reg: {selectedOrg.registration_number}</Badge>
-                <Badge variant="outline" size="sm">
-                  {selectedOrg.city}, {selectedOrg.state}
-                </Badge>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              {selectedOrg && (
+                <>
+                  <Badge variant="outline" size="sm">Reg: {selectedOrg.registration_number}</Badge>
+                  <Badge variant="outline" size="sm">
+                    {selectedOrg.city}, {selectedOrg.state}
+                  </Badge>
+                </>
+              )}
+              {profile && selectedOrg && (profile.role === 'NGO' || profile.role === 'ADMIN') && (
+                <Button
+                  variant={showCreateProject ? 'secondary' : 'brand'}
+                  size="sm"
+                  onClick={() => setShowCreateProject((prev) => !prev)}
+                  leftIcon={<FolderPlus className="w-4 h-4" />}
+                >
+                  {showCreateProject ? 'Close Form' : 'Create Project'}
+                </Button>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {scopedProjects.map((p) => (
-              <div
-                key={p.id}
-                className="p-4 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] flex items-start justify-between gap-3"
-              >
+          {profile && selectedOrg && (profile.role === 'NGO' || profile.role === 'ADMIN') && (showCreateProject || scopedProjects.length === 0) && (
+            <form
+              onSubmit={handleCreateProject}
+              className="p-4 sm:p-5 rounded-xl bg-[#f6f5f0] border border-[#b8cca3] space-y-4 suraksha-enter"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-[15px] font-semibold text-[#141812]">{p.title}</h3>
-                  <p className="text-[13px] text-[#586056] mt-1">{p.description}</p>
+                  <h3 className="type-card text-[#141812]">
+                    New Relief Project ({selectedOrg.name})
+                  </h3>
+                  <p className="text-[12px] text-[#586056]">
+                    Projects group volunteer shifts, delivery receipts, and sponsor reporting periods.
+                  </p>
                 </div>
-                <Badge variant={p.status === 'ACTIVE' ? 'verified' : 'pending'} size="sm">
-                  {p.status}
-                </Badge>
+                {selectedOrg.verification_status !== 'VERIFIED' && (
+                  <Badge variant="pending" size="sm">
+                    Org {selectedOrg.verification_status}
+                  </Badge>
+                )}
               </div>
-            ))}
-          </div>
+
+              {selectedOrg.verification_status !== 'VERIFIED' && (
+                <div className="p-3 rounded-lg bg-[#fef5e7] border border-[#efc784] text-[12px] text-[#8f4f00]">
+                  Only <strong>VERIFIED</strong> organizations can create relief projects. Submit or wait for Admin approval under the Requests tab.
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <Input
+                  label="Project Title"
+                  value={projTitle}
+                  onChange={(e) => setProjTitle(e.target.value)}
+                  placeholder="Kullu Winter Shelter & Kitchen…"
+                  rightIcon={
+                    <VoiceFieldMic
+                      label="Project Title"
+                      onTranscript={(txt) => setProjTitle(txt)}
+                      onError={handleVoiceMicError}
+                    />
+                  }
+                  required
+                />
+
+                <div className="space-y-1.5">
+                  <label htmlFor="proj-scope" className="block type-label text-[#363c34]">
+                    Disaster / Scope
+                  </label>
+                  <select
+                    id="proj-scope"
+                    value={projScopeId}
+                    onChange={(e) => {
+                      setProjScopeId(e.target.value);
+                      setProjLocationId('');
+                    }}
+                    className="w-full text-[13px] bg-white"
+                  >
+                    {disasters.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                    <option value="GENERAL_HUMANITARIAN">General Humanitarian (Non-Disaster)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="proj-loc" className="block type-label text-[#363c34]">
+                    Sector Location (Optional)
+                  </label>
+                  <select
+                    id="proj-loc"
+                    value={projLocationId}
+                    onChange={(e) => setProjLocationId(e.target.value)}
+                    disabled={projScopeId === 'GENERAL_HUMANITARIAN'}
+                    className="w-full text-[13px] bg-white disabled:opacity-60"
+                  >
+                    <option value="">Organization-Wide / Multiple Sites</option>
+                    {projScopeLocations.map((loc) => (
+                      <option key={loc.id} value={loc.id}>
+                        {loc.name} ({loc.city})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="proj-status" className="block type-label text-[#363c34]">
+                    Visibility Status
+                  </label>
+                  <select
+                    id="proj-status"
+                    value={projStatus}
+                    onChange={(e) => setProjStatus(e.target.value as 'ACTIVE' | 'DRAFT')}
+                    className="w-full text-[13px] bg-white"
+                  >
+                    <option value="ACTIVE">ACTIVE (Operational &amp; Shift-Ready)</option>
+                    <option value="DRAFT">DRAFT (Org Members Only)</option>
+                  </select>
+                </div>
+              </div>
+
+              <Input
+                label="Operational Summary &amp; Deliverables"
+                value={projDesc}
+                onChange={(e) => setProjDesc(e.target.value)}
+                placeholder="Operate field relief kitchen, cold-weather camp kits, and survivor desk support…"
+                rightIcon={
+                  <VoiceFieldMic
+                    label="Project Description"
+                    onTranscript={(txt) => setProjDesc(txt)}
+                    onError={handleVoiceMicError}
+                  />
+                }
+              />
+
+              <div className="flex flex-wrap justify-end gap-2">
+                {scopedProjects.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setShowCreateProject(false)}
+                  >
+                    Cancel
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  variant="brand"
+                  size="sm"
+                  disabled={selectedOrg.verification_status !== 'VERIFIED'}
+                  leftIcon={<FolderPlus className="w-4 h-4" />}
+                >
+                  Create Relief Project
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {scopedProjects.length === 0 ? (
+            <div className="p-5 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] text-[13px] text-[#586056]">
+              No relief projects created under {selectedOrg?.name || 'this organization'} yet. Use the Create Relief Project form above to launch your first operational project.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {scopedProjects.map((p) => {
+                const disasterLabel = p.is_general_humanitarian
+                  ? 'General Humanitarian'
+                  : disasters.find((d) => d.id === p.disaster_id)?.name || 'Disaster Linked';
+                return (
+                  <div
+                    key={p.id}
+                    className="p-4 rounded-xl bg-[#f6f5f0] border border-[#dadcd2] flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-[15px] font-semibold text-[#141812]">{p.title}</h3>
+                        <p className="text-[13px] text-[#586056] mt-1">
+                          {p.description || 'Active organizational coordination project.'}
+                        </p>
+                      </div>
+                      <Badge variant={p.status === 'ACTIVE' ? 'verified' : 'pending'} size="sm">
+                        {p.status}
+                      </Badge>
+                    </div>
+                    <div className="pt-2.5 border-t border-[#dadcd2] flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                      <Badge variant="outline" size="sm">{disasterLabel}</Badge>
+                      {profile && (profile.role === 'NGO' || profile.role === 'ADMIN') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShProjectId(p.id);
+                            setActiveDrawer('SHIFT');
+                            setActiveTab('shifts');
+                          }}
+                          className="font-semibold text-[#1d3310] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>Open Shift for Project</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

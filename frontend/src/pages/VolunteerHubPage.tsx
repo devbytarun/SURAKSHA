@@ -1442,7 +1442,11 @@ export const VolunteerHubPage: React.FC = () => {
                   value={affiliationType}
                   onChange={(e) => {
                     isProfileDirtyRef.current = true;
-                    setAffiliationType(e.target.value as VolunteerAffiliationType);
+                    const nextAffil = e.target.value as VolunteerAffiliationType;
+                    setAffiliationType(nextAffil);
+                    if (nextAffil === 'NGO_AFFILIATED' && !existingVp) {
+                      setConsentOrgInfo(true);
+                    }
                   }}
                   className="w-full text-[13px] bg-white text-[#141812]"
                 >
@@ -1472,6 +1476,11 @@ export const VolunteerHubPage: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                {!consentOrgInfo && (
+                  <p className="text-[11px] text-[#8f4f00]">
+                    Enable NGO sharing consent below so the selected organization receives your affiliation request.
+                  </p>
+                )}
               </div>
             )}
 

@@ -6,6 +6,7 @@ import {
   requireRoles,
 } from '../middleware/auth.js';
 import { Disaster } from '../models/Disaster.js';
+import { Shift, VolunteerApplication } from '../models/Mission.js';
 import {
   Organization,
   OrganizationMembership,
@@ -14,6 +15,12 @@ import {
   ReliefRequirement,
   ReliefUpdate,
 } from '../models/Organization.js';
+import { User } from '../models/User.js';
+import {
+  VolunteerCredential,
+  VolunteerProfile,
+  VolunteerSkill,
+} from '../models/Volunteer.js';
 import { recordAudit } from '../utils/audit.js';
 import { makeId } from '../utils/id.js';
 import { assertOrgMember, assertOrgVerified } from '../utils/orgAccess.js';
@@ -159,6 +166,105 @@ router.patch(
     }
   }
 );
+
+// GET /api/organizations/:id/requests (Org members & ADMIN inspect pending/approved registrations and requests)
+router.get('/:id/requests', requireAuth, async (req, res, next) => {
+  try {
+    const org = await assertOrgMember(req.user, req.params.id, [
+      'ORG_ADMIN',
+      'COORDINATOR',
+      'SUPERVISOR',
+    ]);
+    const isAdmin = req.user.role === 'ADMIN';
+
+    if (req.user.verification_status !== 'APPROVED') {
+      return res.json({
+        organization: org,
+        signupAccounts: [],
+        affiliatedVolunteers: [],
+        unconsentedAffiliatedCount: 0,
+        shiftApplications: [],
+      });
+    }
+
+    const orgTokens = org.name
+      .toLowerCase()
+      .split('/')
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 3);
+
+    const [users, orgVolProfiles, orgSkills, orgCreds, orgShifts] = await Promise.all([
+      User.find({ is_demo: false }).sort({ created_at: -1 }).lean(),
+      VolunteerProfile.find({
+        affiliation_type: 'NGO_AFFILIATED',
+        affiliated_org_id: org.id,
+      })
+        .sort({ created_at: -1 })
+        .lean(),
+      VolunteerSkill.find({}).lean(),
+      VolunteerCredential.find({}).sort({ created_at: -1 }).lean(),
+      Shift.find({ organization_id: org.id }).lean(),
+    ]);
+
+    const signupAccounts = users
+      .filter((u) => {
+        if (isAdmin) return true;
+        if (org.created_by === u.id) return true;
+        const uOrg = String(u.organization_name || '').toLowerCase().trim();
+        if (!uOrg || uOrg.length < 3) return false;
+        return orgTokens.some((tok) => tok.includes(uOrg) || uOrg.includes(tok));
+      })
+      .map((u) => ({
+        id: u.id,
+        full_name: u.full_name,
+        role: u.role,
+        organization_name: u.organization_name || null,
+        verification_status: u.verification_status,
+        email: isAdmin ? u.email : null,
+        phone: isAdmin ? u.phone : null,
+        created_at: u.created_at,
+      }));
+
+    const consentedVols = orgVolProfiles.filter((vp) => Boolean(vp.consent_personal_info_org));
+    const unconsentedAffiliatedCount = orgVolProfiles.length - consentedVols.length;
+
+    const affiliatedVolunteers = consentedVols.map((vp) => ({
+      profile: vp,
+      skills: orgSkills.filter((s) => s.volunteer_profile_id === vp.id),
+      credentials: orgCreds.filter((c) => c.volunteer_profile_id === vp.id),
+    }));
+
+    const shiftIds = orgShifts.map((s) => s.id);
+    const applications =
+      shiftIds.length > 0
+        ? await VolunteerApplication.find({ shift_id: { $in: shiftIds } })
+            .sort({ created_at: -1 })
+            .lean()
+        : [];
+    const applicantVols =
+      applications.length > 0
+        ? await VolunteerProfile.find({
+            id: { $in: applications.map((a) => a.volunteer_profile_id) },
+          }).lean()
+        : [];
+
+    const shiftApplications = applications.map((app) => ({
+      ...app,
+      volunteer: applicantVols.find((v) => v.id === app.volunteer_profile_id) || null,
+      shift: orgShifts.find((s) => s.id === app.shift_id) || null,
+    }));
+
+    return res.json({
+      organization: org,
+      signupAccounts,
+      affiliatedVolunteers,
+      unconsentedAffiliatedCount,
+      shiftApplications,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 // GET /api/organizations/:id/projects (Isolated drafts vs public active)
 router.get('/:id/projects', optionalAuth, async (req, res, next) => {

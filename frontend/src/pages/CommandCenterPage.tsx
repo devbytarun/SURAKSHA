@@ -24,16 +24,20 @@ import {
 import { listVolunteersForReview } from '../services/volunteerService.ts';
 import { listIntegrationEventsForActor } from '../services/coordinationService.ts';
 import {
+  apiFetchAuthUsers,
   apiReviewVolunteerCredential,
+  apiVerifyAuthUser,
   apiVerifyOrganization,
   apiVerifyVolunteerProfile,
   fetchCommandCenterSummary,
   getHydratedCommandSummary,
+  type AuthUserSummary,
   type CommandCenterSummary,
 } from '../services/backendSync.ts';
 import { subscribeStoreUpdates } from '../lib/storeEvents.ts';
 import type {
   OrgVerificationStatus,
+  VerificationStatus,
   VolunteerVerificationStatus,
   CredentialVerificationStatus,
 } from '../types/index.ts';
@@ -53,6 +57,7 @@ export const CommandCenterPage: React.FC = () => {
   const [cityFilter, setCityFilter] = useState('');
   const [actionFeedback, setActionFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [remoteSummary, setRemoteSummary] = useState<CommandCenterSummary | null>(null);
+  const [registeredUsers, setRegisteredUsers] = useState<AuthUserSummary[]>([]);
 
   const rawTab = searchParams.get('tab');
   const activeTab: CommandTab =
@@ -139,6 +144,47 @@ export const CommandCenterPage: React.FC = () => {
     };
   }, [disasterFilter, orgFilter, cityFilter, tick]);
 
+  useEffect(() => {
+    let active = true;
+    if (!isAdmin) {
+      return () => {
+        active = false;
+      };
+    }
+    apiFetchAuthUsers(profile)
+      .then((list) => {
+        if (active) setRegisteredUsers(list.filter((u) => !u.id.startsWith('demo-')));
+      })
+      .catch(() => {
+        if (active) setRegisteredUsers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, profile, tick]);
+
+  const handleVerifyUserAccount = async (userId: string, nextStatus: VerificationStatus) => {
+    setActionFeedback(null);
+    try {
+      const updated = await apiVerifyAuthUser(
+        profile,
+        userId,
+        nextStatus,
+        `Command Center account decision: ${nextStatus}`
+      );
+      setActionFeedback({
+        type: 'ok',
+        text: `Account "${updated.full_name}" (${updated.role}) set to ${updated.verification_status}.`,
+      });
+      setTick((t) => t + 1);
+    } catch (err) {
+      setActionFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Account update blocked.',
+      });
+    }
+  };
+
   const handleVerifyVolunteer = async (vpId: string, status: VolunteerVerificationStatus) => {
     setActionFeedback(null);
     try {
@@ -210,7 +256,9 @@ export const CommandCenterPage: React.FC = () => {
     ({ profile: vp, credentials }) =>
       vp.verification_status !== 'VERIFIED' || credentials.some((c) => c.status !== 'VERIFIED')
   ).length;
-  const totalApprovalQueue = pendingOrgsCount + pendingVolCount;
+  const visibleRegisteredUsers = isAdmin ? registeredUsers : [];
+  const pendingAccountSignups = visibleRegisteredUsers.filter((u) => u.verification_status === 'PENDING');
+  const totalApprovalQueue = pendingOrgsCount + pendingVolCount + pendingAccountSignups.length;
   const hasFilters = disasterFilter !== 'ALL' || orgFilter !== 'ALL' || cityFilter !== '';
 
   return (
@@ -474,7 +522,82 @@ export const CommandCenterPage: React.FC = () => {
       {activeTab === 'queues' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Organization Directory (5 cols) */}
-          <div className="lg:col-span-5 bg-white border border-[#dadcd2] rounded-xl p-4 space-y-3 shadow-card">
+          <div className="lg:col-span-5 space-y-4">
+            {isAdmin && visibleRegisteredUsers.length > 0 && (
+              <div className="bg-white border border-[#dadcd2] rounded-xl p-4 space-y-3 shadow-card">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="text-[16px] font-semibold text-[#141812] truncate">
+                      Account Registrations ({visibleRegisteredUsers.length})
+                    </h2>
+                    <p className="text-[12px] text-[#586056]">
+                      Approve or reject newly registered NGO, Volunteer, and Hospital accounts.
+                    </p>
+                  </div>
+                  <Badge variant={pendingAccountSignups.length > 0 ? 'pending' : 'verified'} size="sm">
+                    {pendingAccountSignups.length} pending
+                  </Badge>
+                </div>
+
+                <div className="divide-y divide-[#e6e7df] border border-[#dadcd2] rounded-xl overflow-hidden">
+                  {visibleRegisteredUsers.map((u) => (
+                    <div
+                      key={u.id}
+                      className="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[13px] font-semibold text-[#141812] truncate">
+                            {u.full_name}
+                          </span>
+                          <Badge variant="outline" size="sm">{u.role}</Badge>
+                        </div>
+                        <div className="text-[11px] text-[#586056] truncate">
+                          {u.email || u.id}
+                          {u.organization_name ? ` · ${u.organization_name}` : ''}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <Badge
+                          variant={
+                            u.verification_status === 'APPROVED'
+                              ? 'verified'
+                              : u.verification_status === 'REJECTED' || u.verification_status === 'SUSPENDED'
+                              ? 'critical'
+                              : 'pending'
+                          }
+                          size="sm"
+                        >
+                          {u.verification_status}
+                        </Badge>
+                        {u.verification_status !== 'APPROVED' && (
+                          <Button
+                            variant="brand"
+                            size="sm"
+                            className="!min-h-[30px] !px-2 text-[11px]"
+                            onClick={() => handleVerifyUserAccount(u.id, 'APPROVED')}
+                          >
+                            Approve
+                          </Button>
+                        )}
+                        {u.verification_status === 'PENDING' && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="!min-h-[30px] !px-2 text-[11px]"
+                            onClick={() => handleVerifyUserAccount(u.id, 'REJECTED')}
+                          >
+                            Reject
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="bg-white border border-[#dadcd2] rounded-xl p-4 space-y-3 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="text-[16px] font-semibold text-[#141812] flex items-center gap-1.5">
@@ -549,6 +672,7 @@ export const CommandCenterPage: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           </div>
 

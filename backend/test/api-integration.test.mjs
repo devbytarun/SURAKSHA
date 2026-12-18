@@ -940,4 +940,78 @@ describe('Suraksha Backend API, Security, Eligibility & Concurrency Integration 
       await new Promise((resolve) => strictServer.close(resolve));
     }
   });
+
+  test('11. NGO signup linked pending organization, /requests privacy & approval, and project creation', async () => {
+    const adminAuth = await demoLogin('ADMIN');
+    const ngoAuth = await demoLogin('NGO');
+
+    // Public NGO signup creates a PENDING user + linked PENDING_REVIEW organization visible in portal
+    const ngoSignupRes = await api('/api/auth/signup', {
+      method: 'POST',
+      body: {
+        email: 'seva-coordinator@test.demo',
+        password: 'Password123!',
+        full_name: 'Seva Coordinator',
+        role: 'NGO',
+        organization_name: 'Seva Mountain Relief Trust',
+        phone: '+91 98111 77889',
+      },
+    });
+    assert.equal(ngoSignupRes.status, 201);
+    assert.equal(ngoSignupRes.data.profile.verification_status, 'PENDING');
+
+    // Unrelated verified NGO must be blocked (403) from reading Seva org requests
+    const adminOrgs = await api('/api/organizations', { token: adminAuth.token });
+    const sevaOrg = adminOrgs.data.organizations.find(
+      (o) => o.name === 'Seva Mountain Relief Trust'
+    );
+    assert.ok(sevaOrg, 'Expected PENDING_REVIEW org auto-created on NGO signup');
+    assert.equal(sevaOrg.verification_status, 'PENDING_REVIEW');
+
+    const crossReqBlocked = await api(`/api/organizations/${sevaOrg.id}/requests`, {
+      token: ngoAuth.token,
+    });
+    assert.equal(crossReqBlocked.status, 403);
+
+    // ADMIN views Seva org requests -> approves user account & verifies NGO -> NGO creates relief project
+    const reqsBefore = await api(`/api/organizations/${sevaOrg.id}/requests`, {
+      token: adminAuth.token,
+    });
+    assert.equal(reqsBefore.status, 200);
+    assert.ok(
+      reqsBefore.data.signupAccounts.some(
+        (u) => u.id === ngoSignupRes.data.profile.id && u.verification_status === 'PENDING'
+      )
+    );
+
+    const approveUser = await api(`/api/auth/users/${ngoSignupRes.data.profile.id}/verify`, {
+      method: 'PATCH',
+      token: adminAuth.token,
+      body: { verification_status: 'APPROVED', reason: 'Verified NGO coordinator' },
+    });
+    assert.equal(approveUser.status, 200);
+
+    const verifyNgo = await api(`/api/organizations/${sevaOrg.id}/verify`, {
+      method: 'PATCH',
+      token: adminAuth.token,
+      body: { status: 'VERIFIED', notes: 'Registration checked' },
+    });
+    assert.equal(verifyNgo.status, 200);
+    assert.equal(verifyNgo.data.organization.verification_status, 'VERIFIED');
+
+    // Verified Seva NGO coordinator creates a disaster-linked ACTIVE relief project
+    const sevaProjRes = await api(`/api/organizations/${sevaOrg.id}/projects`, {
+      method: 'POST',
+      token: ngoSignupRes.data.token,
+      body: {
+        disaster_id: 'dis-hp-floods-2026',
+        title: 'Seva Mandi Shelter & Kitchen',
+        description: 'Mobile shelter kits and community kitchen.',
+        status: 'ACTIVE',
+      },
+    });
+    assert.equal(sevaProjRes.status, 201);
+    assert.equal(sevaProjRes.data.project.title, 'Seva Mandi Shelter & Kitchen');
+    assert.equal(sevaProjRes.data.project.organization_id, sevaOrg.id);
+  });
 });

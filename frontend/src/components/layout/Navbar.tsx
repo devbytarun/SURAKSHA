@@ -116,11 +116,11 @@ export const Navbar: React.FC = () => {
       }`}
     >
       <div className="container-suraksha h-full">
-        <div className="relative flex items-center justify-between h-full gap-3">
+        <div className="relative flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] h-full gap-3">
           {/* Single crisp brand lockup (fixes duplicate Suraksha text) */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1"
+            className="flex items-center gap-2.5 shrink-0 select-none whitespace-nowrap py-1 lg:justify-self-start"
             aria-label="Suraksha Home"
             translate="no"
           >
@@ -137,7 +137,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Primary Volunteer, NGO, CSR & Reunification Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 h-full" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center justify-center gap-1 h-full lg:justify-self-center" aria-label="Main Navigation">
             <Link to="/disasters" className={navLinkClass('/disasters')}>
               Disasters
             </Link>
@@ -314,7 +314,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Language & Auth Controls (Desktop) */}
-          <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <div className="hidden lg:flex items-center gap-2 shrink-0 lg:justify-self-end">
             <LanguageSwitcher variant="compact" />
 
             {profile ? (

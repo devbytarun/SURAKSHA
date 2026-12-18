@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import type { UserRole } from '../types/index.ts';
 import { hasPermission, Permission } from '../lib/permissions.ts';
@@ -7,6 +7,7 @@ import { AccessDenied } from '../pages/AccessDenied.tsx';
 import { Clock, LogOut } from 'lucide-react';
 import { Button } from './ui/Button.tsx';
 import { Badge } from './ui/Badge.tsx';
+import { RouteLoader } from './common/RouteLoader.tsx';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -24,12 +25,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { profile, loading, signOut } = useAuth();
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2d3f18] border-t-transparent mb-4" />
-        <p className="text-xs text-[#646a63]">Verifying authorization credentials…</p>
-      </div>
-    );
+    return <RouteLoader label="Verifying authorization" />;
   }
 
   if (!profile) {
@@ -65,7 +61,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             Switch personas from the top navigation bar or select a verified Demo account on the login page.
           </p>
         </div>
-        <div className="pt-2 flex justify-center">
+        <div className="pt-2 flex flex-wrap justify-center gap-2">
+          {profile.role === 'NGO' && (
+            <Link to="/ngo">
+              <Button variant="brand" size="sm">
+                View NGO Request Status
+              </Button>
+            </Link>
+          )}
           <Button
             variant="secondary"
             size="sm"

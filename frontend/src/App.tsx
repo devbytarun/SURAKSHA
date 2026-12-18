@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext.tsx';
 import { I18nProvider } from './context/I18nContext.tsx';
 import { ErrorBoundary } from './components/common/ErrorBoundary.tsx';
 import { AppLayout } from './components/layout/AppLayout.tsx';
+import { RouteLoader } from './components/common/RouteLoader.tsx';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { AccessDenied } from './pages/AccessDenied.tsx';
 
@@ -67,9 +68,7 @@ const VolunteerReportBridgePage = lazy(() =>
   }))
 );
 
-const LazyFallback: React.FC = () => (
-  <div className="py-16 text-center text-xs text-[#646a63]">Loading module…</div>
-);
+const LazyFallback: React.FC = () => <RouteLoader />;
 
 const NotFoundView: React.FC = () => (
   <div className="max-w-lg mx-auto my-12 bg-white border border-[#dadcd2] rounded-2xl p-6 shadow-card text-center space-y-3 font-body">

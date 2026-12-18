@@ -21,6 +21,8 @@ import type {
   ShiftMatchEvaluation,
   SiteChallengeRecord,
   SponsorAllocationRecord,
+  UserRole,
+  VerificationStatus,
   VolunteerApplicationRecord,
   VolunteerAssignmentRecord,
   VolunteerCredentialRecord,
@@ -54,15 +56,18 @@ import {
 } from './disasterService.ts';
 import {
   claimReliefRequirement,
+  createReliefProject,
   publishReliefRequirement,
   recordRequirementProgress,
   registerOrganization,
   verifyOrganization,
+  type CreateReliefProjectInput,
   type PublishRequirementInput,
   type RegisterOrganizationInput,
 } from './orgService.ts';
 import {
   addVolunteerSkill,
+  listVolunteersForReview,
   registerOrUpdateVolunteerProfile,
   reviewVolunteerCredential,
   submitVolunteerCredential,
@@ -75,6 +80,7 @@ import {
   applyToShift,
   createDirectAssignment,
   createVolunteerShift,
+  listApplicationsForOrg,
   matchVolunteersForShift,
   respondToAssignment,
   reviewApplicationAndAssign,
@@ -801,6 +807,122 @@ export async function apiVerifyOrganization(
   savePhase2Store(p2);
   await hydrateAllFromBackend(actor || null);
   return res.organization;
+}
+
+export interface AuthUserSummary {
+  id: string;
+  email?: string | null;
+  full_name: string;
+  role: UserRole;
+  organization_name: string | null;
+  verification_status: VerificationStatus;
+  phone?: string | null;
+  created_at: string;
+}
+
+export interface OrgRequestsPayload {
+  organization: OrganizationRecord;
+  signupAccounts: AuthUserSummary[];
+  affiliatedVolunteers: {
+    profile: VolunteerProfileRecord;
+    skills: VolunteerSkillRecord[];
+    credentials: VolunteerCredentialRecord[];
+  }[];
+  unconsentedAffiliatedCount: number;
+  shiftApplications: (VolunteerApplicationRecord & {
+    volunteer?: VolunteerProfileRecord | null;
+    shift?: VolunteerShiftRecord | null;
+  })[];
+}
+
+export async function apiCreateReliefProject(
+  actor: Profile | null | undefined,
+  organizationId: string,
+  input: CreateReliefProjectInput
+): Promise<ReliefProjectRecord> {
+  if (!isBackendAuthenticated()) {
+    const created = createReliefProject(actor, organizationId, input);
+    notifyStoreUpdated();
+    return created;
+  }
+  const res = await apiRequest<{ project: ReliefProjectRecord }>(
+    `/api/organizations/${organizationId}/projects`,
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }
+  );
+  const p2 = getPhase2Store();
+  p2.projects = dedupeById([res.project, ...p2.projects]);
+  savePhase2Store(p2);
+  await hydrateAllFromBackend(actor || null);
+  return res.project;
+}
+
+export async function apiFetchAuthUsers(
+  actor: Profile | null | undefined
+): Promise<AuthUserSummary[]> {
+  if (!isBackendAuthenticated() || !actor || actor.role !== 'ADMIN' || actor.verification_status !== 'APPROVED') {
+    return [];
+  }
+  try {
+    const res = await apiRequest<{ users: AuthUserSummary[] }>('/api/auth/users');
+    return res.users || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function apiVerifyAuthUser(
+  actor: Profile | null | undefined,
+  userId: string,
+  verification_status: VerificationStatus,
+  reason?: string
+): Promise<AuthUserSummary> {
+  if (!actor || actor.role !== 'ADMIN' || actor.verification_status !== 'APPROVED') {
+    throw new Error('Only an approved ADMIN can approve or reject registered user accounts.');
+  }
+  const res = await apiRequest<{ profile: AuthUserSummary }>(`/api/auth/users/${userId}/verify`, {
+    method: 'PATCH',
+    body: JSON.stringify({ verification_status, reason }),
+  });
+  await hydrateAllFromBackend(actor);
+  return res.profile;
+}
+
+export async function apiFetchOrgRequests(
+  actor: Profile | null | undefined,
+  organizationId: string
+): Promise<OrgRequestsPayload | null> {
+  if (!actor || !organizationId) return null;
+  if (!isBackendAuthenticated()) {
+    const p2 = getPhase2Store();
+    const org = p2.organizations.find((o) => o.id === organizationId);
+    if (!org) return null;
+    let vols: OrgRequestsPayload['affiliatedVolunteers'] = [];
+    let apps: OrgRequestsPayload['shiftApplications'] = [];
+    try {
+      vols = listVolunteersForReview(actor).filter(
+        (v) => v.profile.affiliated_org_id === organizationId
+      );
+      apps = listApplicationsForOrg(actor, organizationId);
+    } catch {
+      vols = [];
+      apps = [];
+    }
+    return {
+      organization: org,
+      signupAccounts: [],
+      affiliatedVolunteers: vols,
+      unconsentedAffiliatedCount: 0,
+      shiftApplications: apps,
+    };
+  }
+  try {
+    return await apiRequest<OrgRequestsPayload>(`/api/organizations/${organizationId}/requests`);
+  } catch {
+    return null;
+  }
 }
 
 export async function apiPublishRequirement(

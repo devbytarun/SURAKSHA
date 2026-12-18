@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
+import { listOrganizationsForActor } from '../services/orgService.ts';
 import type { UserRole } from '../types/index.ts';
 import { UserPlus, AlertCircle, CheckCircle2, Zap } from 'lucide-react';
 import { Button } from '../components/ui/Button.tsx';
@@ -49,6 +50,10 @@ export const SignupPage: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const verifiedOrganizations = listOrganizationsForActor().filter(
+    (org) => org.verification_status === 'VERIFIED'
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,19 +218,48 @@ export const SignupPage: React.FC = () => {
           </div>
 
           {(role === 'NGO' || role === 'HOSPITAL' || role === 'VOLUNTEER') && (
-            <Input
-              label={
-                role === 'VOLUNTEER'
-                  ? 'Affiliated Organization / Group (Optional)'
-                  : 'Organization / Camp / Hospital Name'
-              }
-              name="organization"
-              autoComplete="organization"
-              required={role === 'NGO' || role === 'HOSPITAL'}
-              value={orgName}
-              onChange={(e) => setOrgName(e.target.value)}
-              placeholder="Seva Relief / Civil Hospital..."
-            />
+            <div className="space-y-2">
+              <Input
+                label={
+                  role === 'VOLUNTEER'
+                    ? 'Affiliated Organization / Group (Optional)'
+                    : 'Organization / Camp / Hospital Name'
+                }
+                name="organization"
+                list={role === 'VOLUNTEER' ? 'suraksha-verified-orgs' : undefined}
+                autoComplete="organization"
+                required={role === 'NGO' || role === 'HOSPITAL'}
+                value={orgName}
+                onChange={(e) => setOrgName(e.target.value)}
+                placeholder="Seva Relief / Civil Hospital…"
+              />
+              {role === 'VOLUNTEER' && verifiedOrganizations.length > 0 && (
+                <>
+                  <datalist id="suraksha-verified-orgs">
+                    {verifiedOrganizations.map((org) => (
+                      <option key={org.id} value={org.name} />
+                    ))}
+                  </datalist>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#646a63]">
+                    <span>Partner NGOs:</span>
+                    {verifiedOrganizations.map((org) => (
+                      <button
+                        key={org.id}
+                        type="button"
+                        onClick={() => setOrgName(org.name)}
+                        className={`px-2 py-0.5 rounded-full border transition-colors ${
+                          orgName === org.name
+                            ? 'bg-[#eef3e8] border-[#2d3f18] text-[#1d3310] font-semibold'
+                            : 'bg-[#f6f7f5] border-[#e4e6e2] text-[#3f453f] hover:border-[#2d3f18]'
+                        }`}
+                      >
+                        {org.name}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           )}
 
           <div className="pt-1">

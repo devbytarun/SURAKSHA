@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import express from 'express';
 import { ACCOUNT_VERIFICATION_STATUSES, USER_ROLES } from '../config/constants.js';
 import { requireApprovedAccount, requireAuth, requireRoles, signToken } from '../middleware/auth.js';
+import { Organization, OrganizationMembership } from '../models/Organization.js';
 import { User } from '../models/User.js';
 import { recordAudit } from '../utils/audit.js';
 import { makeId } from '../utils/id.js';
@@ -62,6 +63,40 @@ router.post('/signup', async (req, res, next) => {
       phone: phone ? String(phone).trim() : null,
       is_demo: false,
     });
+
+    // When an NGO signs up with an organization name, register a linked PENDING_REVIEW organization
+    // so both the applicant and NGO/Command reviewers see the request immediately.
+    if (role === 'NGO' && user.organization_name) {
+      const org = await Organization.create({
+        id: makeId('org'),
+        name: user.organization_name,
+        registration_number: `PENDING-${user.id.slice(-6).toUpperCase()}`,
+        org_type: 'NGO',
+        state: 'India',
+        city: 'Pending City',
+        contact_email: normalizedEmail,
+        contact_phone: user.phone,
+        verification_status: 'PENDING_REVIEW',
+        created_by: user.id,
+      });
+
+      await OrganizationMembership.create({
+        id: makeId('mem'),
+        organization_id: org.id,
+        profile_id: user.id,
+        member_role: 'ORG_ADMIN',
+        status: 'ACTIVE',
+        granted_by: user.id,
+      });
+
+      await recordAudit(
+        user.id,
+        'SIGNUP_NGO_ORGANIZATION',
+        'organizations',
+        org.id,
+        `Created pending organization "${org.name}" from NGO signup`
+      );
+    }
 
     const token = signToken(user);
     return res.status(201).json({
