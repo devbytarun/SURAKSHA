@@ -187,5 +187,19 @@ export function maskCaseBundleForRole(bundle, viewerRole, viewerProfileId) {
           condition_status: null,
         }
       : null,
+    media: bundle.media
+      ? {
+          id: bundle.media.id,
+          report_id: bundle.media.report_id,
+          case_id: bundle.media.case_id || bundle.case.id,
+          storage_path: null,
+          media_type: bundle.media.media_type,
+          visibility: 'private',
+          face_descriptor: [],
+          face_quality: bundle.media.face_quality ?? null,
+          consent_granted: Boolean(bundle.media.consent_granted),
+          created_at: bundle.media.created_at,
+        }
+      : null,
   };
 }

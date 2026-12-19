@@ -113,9 +113,25 @@ const statusHistorySchema = new mongoose.Schema(
   { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } }
 );
 
+const mediaSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    report_id: { type: String, required: true, index: true },
+    case_id: { type: String, default: null, index: true },
+    storage_path: { type: String, required: true },
+    media_type: { type: String, default: 'face_portrait' },
+    visibility: { type: String, enum: ['private', 'restricted', 'public'], default: 'private' },
+    face_descriptor: { type: [Number], default: [] },
+    face_quality: { type: Number, default: null },
+    consent_granted: { type: Boolean, default: false },
+  },
+  { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } }
+);
+
 export const Case = mongoose.model('Case', caseSchema);
 export const Report = mongoose.model('Report', reportSchema);
 export const PersonAttributes = mongoose.model('PersonAttributes', personAttributesSchema);
+export const Media = mongoose.model('Media', mediaSchema);
 export const MatchCandidate = mongoose.model('MatchCandidate', matchCandidateSchema);
 export const VerificationAction = mongoose.model('VerificationAction', verificationActionSchema);
 export const StatusHistory = mongoose.model('StatusHistory', statusHistorySchema);

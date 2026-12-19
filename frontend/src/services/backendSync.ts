@@ -143,6 +143,7 @@ interface RawCaseBundle {
   case: Case;
   report: Report | null;
   attributes: PersonAttributes | null;
+  media?: FullCaseData['media'];
 }
 
 let cachedCommandSummary: CommandCenterSummary | null = null;
@@ -213,7 +214,7 @@ function normalizeCaseBundle(raw: RawCaseBundle): FullCaseData {
         condition_status: null,
       };
 
-  return { case: c, report, attributes };
+  return { case: c, report, attributes, media: raw.media ?? null };
 }
 
 function dedupeById<T extends { id: string }>(items: T[]): T[] {

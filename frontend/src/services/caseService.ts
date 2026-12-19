@@ -5,17 +5,33 @@ import type {
   Case,
   Report,
   PersonAttributes,
+  Media,
   CaseStatus,
   CreateCaseWithReportInput,
   Profile,
 } from '../types/index.ts';
 import { canViewCase, sanitizeCaseForUser } from '../lib/permissions.ts';
+import { buildDemoPortraitSvg } from '../lib/faceRecognition.ts';
 
 export interface FullCaseData {
   case: Case;
   report: Report;
   attributes: PersonAttributes;
+  media?: Media | null;
 }
+
+const DEMO_AARAV_DESC = Array.from({ length: 64 }, (_, i) =>
+  Number((Math.sin(i * 0.45 + 1.1) * 0.45 + 0.55).toFixed(4))
+);
+const DEMO_NGO_FOUND_DESC = DEMO_AARAV_DESC.map((v, i) =>
+  Number((v + (i % 3 === 0 ? 0.04 : -0.03)).toFixed(4))
+);
+const DEMO_MEERA_DESC = Array.from({ length: 64 }, (_, i) =>
+  Number((Math.sin(i * 0.62 + 0.3) * 0.38 + 0.52).toFixed(4))
+);
+const DEMO_HOSPITAL_DESC = Array.from({ length: 64 }, (_, i) =>
+  Number((Math.cos(i * 0.72 + 2.4) * 0.4 + 0.5).toFixed(4))
+);
 
 const STORAGE_KEY = 'suraksha_demo_cases';
 
@@ -81,6 +97,18 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
       identifying_clue: 'Surgical scar on left forearm and black thread with silver charm on right wrist',
       condition_status: null,
     },
+    media: {
+      id: 'media-demo-1',
+      report_id: 'rep-demo-1',
+      case_id: 'case-demo-1',
+      storage_path: buildDemoPortraitSvg('AARAV-081', '#1d3310', '#b91c1c', '#1c1917'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: DEMO_AARAV_DESC,
+      face_quality: 94,
+      consent_granted: true,
+      created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
+    },
   },
   {
     case: {
@@ -132,6 +160,18 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
       belongings: null,
       identifying_clue: 'Left forearm surgical scar; black wrist thread with charm',
       condition_status: 'Stable, minor abrasions, non-verbal due to trauma shock',
+    },
+    media: {
+      id: 'media-demo-2',
+      report_id: 'rep-demo-2',
+      case_id: 'case-demo-2',
+      storage_path: buildDemoPortraitSvg('NGO-094', '#263829', '#991b1b', '#292524'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: DEMO_NGO_FOUND_DESC,
+      face_quality: 89,
+      consent_granted: true,
+      created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
     },
   },
   {
@@ -185,6 +225,18 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
       identifying_clue: 'Bifocal glasses, rudraksha gold chain',
       condition_status: null,
     },
+    media: {
+      id: 'media-demo-3',
+      report_id: 'rep-demo-3',
+      case_id: 'case-demo-3',
+      storage_path: buildDemoPortraitSvg('MEERA-065', '#3f3f46', '#15803d', '#d4d4d8'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: DEMO_MEERA_DESC,
+      face_quality: 91,
+      consent_granted: true,
+      created_at: new Date(Date.now() - 3600000 * 12).toISOString(),
+    },
   },
   {
     case: {
@@ -236,6 +288,18 @@ export const INITIAL_DEMO_CASES: FullCaseData[] = [
       belongings: 'Waterlogged Casio digital watch',
       identifying_clue: 'Om tattoo on inner right wrist, Casio watch',
       condition_status: 'Moderate head concussion, receiving IV fluids, responsive to tactile stimuli',
+    },
+    media: {
+      id: 'media-demo-4',
+      report_id: 'rep-demo-4',
+      case_id: 'case-demo-4',
+      storage_path: buildDemoPortraitSvg('HOSP-102', '#1a4b7c', '#475569', '#111827'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: DEMO_HOSPITAL_DESC,
+      face_quality: 86,
+      consent_granted: true,
+      created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
     },
   },
 ];
@@ -339,6 +403,7 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
         case?: Case;
         report?: Report;
         attributes?: PersonAttributes;
+        media?: Media | null;
       }>('/api/cases', {
         method: 'POST',
         body: JSON.stringify({
@@ -352,6 +417,7 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
           case: res.case,
           report: res.report,
           attributes: res.attributes,
+          media: res.media ?? null,
         };
         const existing = getLocalCases().filter((c) => c.case.id !== bundle.case.id);
         replaceLocalCases([bundle, ...existing]);
@@ -437,6 +503,21 @@ export async function submitCaseReport(input: CreateCaseWithReportInput): Promis
       identifying_clue: input.p_identifying_clue || null,
       condition_status: input.p_condition_status || null,
     },
+    media:
+      input.p_face_photo_data_url || (input.p_face_descriptor && input.p_face_descriptor.length > 0)
+        ? {
+            id: newPhase2Id('media'),
+            report_id: reportId,
+            case_id: caseId,
+            storage_path: input.p_face_photo_data_url || null,
+            media_type: input.p_media_type || 'face_portrait',
+            visibility: 'private',
+            face_descriptor: input.p_face_descriptor || [],
+            face_quality: input.p_face_quality ?? null,
+            consent_granted: Boolean(input.p_photo_consent_granted),
+            created_at: new Date().toISOString(),
+          }
+        : null,
   };
 
   saveLocalCase(fullRecord);

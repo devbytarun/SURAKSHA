@@ -301,6 +301,7 @@ export function sanitizeCaseForUser(fullCase: FullCaseData, profile: Profile | n
     ...fullCase,
     report: { ...fullCase.report },
     attributes: { ...fullCase.attributes },
+    media: fullCase.media ? { ...fullCase.media } : null,
   };
 
   // Mask clinical trauma notes if not Hospital or Admin
@@ -310,10 +311,17 @@ export function sanitizeCaseForUser(fullCase: FullCaseData, profile: Profile | n
     }
   }
 
-  // Volunteer and CSR members should not see raw tactical/operational dispatch notes
+  // Volunteer and CSR members should not see raw tactical/operational dispatch notes or private facial portraits
   if ((role === 'VOLUNTEER' || role === 'CSR') && !isOwner) {
     if (sanitized.report.report_notes) {
       sanitized.report.report_notes = '[Operational dispatch notes held by relief coordinator]';
+    }
+    if (sanitized.media) {
+      sanitized.media = {
+        ...sanitized.media,
+        storage_path: null,
+        face_descriptor: [],
+      };
     }
   }
 

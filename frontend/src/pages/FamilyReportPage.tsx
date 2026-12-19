@@ -15,6 +15,7 @@ import { hasPermission } from '../lib/permissions.ts';
 import { AccessDenied } from './AccessDenied.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { DemoAutoFillBar } from '../components/forms/DemoAutoFillBar.tsx';
+import { FacePhotoUpload, type FacePhotoValue } from '../components/forms/FacePhotoUpload.tsx';
 import { DEMO_PRESETS, DemoPresetKey } from '../data/demoPresets.ts';
 
 const FAMILY_STEPS: FormStep[] = [
@@ -33,6 +34,12 @@ export const FamilyReportPage: React.FC = () => {
   const [submittedUid, setSubmittedUid] = useState<string | null>(null);
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
   const [voiceParseNotification, setVoiceParseNotification] = useState<string | null>(null);
+  const [facePhoto, setFacePhoto] = useState<FacePhotoValue>({
+    dataUrl: null,
+    descriptor: [],
+    quality: null,
+    consentGranted: false,
+  });
 
   // Form State
   const [formData, setFormData] = useState({
@@ -182,6 +189,10 @@ export const FamilyReportPage: React.FC = () => {
       p_tattoos: formData.tattoos || undefined,
       p_anatomical_features: formData.anatomicalFeatures || undefined,
       p_identifying_clue: formData.identifyingClue || undefined,
+      p_photo_consent_granted: facePhoto.dataUrl ? facePhoto.consentGranted : false,
+      p_face_photo_data_url: facePhoto.consentGranted ? facePhoto.dataUrl : undefined,
+      p_face_descriptor: facePhoto.consentGranted ? facePhoto.descriptor : undefined,
+      p_face_quality: facePhoto.consentGranted ? facePhoto.quality ?? undefined : undefined,
     });
 
     setSubmitting(false);
@@ -681,6 +692,13 @@ export const FamilyReportPage: React.FC = () => {
               className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
+
+          <FacePhotoUpload
+            value={facePhoto}
+            onChange={setFacePhoto}
+            title="Missing Person Face Portrait (Optional)"
+            subtitle="Attach a recent family photo so Command & Reviewers can run face recognition against NGO and Hospital admissions."
+          />
         </div>
       )}
 

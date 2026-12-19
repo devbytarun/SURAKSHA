@@ -37,6 +37,9 @@ const FoundReportPage = lazy(() =>
 const HospitalReportPage = lazy(() =>
   import('./pages/HospitalReportPage.tsx').then((m) => ({ default: m.HospitalReportPage }))
 );
+const HospitalHubPage = lazy(() =>
+  import('./pages/HospitalHubPage.tsx').then((m) => ({ default: m.HospitalHubPage }))
+);
 const ReviewPage = lazy(() =>
   import('./pages/ReviewPage.tsx').then((m) => ({ default: m.ReviewPage }))
 );
@@ -166,6 +169,14 @@ export const App: React.FC = () => {
               element={
                 <Suspense fallback={<LazyFallback />}>
                   <NgoOpsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/hospital"
+              element={
+                <Suspense fallback={<LazyFallback />}>
+                  <HospitalHubPage />
                 </Suspense>
               }
             />

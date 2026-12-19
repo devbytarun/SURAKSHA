@@ -16,6 +16,7 @@ import { hasPermission } from '../lib/permissions.ts';
 import { AccessDenied } from './AccessDenied.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { DemoAutoFillBar } from '../components/forms/DemoAutoFillBar.tsx';
+import { FacePhotoUpload, type FacePhotoValue } from '../components/forms/FacePhotoUpload.tsx';
 import { DEMO_PRESETS, DemoPresetKey } from '../data/demoPresets.ts';
 
 const FOUND_STEPS: FormStep[] = [
@@ -33,6 +34,12 @@ export const FoundReportPage: React.FC = () => {
   const [commStatus, setCommStatus] = useState<CommunicationStatus>('CANNOT_COMMUNICATE');
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
   const [voiceParseNotification, setVoiceParseNotification] = useState<string | null>(null);
+  const [facePhoto, setFacePhoto] = useState<FacePhotoValue>({
+    dataUrl: null,
+    descriptor: [],
+    quality: null,
+    consentGranted: false,
+  });
 
   // Form State
   const [formData, setFormData] = useState({
@@ -163,6 +170,10 @@ export const FoundReportPage: React.FC = () => {
       p_referral_info: formData.referralInfo,
       p_report_notes: formData.reportNotes,
       p_condition_status: formData.conditionStatus,
+      p_photo_consent_granted: facePhoto.dataUrl ? facePhoto.consentGranted : false,
+      p_face_photo_data_url: facePhoto.consentGranted ? facePhoto.dataUrl : undefined,
+      p_face_descriptor: facePhoto.consentGranted ? facePhoto.descriptor : undefined,
+      p_face_quality: facePhoto.consentGranted ? facePhoto.quality ?? undefined : undefined,
     });
 
     setSubmitting(false);
@@ -449,6 +460,13 @@ export const FoundReportPage: React.FC = () => {
               className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
+
+          <FacePhotoUpload
+            value={facePhoto}
+            onChange={setFacePhoto}
+            title="Rescued Survivor Face Portrait (MILAN Media)"
+            subtitle="Capture or upload an on-site shelter photo with consent for automated face recognition matching."
+          />
         </div>
       )}
 

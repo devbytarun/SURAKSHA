@@ -109,9 +109,13 @@ export interface PersonAttributes {
 export interface Media {
   id: string;
   report_id: string | null;
-  storage_path: string;
+  case_id?: string | null;
+  storage_path: string | null;
   media_type: string;
   visibility: string;
+  face_descriptor?: number[] | null;
+  face_quality?: number | null;
+  consent_granted?: boolean;
   created_at: string;
 }
 
@@ -215,6 +219,10 @@ export interface CreateCaseWithReportInput {
   p_photo_consent_granted?: boolean;
   p_family_consent_recorded?: boolean;
   p_client_event_id?: string | null;
+  p_face_photo_data_url?: string | null;
+  p_face_descriptor?: number[] | null;
+  p_face_quality?: number | null;
+  p_media_type?: string | null;
 }
 
 export interface LinkReportToCaseInput {
@@ -257,6 +265,10 @@ export interface LinkReportToCaseInput {
   p_photo_consent_granted?: boolean;
   p_family_consent_recorded?: boolean;
   p_client_event_id?: string | null;
+  p_face_photo_data_url?: string | null;
+  p_face_descriptor?: number[] | null;
+  p_face_quality?: number | null;
+  p_media_type?: string | null;
 }
 
 export interface VerifyMatchInput {

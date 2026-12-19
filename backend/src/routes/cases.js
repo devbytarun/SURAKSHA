@@ -8,6 +8,7 @@ import {
 import {
   Case,
   MatchCandidate,
+  Media,
   PersonAttributes,
   Report,
   StatusHistory,
@@ -17,6 +18,7 @@ import { Disaster } from '../models/Disaster.js';
 import { IntegrationEvent } from '../models/Governance.js';
 import { VolunteerProfile } from '../models/Volunteer.js';
 import { recordAudit } from '../utils/audit.js';
+import { compareFaceDescriptors } from '../utils/faceMatching.js';
 import { makeId, makeSafeguardToken } from '../utils/id.js';
 import { maskCaseBundleForRole, scoreCasePair } from '../utils/matching.js';
 
@@ -38,12 +40,16 @@ async function assembleCaseBundles(filter = {}) {
   const caseIds = cases.map((c) => c.id);
   const reports = await Report.find({ case_id: { $in: caseIds } }).lean();
   const reportIds = reports.map((r) => r.id);
-  const attrs = await PersonAttributes.find({ report_id: { $in: reportIds } }).lean();
+  const [attrs, mediaDocs] = await Promise.all([
+    PersonAttributes.find({ report_id: { $in: reportIds } }).lean(),
+    Media.find({ report_id: { $in: reportIds } }).lean(),
+  ]);
 
   return cases.map((c) => {
     const rep = reports.find((r) => r.case_id === c.id) || null;
     const attr = rep ? attrs.find((a) => a.report_id === rep.id) || null : null;
-    return { case: c, report: rep, attributes: attr };
+    const media = rep ? mediaDocs.find((m) => m.report_id === rep.id) || null : null;
+    return { case: c, report: rep, attributes: attr, media };
   });
 }
 
@@ -114,14 +120,20 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
         .lean(),
     ]);
 
-    const attrs = await PersonAttributes.find({
-      report_id: { $in: reports.map((r) => r.id) },
-    }).lean();
+    const [attrs, mediaDocs] = await Promise.all([
+      PersonAttributes.find({
+        report_id: { $in: reports.map((r) => r.id) },
+      }).lean(),
+      Media.find({
+        report_id: { $in: reports.map((r) => r.id) },
+      }).lean(),
+    ]);
 
     const bundle = {
       case: c,
       report: reports[0] || null,
       attributes: reports[0] ? attrs.find((a) => a.report_id === reports[0].id) || null : null,
+      media: reports[0] ? mediaDocs.find((m) => m.report_id === reports[0].id) || null : null,
     };
 
     const viewerRole = req.user?.role || 'PUBLIC';
@@ -161,6 +173,11 @@ router.post('/', requireAuth, requireApprovedAccount, async (req, res, next) => 
       p_photo_consent_granted = false,
       p_family_consent_recorded = false,
       p_client_event_id = null,
+      p_face_photo_data_url = null,
+      p_storage_path = null,
+      p_face_descriptor = null,
+      p_face_quality = null,
+      p_media_type = 'face_portrait',
       ...attrs
     } = req.body;
 
@@ -180,9 +197,10 @@ router.post('/', requireAuth, requireApprovedAccount, async (req, res, next) => 
         reporter_id: req.user.id,
       }).lean();
       if (existingReport) {
-        const [existingCase, existingAttrs] = await Promise.all([
+        const [existingCase, existingAttrs, existingMedia] = await Promise.all([
           Case.findOne({ id: existingReport.case_id }).lean(),
           PersonAttributes.findOne({ report_id: existingReport.id }).lean(),
+          Media.findOne({ report_id: existingReport.id }).lean(),
         ]);
         return res.json({
           success: true,
@@ -191,6 +209,7 @@ router.post('/', requireAuth, requireApprovedAccount, async (req, res, next) => 
           case: existingCase || null,
           report: existingReport,
           attributes: existingAttrs || null,
+          media: existingMedia || null,
           deduplicated: true,
         });
       }
@@ -286,6 +305,39 @@ router.post('/', requireAuth, requireApprovedAccount, async (req, res, next) => 
       condition_status: attrs.p_condition_status ?? attrs.condition_status ?? null,
     });
 
+    const photoPath = p_face_photo_data_url || p_storage_path || null;
+    if (photoPath && !p_photo_consent_granted) {
+      return res.status(400).json({
+        error: 'Explicit photo consent (p_photo_consent_granted) is required when attaching facial media.',
+      });
+    }
+    if (typeof photoPath === 'string' && photoPath.length > 2_500_000) {
+      return res.status(400).json({ error: 'Attached photo payload exceeds maximum size.' });
+    }
+
+    const sanitizedDescriptor =
+      Array.isArray(p_face_descriptor) &&
+      p_face_descriptor.length <= 128 &&
+      p_face_descriptor.every((n) => typeof n === 'number' && Number.isFinite(n))
+        ? p_face_descriptor
+        : [];
+
+    let createdMedia = null;
+    if (photoPath || sanitizedDescriptor.length > 0) {
+      createdMedia = await Media.create({
+        id: makeId('media'),
+        report_id: reportId,
+        case_id: caseId,
+        storage_path: photoPath || `case-photos/${req.user.id}/${caseUid}.png`,
+        media_type: String(p_media_type || 'face_portrait'),
+        visibility: 'private',
+        face_descriptor: sanitizedDescriptor,
+        face_quality:
+          typeof p_face_quality === 'number' && Number.isFinite(p_face_quality) ? p_face_quality : null,
+        consent_granted: Boolean(p_photo_consent_granted),
+      });
+    }
+
     await StatusHistory.create({
       id: makeId('hist'),
       case_id: caseId,
@@ -322,11 +374,60 @@ router.post('/', requireAuth, requireApprovedAccount, async (req, res, next) => 
       case: createdCase,
       report: createdReport,
       attributes: createdAttrs,
+      media: createdMedia,
     });
   } catch (err) {
     return next(err);
   }
 });
+
+// POST /api/cases/face-search (Compare facial descriptor against consented MILAN media records)
+router.post(
+  '/face-search',
+  requireAuth,
+  requireApprovedAccount,
+  requireRoles('REVIEWER', 'ADMIN', 'NGO', 'HOSPITAL'),
+  async (req, res, next) => {
+    try {
+      const { face_descriptor, target_case_type } = req.body || {};
+      if (
+        !Array.isArray(face_descriptor) ||
+        face_descriptor.length < 16 ||
+        face_descriptor.length > 128 ||
+        !face_descriptor.every((n) => typeof n === 'number' && Number.isFinite(n))
+      ) {
+        return res.status(400).json({ error: 'Valid numeric face_descriptor vector is required.' });
+      }
+      const filter = {};
+      if (target_case_type && ['MISSING', 'FOUND'].includes(target_case_type)) {
+        filter.case_type = target_case_type;
+      }
+
+      const bundles = await assembleCaseBundles(filter);
+      const viewerRole = req.user.role;
+      const viewerId = req.user.id;
+
+      const matches = [];
+      for (const b of bundles) {
+        if (!b.media?.face_descriptor?.length) continue;
+        const cmp = compareFaceDescriptors(face_descriptor, b.media.face_descriptor);
+        if (!cmp) continue;
+        const masked = maskCaseBundleForRole(b, viewerRole, viewerId);
+        matches.push({
+          ...masked,
+          face_score: cmp.face_score,
+          regions: cmp.regions,
+          confidence_tier: cmp.face_score >= 75 ? 'HIGH' : cmp.face_score >= 50 ? 'MEDIUM' : 'LOW',
+        });
+      }
+
+      matches.sort((a, b) => b.face_score - a.face_score);
+      return res.json({ matches });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 // POST /api/cases/:id/matches (Compute deterministic weighted matches against opposite case_type)
 router.post(

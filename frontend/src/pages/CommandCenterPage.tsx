@@ -11,10 +11,12 @@ import {
   Search,
   MapPin,
   RotateCcw,
+  ScanFace,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { hasPermission } from '../lib/permissions.ts';
 import { getLocalCases } from '../services/caseService.ts';
+import { CommandDualReviewSection } from '../components/command/CommandDualReviewSection.tsx';
 import { listDisasters } from '../services/disasterService.ts';
 import {
   listOrganizationsForActor,
@@ -44,12 +46,12 @@ import type {
 import { Badge } from '../components/ui/Badge.tsx';
 import { Button } from '../components/ui/Button.tsx';
 
-type CommandTab = 'queues' | 'sectors' | 'audit';
+type CommandTab = 'queues' | 'review' | 'sectors' | 'audit';
 
 const SECTOR_CITIES = ['Kullu', 'Mandi', 'Shimla', 'Jaipur'] as const;
 
 export const CommandCenterPage: React.FC = () => {
-  const { profile } = useAuth();
+  const { profile, switchDemoRole } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [tick, setTick] = useState(0);
   const [disasterFilter, setDisasterFilter] = useState('ALL');
@@ -61,7 +63,7 @@ export const CommandCenterPage: React.FC = () => {
 
   const rawTab = searchParams.get('tab');
   const activeTab: CommandTab =
-    rawTab === 'sectors' || rawTab === 'audit' ? rawTab : 'queues';
+    rawTab === 'review' || rawTab === 'sectors' || rawTab === 'audit' ? rawTab : 'queues';
 
   const setActiveTab = (tab: CommandTab) => {
     const next = new URLSearchParams(searchParams);
@@ -77,6 +79,7 @@ export const CommandCenterPage: React.FC = () => {
 
   const {
     stats,
+    allCases,
     disasters,
     orgs,
     requirements,
@@ -116,6 +119,7 @@ export const CommandCenterPage: React.FC = () => {
 
     return {
       stats: { total: all.length, missing, found, pendingReview, verified, minors },
+      allCases: all,
       disasters: listDisasters(),
       orgs: listOrganizationsForActor(profile),
       requirements: listReliefRequirements(),
@@ -283,10 +287,18 @@ export const CommandCenterPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              variant="brand"
+              size="sm"
+              onClick={() => setActiveTab('review')}
+              leftIcon={<ScanFace className="w-3.5 h-3.5" />}
+            >
+              Dual Review: Family vs NGO &amp; Face ({stats.pendingReview})
+            </Button>
             {canReview && (
               <Link to="/review">
-                <Button variant="brand" size="sm" leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}>
-                  Match Reports &amp; Human Review ({stats.pendingReview})
+                <Button variant="secondary" size="sm" leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}>
+                  Full Review Queue
                 </Button>
               </Link>
             )}
@@ -455,7 +467,7 @@ export const CommandCenterPage: React.FC = () => {
       {/* URL-Synced Workspace Tabs */}
       <nav
         aria-label="Command center workspace sections"
-        className="bg-white border border-[#dadcd2] rounded-xl p-1.5 shadow-card flex flex-wrap sm:grid sm:grid-cols-3 gap-1.5"
+        className="bg-white border border-[#dadcd2] rounded-xl p-1.5 shadow-card flex flex-wrap sm:grid sm:grid-cols-4 gap-1.5"
       >
         <button
           type="button"
@@ -474,6 +486,26 @@ export const CommandCenterPage: React.FC = () => {
             }`}
           >
             {totalApprovalQueue}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('review')}
+          className={`flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'review'
+              ? 'bg-[#1d3310] text-white'
+              : 'text-[#363c34] hover:bg-[#f0efe8]'
+          }`}
+        >
+          <ScanFace className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Dual Review</span>
+          <span
+            className={`px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${
+              activeTab === 'review' ? 'bg-white/20 text-white' : 'bg-[#f0efe8] text-[#141812]'
+            }`}
+          >
+            {stats.pendingReview}
           </span>
         </button>
 
@@ -778,7 +810,24 @@ export const CommandCenterPage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: CASES PIPELINE & ACTIVE SECTORS */}
+      {/* TAB 2: DUAL REVIEW (FAMILY VS NGO REPORTS & FACE RECOGNITION) */}
+      {activeTab === 'review' && (
+        <CommandDualReviewSection
+          profile={profile}
+          cases={allCases}
+          canDecide={canReview}
+          onDecisionCompleted={(message) => {
+            setActionFeedback({ type: 'ok', text: message });
+            setTick((t) => t + 1);
+          }}
+          onSwitchToAdmin={async () => {
+            await switchDemoRole('ADMIN');
+            setTick((t) => t + 1);
+          }}
+        />
+      )}
+
+      {/* TAB 3: CASES PIPELINE & ACTIVE SECTORS */}
       {activeTab === 'sectors' && (
         <div className="space-y-4">
           <div className="bg-white border border-[#dadcd2] rounded-xl p-4 shadow-card space-y-2.5">

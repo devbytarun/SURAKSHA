@@ -116,7 +116,7 @@ export const Navbar: React.FC = () => {
       }`}
     >
       <div className="container-suraksha h-full">
-        <div className="relative flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] h-full gap-3">
+        <div className="relative flex items-center justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] h-full gap-2">
           {/* Single crisp brand lockup (fixes duplicate Suraksha text) */}
           <Link
             to="/"
@@ -146,6 +146,9 @@ export const Navbar: React.FC = () => {
             </Link>
             <Link to="/ngo" className={navLinkClass('/ngo')}>
               NGO Ops
+            </Link>
+            <Link to="/hospital" className={navLinkClass('/hospital')}>
+              Hospital
             </Link>
             <div className="relative flex items-center h-full" ref={operationsMenuRef}>
               <button
@@ -328,15 +331,15 @@ export const Navbar: React.FC = () => {
                 <LogOut className="w-4 h-4" />
               </button>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#141812] hover:bg-[#f0efe8] transition-colors whitespace-nowrap"
+                  className="px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-[#141812] hover:bg-[#f0efe8] transition-colors whitespace-nowrap"
                 >
                   {t('nav_sign_in')}
                 </Link>
                 <Link to="/signup">
-                  <Button variant="brand" size="sm">
+                  <Button variant="brand" size="sm" className="!px-3">
                     {t('nav_sign_up')}
                   </Button>
                 </Link>
@@ -380,6 +383,9 @@ export const Navbar: React.FC = () => {
             </Link>
             <Link to="/ngo" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
               NGO Ops
+            </Link>
+            <Link to="/hospital" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
+              Hospital
             </Link>
             <Link to="/csr" className="px-3 py-2.5 rounded-lg bg-[#f6f5f0] text-[14px] font-medium hover:bg-[#ebf1e3]">
               CSR Impact

@@ -7,6 +7,7 @@ import { AttendanceEvent, ServiceLedger, SiteChallenge } from '../models/Attenda
 import {
   Case,
   MatchCandidate,
+  Media,
   PersonAttributes,
   Report,
   StatusHistory,
@@ -63,6 +64,7 @@ export async function seedDatabase({ reset = true } = {}) {
       Case.deleteMany({}),
       Report.deleteMany({}),
       PersonAttributes.deleteMany({}),
+      Media.deleteMany({}),
       MatchCandidate.deleteMany({}),
       VerificationAction.deleteMany({}),
       StatusHistory.deleteMany({}),
@@ -673,6 +675,13 @@ export async function seedDatabase({ reset = true } = {}) {
       status: 'POSSIBLE_MATCH',
       created_by: 'demo-ngo-id',
     },
+    {
+      id: 'case-demo-4',
+      case_uid: 'SURAKSHA-2026-102',
+      case_type: 'FOUND',
+      status: 'SEARCHING',
+      created_by: 'demo-hospital-id',
+    },
   ]);
 
   await Report.insertMany([
@@ -686,6 +695,7 @@ export async function seedDatabase({ reset = true } = {}) {
       report_notes: 'Separated during sudden flash flood near riverside market.',
       found_location: 'Alaknanda Riverside Market, Sector 4',
       disaster_id: 'dis-hp-floods-2026',
+      photo_consent_granted: true,
       family_consent_recorded: true,
     },
     {
@@ -698,6 +708,19 @@ export async function seedDatabase({ reset = true } = {}) {
       found_location: 'Camp Relief Zone 2 (NDRF Intake)',
       referral_info: 'Evacuated by Himalayan Relief Alliance field team',
       disaster_id: 'dis-hp-floods-2026',
+      photo_consent_granted: true,
+    },
+    {
+      id: 'rep-demo-4',
+      case_id: 'case-demo-4',
+      reporter_id: 'demo-hospital-id',
+      source_type: 'HOSPITAL',
+      comm_status: 'CANNOT_COMMUNICATE',
+      report_notes: 'Admitted via NDRF ambulance from Sector 9 bridge collapse. Unconscious on arrival.',
+      found_location: 'Central Trauma Hospital (Emergency Ward, Bed 14)',
+      referral_info: 'Ambulance #NDRF-07',
+      disaster_id: 'dis-hp-floods-2026',
+      photo_consent_granted: true,
     },
   ]);
 
@@ -732,6 +755,67 @@ export async function seedDatabase({ reset = true } = {}) {
       accessories: 'Black thread on right wrist with metallic charm',
       identifying_clue: 'Left forearm surgical scar; black wrist thread with charm',
       condition_status: 'Stable, minor abrasions, non-verbal due to trauma shock',
+    },
+    {
+      id: 'attr-demo-4',
+      report_id: 'rep-demo-4',
+      full_name: 'Unknown Adult Male',
+      approximate_age: 40,
+      gender: 'Male',
+      blood_group: 'A+',
+      height_cm: 172,
+      weight_kg: 70,
+      scars: 'Old appendectomy scar',
+      tattoos: 'Om tattoo on inner right wrist',
+      clothing: 'Torn grey athletic hoodie, black track pants',
+      accessories: 'Silver ring on left ring finger',
+      identifying_clue: 'Om tattoo on inner right wrist, Casio watch',
+      condition_status: 'Moderate head concussion, receiving IV fluids, responsive to tactile stimuli',
+    },
+  ]);
+
+  const makePortraitSvg = (initials, bgHex, shirtHex, hairHex) =>
+    `data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="18" fill="${bgHex}"/><path d="M28 160c8-34 32-46 52-46s44 12 52 46z" fill="${shirtHex}"/><circle cx="80" cy="68" r="32" fill="#e5b899"/><path d="M48 64c2-24 18-36 32-36s30 12 32 36c-8-10-20-14-32-14s-24 4-32 14z" fill="${hairHex}"/><circle cx="68" cy="68" r="3.5" fill="#1e1b18"/><circle cx="92" cy="68" r="3.5" fill="#1e1b18"/><path d="M71 84c5 4 13 4 18 0" stroke="#7c4a35" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="80" y="148" text-anchor="middle" font-family="monospace" font-size="11" fill="#ffffff" opacity="0.85">${initials}</text></svg>`
+    )}`;
+
+  const aaravBase = Array.from({ length: 64 }, (_, i) => Number((Math.sin(i * 0.45 + 1.1) * 0.45 + 0.55).toFixed(4)));
+  const aaravNgo = aaravBase.map((v, i) => Number((v + (i % 3 === 0 ? 0.04 : -0.03)).toFixed(4)));
+  const adultHospital = Array.from({ length: 64 }, (_, i) => Number((Math.cos(i * 0.72 + 2.4) * 0.4 + 0.5).toFixed(4)));
+
+  await Media.insertMany([
+    {
+      id: 'media-demo-1',
+      report_id: 'rep-demo-1',
+      case_id: 'case-demo-1',
+      storage_path: makePortraitSvg('AARAV-081', '#1d3310', '#b91c1c', '#1c1917'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: aaravBase,
+      face_quality: 94,
+      consent_granted: true,
+    },
+    {
+      id: 'media-demo-2',
+      report_id: 'rep-demo-2',
+      case_id: 'case-demo-2',
+      storage_path: makePortraitSvg('NGO-094', '#263829', '#991b1b', '#292524'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: aaravNgo,
+      face_quality: 89,
+      consent_granted: true,
+    },
+    {
+      id: 'media-demo-4',
+      report_id: 'rep-demo-4',
+      case_id: 'case-demo-4',
+      storage_path: makePortraitSvg('HOSP-102', '#1a4b7c', '#475569', '#111827'),
+      media_type: 'face_portrait',
+      visibility: 'private',
+      face_descriptor: adultHospital,
+      face_quality: 86,
+      consent_granted: true,
     },
   ]);
 

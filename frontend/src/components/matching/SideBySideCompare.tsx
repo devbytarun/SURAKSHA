@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { MatchResult } from '../../types/index.ts';
 import type { FullCaseData } from '../../services/caseService.ts';
 import { evaluateChildSafeguards } from '../../lib/anti-trafficking.ts';
+import { scoreFaceMatch } from '../../lib/faceRecognition.ts';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   X,
   FileCheck,
   AlertTriangle,
+  ScanFace,
 } from 'lucide-react';
 import { Button } from '../ui/Button.tsx';
 import { Badge } from '../ui/Badge.tsx';
@@ -42,6 +44,7 @@ export const SideBySideCompare: React.FC<SideBySideCompareProps> = ({
   const isMinor =
     evaluateChildSafeguards(sourceCase.attributes.age, sourceCase.attributes.approximate_age).isMinor ||
     evaluateChildSafeguards(candidateCase.attributes.age, candidateCase.attributes.approximate_age).isMinor;
+  const faceMatch = scoreFaceMatch(sourceCase, candidateCase);
 
   const rows = [
     {
@@ -153,6 +156,90 @@ export const SideBySideCompare: React.FC<SideBySideCompareProps> = ({
               </div>
             </div>
           </div>
+
+          {(sourceCase.media?.storage_path || candidateCase.media?.storage_path) && (
+            <div className="p-4 rounded-xl bg-[#f6f7f5] border border-[#e4e6e2] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#141814]">
+                  <ScanFace className="w-4 h-4 text-[#1d3310]" aria-hidden="true" />
+                  <span>MILAN Media &amp; Face Recognition Audit</span>
+                </div>
+                {faceMatch.hasFacePair ? (
+                  <Badge variant={faceMatch.faceScore >= 75 ? 'verified' : 'pending'} size="sm">
+                    Face Similarity: {faceMatch.faceScore}% (Combined {faceMatch.combinedScore}%)
+                  </Badge>
+                ) : (
+                  <Badge variant="shade" size="sm">Partial Portrait Coverage</Badge>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-white border border-[#e4e6e2] flex items-center gap-3">
+                  {sourceCase.media?.storage_path ? (
+                    <img
+                      src={sourceCase.media.storage_path}
+                      alt={`Family report portrait for ${sourceCase.case.case_uid}`}
+                      width={64}
+                      height={64}
+                      className="w-16 h-16 rounded-lg object-cover border border-[#dadcd2] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-lg bg-[#f0efe8] border border-dashed border-[#bfc3b6] flex items-center justify-center text-[10px] text-[#646a63] shrink-0">
+                      No Photo
+                    </div>
+                  )}
+                  <div className="min-w-0 text-xs">
+                    <div className="font-semibold text-[#141814] truncate">
+                      Family Report ({sourceCase.case.case_uid})
+                    </div>
+                    <div className="text-[11px] text-[#646a63]">
+                      Quality: {sourceCase.media?.face_quality ? `${sourceCase.media.face_quality}%` : 'N/A'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-lg bg-white border border-[#e4e6e2] flex items-center gap-3">
+                  {candidateCase.media?.storage_path ? (
+                    <img
+                      src={candidateCase.media.storage_path}
+                      alt={`Found intake portrait for ${candidateCase.case.case_uid}`}
+                      width={64}
+                      height={64}
+                      className="w-16 h-16 rounded-lg object-cover border border-[#dadcd2] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-lg bg-[#f0efe8] border border-dashed border-[#bfc3b6] flex items-center justify-center text-[10px] text-[#646a63] shrink-0">
+                      No Photo
+                    </div>
+                  )}
+                  <div className="min-w-0 text-xs">
+                    <div className="font-semibold text-[#141814] truncate">
+                      {candidateCase.report.source_type || 'NGO'} Intake ({candidateCase.case.case_uid})
+                    </div>
+                    <div className="text-[11px] text-[#646a63]">
+                      Quality: {candidateCase.media?.face_quality ? `${candidateCase.media.face_quality}%` : 'N/A'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {faceMatch.regions && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                  {[
+                    { label: 'Eye / Brow', val: faceMatch.regions.eyeBrow },
+                    { label: 'Mid-Face', val: faceMatch.regions.midFace },
+                    { label: 'Jaw Contour', val: faceMatch.regions.jawContour },
+                    { label: 'Tone Match', val: faceMatch.regions.toneConsistency },
+                  ].map((r) => (
+                    <div key={r.label} className="px-2.5 py-1.5 rounded-lg bg-white border border-[#e4e6e2]">
+                      <div className="text-[#646a63]">{r.label}</div>
+                      <div className="font-mono font-semibold text-[#1d3310] tabular-nums">{r.val}%</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {isMinor && (
             <div className="p-4 rounded-xl bg-[#fdf0f0] border border-[#ebc2c2] text-xs text-[#a32424] space-y-2">
